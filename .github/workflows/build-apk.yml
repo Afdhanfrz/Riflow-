@@ -107,6 +107,8 @@ jobs:
 
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.VIBRATE" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
               <application
                   android:hardwareAccelerated="true"
@@ -120,6 +122,7 @@ jobs:
                   <activity
                       android:name=".MainActivity"
                       android:exported="true"
+                      android:launchMode="singleTop"
                       android:screenOrientation="portrait"
                       android:windowSoftInputMode="adjustResize"
                       android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout|uiMode|density">
@@ -128,6 +131,14 @@ jobs:
                           <category android:name="android.intent.category.LAUNCHER" />
                       </intent-filter>
                   </activity>
+
+                  <receiver android:name=".ReminderReceiver" android:exported="false" />
+                  <receiver android:name=".BootReceiver" android:exported="false">
+                      <intent-filter>
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                      </intent-filter>
+                  </receiver>
               </application>
           </manifest>
           EOF
@@ -142,6 +153,10 @@ jobs:
           import android.os.Handler
           import android.os.Looper
           import android.widget.Toast
+          import android.Manifest
+          import android.content.pm.PackageManager
+          import android.provider.Settings
+          import androidx.core.app.NotificationManagerCompat
           import androidx.core.content.pm.PackageInfoCompat
           import java.io.File
           import java.io.FileInputStream
@@ -180,6 +195,26 @@ jobs:
               private lateinit var otaDir: File
               private var pendingData: ByteArray? = null
               private var lastCheck = 0L
+              private var pendingOpen: String? = null
+
+              private val notifPerm = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
+                  tellNotifChanged()
+              }
+
+              private fun tellNotifChanged() {
+                  if (::web.isInitialized) web.evaluateJavascript("window.rizyNotifPerm&&rizyNotifPerm()", null)
+              }
+
+              private fun openFromNotif(kind: String) {
+                  val k = kind.filter { it in 'a'..'z' }
+                  if (k.isNotEmpty() && ::web.isInitialized) web.evaluateJavascript("window.rizyOpen&&rizyOpen('" + k + "')", null)
+              }
+
+              override fun onNewIntent(intent: Intent) {
+                  super.onNewIntent(intent)
+                  setIntent(intent)
+                  intent.getStringExtra("open")?.let { openFromNotif(it) }
+              }
 
               private val saver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                   val uri = result.data?.data
@@ -258,6 +293,60 @@ jobs:
                       }
                   }
 
+                  /** Jadwal notifikasi dari JS (JSON array). Disimpan lokal & dipicu AlarmManager, tanpa internet. */
+                  @JavascriptInterface
+                  fun setReminders(json: String) {
+                      try { Notif.setQueue(this@MainActivity, json) } catch (_: Exception) {}
+                  }
+
+                  /** Notifikasi langsung (mis. peringatan budget). Mengembalikan false kalau tidak diizinkan. */
+                  @JavascriptInterface
+                  fun notifyNow(channel: String, kind: String, title: String, body: String): Boolean =
+                      try { Notif.postNow(this@MainActivity, channel, kind, title, body) } catch (_: Exception) { false }
+
+                  /** "on" = diizinkan, "ask" = belum pernah ditanya, "off" = ditolak (ubah lewat pengaturan sistem). */
+                  @JavascriptInterface
+                  fun notifState(): String {
+                      if (NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()) return "on"
+                      val asked = getSharedPreferences("notif", MODE_PRIVATE).getBoolean("asked", false)
+                      return if (Build.VERSION.SDK_INT >= 33 && !asked) "ask" else "off"
+                  }
+
+                  @JavascriptInterface
+                  fun requestNotif() {
+                      runOnUiThread {
+                          if (NotificationManagerCompat.from(this@MainActivity).areNotificationsEnabled()) { tellNotifChanged(); return@runOnUiThread }
+                          val canAsk = Build.VERSION.SDK_INT >= 33 && (
+                              !getSharedPreferences("notif", MODE_PRIVATE).getBoolean("asked", false) ||
+                              shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS))
+                          try {
+                              if (canAsk) {
+                                  getSharedPreferences("notif", MODE_PRIVATE).edit().putBoolean("asked", true).apply()
+                                  notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+                              } else {
+                                  startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                              }
+                          } catch (_: Exception) {
+                              Toast.makeText(this@MainActivity, "Tidak bisa membuka pengaturan notifikasi", Toast.LENGTH_LONG).show()
+                          }
+                      }
+                  }
+
+                  /** Buka daftar optimasi baterai (beberapa HP menunda notifikasi latar belakang). */
+                  @JavascriptInterface
+                  fun openBatterySettings() {
+                      runOnUiThread {
+                          try {
+                              startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+                          } catch (_: Exception) {
+                              try {
+                                  startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + packageName)))
+                              } catch (_: Exception) {
+                              }
+                          }
+                      }
+                  }
+
                   @JavascriptInterface
                   fun setBars(dark: Boolean) {
                       runOnUiThread {
@@ -279,6 +368,8 @@ jobs:
                   super.onCreate(savedInstanceState)
 
                   otaDir = File(filesDir, "ota")
+                  Notif.ensureChannels(this)
+                  pendingOpen = intent?.getStringExtra("open")
                   try {
                       val vc = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
                       val sp = getSharedPreferences("ota", MODE_PRIVATE)
@@ -360,6 +451,7 @@ jobs:
 
                       // Jaga-jaga: kalau versi OTA gagal tampil, otomatis kembali ke versi bawaan APK
                       override fun onPageFinished(view: WebView, url: String?) {
+                          pendingOpen?.let { pendingOpen = null; openFromNotif(it) }
                           val f = File(otaDir, "index.html")
                           if (!f.exists()) return
                           Handler(Looper.getMainLooper()).postDelayed({
@@ -443,6 +535,7 @@ jobs:
                   web.onResume()
                   requestHighRefreshRate()
                   checkUpdate()
+                  tellNotifChanged()
               }
 
               @Suppress("DEPRECATION")
@@ -508,11 +601,184 @@ jobs:
               }
           }
           EOF
+          cat > "$OUT/app/src/main/java/app/rizyflow/Notif.kt" <<'EOF'
+          package app.rizyflow
+
+          import android.annotation.SuppressLint
+          import android.app.AlarmManager
+          import android.app.NotificationChannel
+          import android.app.NotificationManager
+          import android.app.PendingIntent
+          import android.content.BroadcastReceiver
+          import android.content.Context
+          import android.content.Intent
+          import androidx.core.app.NotificationCompat
+          import androidx.core.app.NotificationManagerCompat
+          import org.json.JSONArray
+          import org.json.JSONObject
+
+          /**
+           * Notifikasi lokal (tanpa server/internet). JS mengirim antrean jadwal lewat Bridge.setReminders;
+           * antrean disimpan di SharedPreferences, dipicu AlarmManager (inexact, tanpa izin khusus),
+           * dan dijadwal ulang setelah reboot atau update aplikasi.
+           */
+          object Notif {
+              const val CH_REMINDER = "reminder"
+              const val CH_BUDGET = "budget"
+              const val CH_SUMMARY = "summary"
+              private const val MAX_LATE_MS = 6 * 60 * 60 * 1000L
+              private const val MAX_ITEMS = 60
+
+              fun ensureChannels(c: Context) {
+                  val nm = c.getSystemService(NotificationManager::class.java) ?: return
+                  fun ch(id: String, name: String, desc: String, imp: Int) {
+                      val x = NotificationChannel(id, name, imp)
+                      x.description = desc
+                      nm.createNotificationChannel(x)
+                  }
+                  ch(CH_REMINDER, "Pengingat catat harian", "Pengingat untuk mencatat transaksi hari ini", NotificationManager.IMPORTANCE_DEFAULT)
+                  ch(CH_BUDGET, "Peringatan budget", "Saat budget kategori hampir atau sudah habis", NotificationManager.IMPORTANCE_HIGH)
+                  ch(CH_SUMMARY, "Ringkasan mingguan dan bulanan", "Rangkuman pengeluaran per minggu dan per bulan", NotificationManager.IMPORTANCE_LOW)
+              }
+
+              private fun prefs(c: Context) = c.getSharedPreferences("notif", Context.MODE_PRIVATE)
+
+              private fun readQueue(c: Context): JSONArray =
+                  try { JSONArray(prefs(c).getString("queue", "[]")) } catch (_: Exception) { JSONArray() }
+
+              private fun alarmIntent(c: Context): PendingIntent =
+                  PendingIntent.getBroadcast(
+                      c, 1, Intent(c, ReminderReceiver::class.java),
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  )
+
+              /** Ganti seluruh antrean dengan yang dikirim JS, lalu pasang alarm untuk item terdekat. */
+              fun setQueue(c: Context, json: String) {
+                  val src = JSONArray(json)
+                  val out = JSONArray()
+                  for (i in 0 until minOf(src.length(), MAX_ITEMS)) {
+                      val o = src.optJSONObject(i) ?: continue
+                      val at = o.optLong("at", 0L)
+                      val ch = o.optString("ch")
+                      if (at <= 0L || (ch != CH_REMINDER && ch != CH_BUDGET && ch != CH_SUMMARY)) continue
+                      out.put(
+                          JSONObject()
+                              .put("id", o.optString("id", "n" + i).take(40))
+                              .put("at", at)
+                              .put("ch", ch)
+                              .put("kind", o.optString("kind", "home").take(20))
+                              .put("title", o.optString("title").take(80))
+                              .put("body", o.optString("body").take(240))
+                      )
+                  }
+                  prefs(c).edit().putString("queue", out.toString()).apply()
+                  scheduleNext(c)
+              }
+
+              fun scheduleNext(c: Context) {
+                  val am = c.getSystemService(AlarmManager::class.java) ?: return
+                  val pi = alarmIntent(c)
+                  am.cancel(pi)
+                  val q = readQueue(c)
+                  var next = Long.MAX_VALUE
+                  for (i in 0 until q.length()) next = minOf(next, q.getJSONObject(i).optLong("at", Long.MAX_VALUE))
+                  if (next == Long.MAX_VALUE) return
+                  am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, maxOf(next, System.currentTimeMillis() + 1000L), pi)
+              }
+
+              /** Tampilkan item yang sudah jatuh tempo (maks. 6 jam terlambat), buang yang basi, jadwalkan berikutnya. */
+              fun fireDue(c: Context) {
+                  try {
+                      val now = System.currentTimeMillis()
+                      val q = readQueue(c)
+                      val keep = JSONArray()
+                      for (i in 0 until q.length()) {
+                          val o = q.getJSONObject(i)
+                          val at = o.optLong("at", 0L)
+                          if (at > now + 30000L) {
+                              keep.put(o)
+                          } else if (now - at <= MAX_LATE_MS) {
+                              show(c, o.optString("id"), o.optString("ch"), o.optString("kind"), o.optString("title"), o.optString("body"))
+                          }
+                      }
+                      prefs(c).edit().putString("queue", keep.toString()).apply()
+                  } catch (_: Exception) {
+                  }
+                  scheduleNext(c)
+              }
+
+              /** Notifikasi langsung; false kalau pengguna belum mengizinkan. */
+              fun postNow(c: Context, channel: String, kind: String, title: String, body: String): Boolean {
+                  val ch = if (channel == CH_REMINDER || channel == CH_SUMMARY) channel else CH_BUDGET
+                  return show(c, "now-" + title, ch, kind.take(20), title.take(80), body.take(240))
+              }
+
+              @SuppressLint("MissingPermission")
+              private fun show(c: Context, id: String, ch: String, kind: String, title: String, body: String): Boolean {
+                  val nm = NotificationManagerCompat.from(c)
+                  if (!nm.areNotificationsEnabled()) return false
+                  ensureChannels(c)
+                  val open = Intent(c, MainActivity::class.java).apply {
+                      flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+                      putExtra("open", kind)
+                  }
+                  val tap = PendingIntent.getActivity(
+                      c, kind.hashCode(), open,
+                      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                  )
+                  // Versi untuk layar kunci bila pengguna memilih menyembunyikan konten sensitif
+                  val pub = NotificationCompat.Builder(c, ch)
+                      .setSmallIcon(R.drawable.ic_stat)
+                      .setContentTitle("RizyFlow")
+                      .setContentText("Ketuk untuk melihat")
+                      .build()
+                  val b = NotificationCompat.Builder(c, ch)
+                      .setSmallIcon(R.drawable.ic_stat)
+                      .setColor(0xFF0E9488.toInt())
+                      .setContentTitle(title)
+                      .setContentText(body)
+                      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                      .setContentIntent(tap)
+                      .setAutoCancel(true)
+                      .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                      .setPublicVersion(pub)
+                  if (ch == CH_REMINDER) b.setCategory(NotificationCompat.CATEGORY_REMINDER)
+                  nm.notify(id.hashCode(), b.build())
+                  return true
+              }
+          }
+
+          class ReminderReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent?) {
+                  Notif.fireDue(context)
+              }
+          }
+
+          class BootReceiver : BroadcastReceiver() {
+              override fun onReceive(context: Context, intent: Intent?) {
+                  Notif.ensureChannels(context)
+                  Notif.fireDue(context)
+              }
+          }
+          EOF
+          cat > "$OUT/app/src/main/res/drawable/ic_stat.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp"
+              android:height="24dp"
+              android:viewportWidth="24"
+              android:viewportHeight="24">
+              <path
+                  android:fillColor="#FFFFFF"
+                  android:fillType="evenOdd"
+                  android:pathData="M3,7 a2,2 0 0 1 2,-2 h12 v2 h2 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-14 a2,2 0 0 1 -2,-2 z M16,11 h4 v4 h-4 a2,2 0 0 1 0,-4 z" />
+          </vector>
+          EOF
           cat > "$OUT/app/src/main/res/values/themes.xml" <<'EOF'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <style name="Theme.RizyFlow" parent="Theme.AppCompat.Light.NoActionBar">
-                  <item name="android:windowBackground">@color/rz_bg</item>
+                  <item name="android:windowBackground">@color/rz_orange</item>
                   <item name="android:statusBarColor">@android:color/transparent</item>
                   <item name="android:navigationBarColor">@android:color/transparent</item>
                   <item name="android:windowLightStatusBar">true</item>
@@ -524,6 +790,21 @@ jobs:
           <resources>
               <color name="rz_bg">#F6F8F7</color>
               <color name="rz_teal">#3FD8D4</color>
+              <color name="rz_orange">#FF8500</color>
+          </resources>
+          EOF
+          mkdir -p "$OUT/app/src/main/res/values-v31"
+          cat > "$OUT/app/src/main/res/values-v31/themes.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="Theme.RizyFlow" parent="Theme.AppCompat.Light.NoActionBar">
+                  <item name="android:windowBackground">@color/rz_orange</item>
+                  <item name="android:statusBarColor">@android:color/transparent</item>
+                  <item name="android:navigationBarColor">@android:color/transparent</item>
+                  <item name="android:windowLightStatusBar">true</item>
+                  <item name="android:windowSplashScreenBackground">@color/rz_orange</item>
+                  <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_fg</item>
+              </style>
           </resources>
           EOF
           cat > "$OUT/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" <<'EOF'
