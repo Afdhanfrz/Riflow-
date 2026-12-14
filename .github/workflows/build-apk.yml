@@ -137,6 +137,7 @@ jobs:
           import android.view.View
           import android.webkit.CookieManager
           import android.webkit.ValueCallback
+          import android.webkit.JavascriptInterface
           import android.webkit.WebChromeClient
           import android.webkit.WebResourceRequest
           import android.webkit.WebResourceResponse
@@ -157,6 +158,21 @@ jobs:
 
               private lateinit var web: WebView
               private var fileCallback: ValueCallback<Array<Uri>>? = null
+              private var topDp = 0f
+              private lateinit var barCtl: androidx.core.view.WindowInsetsControllerCompat
+
+              inner class Bridge {
+                  @JavascriptInterface
+                  fun topInset(): Float = topDp
+
+                  @JavascriptInterface
+                  fun setBars(dark: Boolean) {
+                      runOnUiThread {
+                          barCtl.isAppearanceLightStatusBars = !dark
+                          barCtl.isAppearanceLightNavigationBars = !dark
+                      }
+                  }
+              }
 
               private val picker = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
                   fileCallback?.onReceiveValue(
@@ -185,19 +201,25 @@ jobs:
                   requestHighRefreshRate()
 
                   val controller = WindowCompat.getInsetsController(window, root)
+                  barCtl = controller
                   controller.isAppearanceLightStatusBars = true
                   controller.isAppearanceLightNavigationBars = true
 
                   ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
                       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                       val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-                      v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+                      // atas dibiarkan 0: WebView edge-to-edge, header kaca web yang mengatur jarak status bar
+                      v.setPadding(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
+                      topDp = bars.top / resources.displayMetrics.density
+                      if (::web.isInitialized) web.evaluateJavascript("document.documentElement.style.setProperty('--nsat','" + topDp + "px')", null)
                       WindowInsetsCompat.CONSUMED
                   }
 
                   val loader = WebViewAssetLoader.Builder()
                       .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
                       .build()
+
+                  web.addJavascriptInterface(Bridge(), "RizyNative")
 
                   val s = web.settings
                   s.javaScriptEnabled = true
