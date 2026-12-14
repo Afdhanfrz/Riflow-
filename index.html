@@ -1212,6 +1212,34 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 .tfs-sheet .tfs-go{transition:transform .5s var(--spB),opacity .3s,filter .3s;opacity:.72;filter:saturate(.55)}
 .tfs-sheet .tfs-go.rdy{opacity:1;filter:none}
 @media(prefers-reduced-motion:reduce){.tfs-wn.on,.tfs-dtf.x input,.tfs-bar,.tfs-bg,.tfs-bg i,.tfs-hd>*,.tfs-c,.tfs-f,.tfs-sh,.tfs-sheen,.tfs-swap,.tfs-sheet,.tfs-sheet>*,.tfs-go:after,.tfa-r{animation:none!important}.tfs *:not(.tfs-ok),.tfa *{transition-duration:.01ms!important}}
+/* notifikasi (Pengaturan) */
+.ntf{padding:16px 16px 6px;margin-top:12px}
+.ntf-h,.ntf-r{display:flex;align-items:center;gap:12px}
+.ntf-h b{display:block;font-size:14px}
+.ntf small,.ntf .sub{display:block;color:var(--muted);font-size:12px;line-height:1.4;margin-top:2px}
+.ntf-h>div,.ntf-r>div{flex:1;min-width:0}
+.ntf-b{transition:opacity .3s var(--e)}
+.ntf[data-on="0"] .ntf-b{opacity:.45;pointer-events:none}
+.ntf-r{padding:13px 0;border-top:1px solid var(--line)}
+.ntf-r b{display:block;font-size:13.5px}
+.ntf-h+.ntf-b{margin-top:12px}
+.ntfsw{flex:none;width:50px;height:30px;border:0;padding:0;border-radius:99px;background:var(--line);box-shadow:inset 0 0 0 1px rgba(128,128,128,.22);position:relative;cursor:pointer;transition:background .28s var(--e),box-shadow .28s var(--e)}
+.ntfsw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28);transition:transform .42s var(--spring)}
+.ntfsw[aria-checked="true"]{background:var(--teal-d);box-shadow:none}
+.ntfsw[aria-checked="true"]::after{transform:translateX(20px)}
+.ntfsw:active::after{width:28px}
+.ntfsw[aria-checked="true"]:active::after{transform:translateX(16px)}
+.ntf input[type=time]{display:block;margin-top:9px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:7px 10px;font-weight:700;font-size:13px;outline:none;transition:border-color .2s,opacity .2s}
+.ntf input[type=time]:focus{border-color:var(--teal)}
+.ntf input[type=time]:disabled{opacity:.4}
+.ntf-w{display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding:10px 12px;border-radius:14px;background:#FFF1E4;color:#8A4B00;font-size:12.5px;font-weight:700;animation:rise .4s var(--e) backwards}
+.ntf-w[hidden]{display:none}
+.ntf-w span{flex:1}
+.ntf-w button{border:0;background:#8A4B0018;color:inherit;border-radius:99px;padding:6px 12px;font-weight:800;font-size:12px;cursor:pointer}
+.ntf-l{display:flex;gap:2px 6px;flex-wrap:wrap;padding:10px 0 8px;border-top:1px solid var(--line)}
+.ntf-l button{border:0;background:none;color:var(--teal-d);font-weight:800;font-size:12.5px;padding:7px 14px 7px 0;border-radius:99px;cursor:pointer}
+.ntf-l button:active{background:var(--teal-s)}
+@media (prefers-reduced-motion:reduce){.ntfsw,.ntfsw::after,.ntf-b{transition:none}}
 </style>
 </head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
@@ -1462,7 +1490,7 @@ applyTheme();document.documentElement.lang=lang;trNode(document.body);
 const KEY='rizyflow-v1';let state=load();const MAIN=['cimb','bni'];if(state.accounts.length===1&&state.accounts[0].id==='tunai'&&!state.accounts[0].balance&&!state.tx.length)state.accounts=[];MAIN.forEach((id,k)=>{if(!state.accounts.some(a=>a.id===id))state.accounts.splice(k,0,fresh().accounts[k])});state.accounts.sort((a,b)=>(MAIN.indexOf(a.id)+1||9)-(MAIN.indexOf(b.id)+1||9));save();let current='home',hideBalance=false;
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch{return fresh()}}
 function fresh(){return{accounts:[{id:'cimb',name:'CIMB Niaga',balance:0},{id:'bni',name:'BNI wondr',balance:0}],tx:[],budgets:{Makanan:0,Jajan:0,Transportasi:0,Belanja:0,Hiburan:0,Tagihan:0,Kesehatan:0,Lainnya:0},savings:{'Tabungan':0,'Dana darurat':0,'Dana keinginan':0}}}
-function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));ntfKick()}
 const _nfR=new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}),_nfM=new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}),_dfc={};
 function dtf(o){const k=lang+JSON.stringify(o);return _dfc[k]||(_dfc[k]=new Intl.DateTimeFormat(lang==='en'?'en-US':'id-ID',o))}
 function rupiah(n){return _nfR.format(n||0)}
@@ -1898,7 +1926,7 @@ function applyBalance(t,sign){let a=state.accounts.find(x=>x.id===t.account);if(
 function editTx(id){let t=state.tx.find(x=>x.id===id);if(t.type==='adjust')return toast('Penyesuaian saldo tidak bisa diedit. Hapus lalu atur ulang saldo.',1);openTx(t.type,t)}
 function deleteTx(id){let t=state.tx.find(x=>x.id===id);if(!t||gone.has(id))return;gone.add(id);let fin=()=>{gone.delete(id);applyBalance(t,-1);state.tx=state.tx.filter(x=>x.id!==id);save();render();undoToast(t)},r=document.querySelector(`.tx[data-id="${id}"]`);if(!r||RM())return fin();let a=r.nextElementSibling,els=[r];if(a&&a.classList.contains('txact'))els.push(a);els.forEach(e=>e.style.maxHeight=e.offsetHeight+'px');void r.offsetWidth;els.forEach(e=>e.classList.add('gone'));if(navigator.vibrate)navigator.vibrate(12);setTimeout(fin,460)}
 function editSavings(){modal('Target tabungan virtual',`${Object.entries(state.savings).map(([k,v],i)=>`<div class="field"><label>${esc(k)}</label><input type="number" min="0" id="sav-${i}" value="${v}"></div>`).join('')}<button class="primary" onclick="Object.keys(state.savings).forEach((k,i)=>state.savings[k]=Math.max(0,Number(document.getElementById('sav-'+i).value)||0));save();closeModal();render();toast('Target tabungan diperbarui.')">Simpan target</button>`)}
-function openSettings(){modal('Pengaturan',`${prefs()}<div class="card" style="margin-top:12px"><b style="font-size:14px">RizyFlow</b><p class="sub" style="margin:5px 0 0">Data tersimpan di HP ini.</p></div><div class="field"><button class="secondary" onclick="exportData()">Ekspor cadangan data (JSON)</button></div><div class="field"><button class="secondary" onclick="document.getElementById('impf').click()">Pulihkan dari cadangan (JSON)</button><input id="impf" type="file" accept=".json,application/json" hidden onchange="importData(this)"></div><div class="field"><button class="secondary" onclick="exportCSV()">Ekspor ke Excel (CSV)</button></div><div class="field"><button class="secondary" style="color:var(--neg);background:#fdeceb" onclick="resetData()">Reset semua data</button></div><p class="sub">RizyFlow tidak terhubung langsung ke bank. Jangan masukkan PIN, password, atau nomor kartu.</p>`)}
+function openSettings(){modal('Pengaturan',`${prefs()}${ntfCard()}<div class="card" style="margin-top:12px"><b style="font-size:14px">RizyFlow</b><p class="sub" style="margin:5px 0 0">Data tersimpan di HP ini.</p></div><div class="field"><button class="secondary" onclick="exportData()">Ekspor cadangan data (JSON)</button></div><div class="field"><button class="secondary" onclick="document.getElementById('impf').click()">Pulihkan dari cadangan (JSON)</button><input id="impf" type="file" accept=".json,application/json" hidden onchange="importData(this)"></div><div class="field"><button class="secondary" onclick="exportCSV()">Ekspor ke Excel (CSV)</button></div><div class="field"><button class="secondary" style="color:var(--neg);background:#fdeceb" onclick="resetData()">Reset semua data</button></div><p class="sub">RizyFlow tidak terhubung langsung ke bank. Jangan masukkan PIN, password, atau nomor kartu.</p>`)}
 function exportData(){if(window.RizyNative&&RizyNative.saveFile){RizyNative.saveFile('rizyflow-backup.json','application/json',JSON.stringify(state,null,2));return}let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rizyflow-backup.json';a.click();URL.revokeObjectURL(a.href)}
 function resetData(){if(confirm(tr('Hapus semua data RizyFlow dari perangkat ini?'))){state=fresh();save();closeModal();render();toast('Data direset.')}}
 function toast(s,err){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast'+(err?' err':'');n.textContent=s;document.body.appendChild(n);setTimeout(()=>n.classList.add('bye'),2100);setTimeout(()=>n.remove(),2450)}
@@ -1950,6 +1978,83 @@ function rizyUpdateReady(){
  d.querySelector('.u1').onclick=()=>location.reload();
  d.querySelector('.u2').onclick=()=>{d.classList.add('bye');setTimeout(()=>d.remove(),300)};
  document.body.appendChild(d)}
+/* ===== Notifikasi lokal (APK): pengingat harian, peringatan budget, ringkasan ===== */
+Object.assign(EN,{"Notifikasi":"Notifications","Pengingat dan peringatan langsung di HP, tanpa internet.":"Reminders and alerts right on your phone, no internet needed.","Pengingat catat harian":"Daily logging reminder","Dilewati kalau hari ini sudah ada transaksi.":"Skipped if you already logged something today.","Peringatan budget":"Budget alerts","Saat kategori mencapai 80% dan 100%.":"When a category reaches 80% and 100%.","Ringkasan mingguan & bulanan":"Weekly & monthly summary","Minggu malam dan tanggal 1 pagi.":"Sunday evening and the 1st in the morning.","Izin notifikasi mati di HP.":"Notifications are blocked on this phone.","Buka pengaturan":"Open settings","Kirim notifikasi tes":"Send test notification","Pengingat telat? Atur baterai":"Reminders late? Battery settings","Perlu APK versi terbaru untuk notifikasi.":"Notifications need the latest APK version.","Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.":"Notification permission not granted. Enable it in phone settings.","Notifikasi aktif.":"Notifications on."});
+const NTF_DEF={on:false,daily:true,time:'20:00',budget:true,weekly:true};
+let ntfFirst=true;
+function ntfCfg(){return state.notif=Object.assign({},NTF_DEF,state.notif||{})}
+function ntfOK(){return !!(window.RizyNative&&typeof RizyNative.setReminders==='function')}
+function ntfSt(){try{return RizyNative.notifState()}catch(e){return 'off'}}
+function ntfKick(){if(!ntfOK())return;clearTimeout(window.__ntfT);window.__ntfT=setTimeout(ntfSync,800)}
+function ntfAt(d,hm){let p=String(hm).split(':'),h=+p[0]||0,m=+p[1]||0;return new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m,0,0).getTime()}
+function ntfExp(a,b){/* pengeluaran per kategori antara tanggal a..b (yyyy-mm-dd, inklusif) */let by={},tot=0;state.tx.forEach(t=>{if(t.type==='expense'&&t.date>=a&&t.date<=b){by[t.category]=(by[t.category]||0)+t.amount;tot+=t.amount}});let top=Object.entries(by).sort((x,y)=>y[1]-x[1])[0];return{tot,top}}
+function ntfSync(){
+ if(!ntfOK())return;
+ let c=ntfCfg(),q=[],now=Date.now(),en=lang==='en',first=ntfFirst;ntfFirst=false;
+ if(c.on){
+  if(c.daily){
+   let today=ymd(new Date()),logged=state.tx.some(t=>t.date===today&&t.type!=='adjust');
+   const B=en?['Take 30 seconds to log today\'s transactions.','Keep your balance accurate: log today\'s spending.','Any snacks or shopping today? Log them before you forget.','Log it now, check the report tomorrow.']:['Luangkan 30 detik buat catat transaksi hari ini.','Biar saldo tetap akurat, catat pengeluaran hari ini ya.','Ada jajan atau belanja hari ini? Catat sebelum lupa.','Catat sekarang, besok tinggal lihat laporannya.'];
+   for(let i=0;i<14;i++){let d=new Date();d.setDate(d.getDate()+i);let at=ntfAt(d,c.time);if(at<=now||(i===0&&logged))continue;
+    q.push({id:'d'+ymd(d),at,ch:'reminder',kind:'add',title:en?'Logged today yet?':'Sudah catat hari ini?',body:B[Math.floor(at/864e5)%B.length]})}}
+  if(c.weekly){
+   let d=new Date();d.setDate(d.getDate()+(7-d.getDay())%7);if(ntfAt(d,'19:00')<=now)d.setDate(d.getDate()+7);
+   let st=new Date(d);st.setDate(st.getDate()-6);let pe=new Date(st);pe.setDate(pe.getDate()-1);let ps=new Date(pe);ps.setDate(ps.getDate()-6);
+   let w=ntfExp(ymd(st),ymd(d));
+   if(w.tot>0){let p=ntfExp(ymd(ps),ymd(pe)),cmp='';if(p.tot>0){let pc=Math.round(Math.abs(w.tot-p.tot)/p.tot*100);if(pc>=1)cmp=en?(' '+(w.tot>p.tot?'Up ':'Down ')+pc+'% from last week.'):(' '+(w.tot>p.tot?'Naik ':'Turun ')+pc+'% dari minggu lalu.')}
+    q.push({id:'w'+ymd(d),at:ntfAt(d,'19:00'),ch:'summary',kind:'reports',title:en?'Your week in spending':'Ringkasan minggu ini',body:(en?'Spent '+rupiah(w.tot)+' this week.':'Pengeluaran minggu ini '+rupiah(w.tot)+'.')+(w.top?(en?' Biggest: ':' Terbesar: ')+w.top[0]+' ('+rupiah(w.top[1])+').':'')+cmp})}}
+   let n=new Date(),nx=new Date(n.getFullYear(),n.getMonth()+1,1),m0=ymd(new Date(n.getFullYear(),n.getMonth(),1)),m1=ymd(new Date(n.getFullYear(),n.getMonth()+1,0)),mo=ntfExp(m0,m1),inc=0;
+   state.tx.forEach(t=>{if(t.type==='income'&&t.date>=m0&&t.date<=m1)inc+=t.amount});
+   if(c.weekly&&(mo.tot>0||inc>0)){let nm=dtf({month:'long'}).format(n);
+    q.push({id:'m'+ymd(nx),at:ntfAt(nx,'09:00'),ch:'summary',kind:'reports',title:en?'Recap for '+nm:'Rekap bulan '+nm,body:(en?'Spent '+rupiah(mo.tot)+', income '+rupiah(inc)+'.':'Pengeluaran '+rupiah(mo.tot)+', pemasukan '+rupiah(inc)+'.')+(mo.top?(en?' Biggest: ':' Terbesar: ')+mo.top[0]+'.':'')})}
+ }
+ try{RizyNative.setReminders(JSON.stringify(q))}catch(e){}
+ if(c.on&&c.budget)ntfBudget(first)}
+function ntfBudget(silent){
+ let mk=ymd(new Date()).slice(0,7),S=null;try{S=JSON.parse(localStorage.getItem('rizyflow-ntf'))}catch(e){}
+ let fresh=!S||S.m!==mk;if(fresh)S={m:mk,f:{}};let quiet=silent||fresh,en=lang==='en',al=[];
+ let m0=mk+'-01',m1=mk+'-31';
+ Object.entries(state.budgets||{}).forEach(([cat,bud])=>{if(!(bud>0))return;let sp=0;state.tx.forEach(t=>{if(t.type==='expense'&&t.category===cat&&t.date>=m0&&t.date<=m1)sp+=t.amount});
+  let r=sp/bud,lv=r>=1?100:r>=.8?80:0;if(lv>(S.f[cat]||0)){S.f[cat]=lv;if(!quiet)al.push({cat,lv,sp,bud})}});
+ try{localStorage.setItem('rizyflow-ntf',JSON.stringify(S))}catch(e){}
+ al.slice(0,3).forEach(a=>{
+  let ti=a.lv>=100?(en?'Budget '+a.cat+' used up':'Budget '+a.cat+' habis'):(en?a.cat+' budget at 80%':'Budget '+a.cat+' sudah 80%'),
+   bo=a.lv>=100?(en?'Spent '+rupiah(a.sp)+' of '+rupiah(a.bud)+(a.sp>a.bud?', over by '+rupiah(a.sp-a.bud):'')+'.':'Terpakai '+rupiah(a.sp)+' dari '+rupiah(a.bud)+(a.sp>a.bud?', lewat '+rupiah(a.sp-a.bud):'')+'.'):(en?'Spent '+rupiah(a.sp)+' of '+rupiah(a.bud)+'. '+rupiah(a.bud-a.sp)+' left.':'Terpakai '+rupiah(a.sp)+' dari '+rupiah(a.bud)+'. Sisa '+rupiah(a.bud-a.sp)+'.'),ok=false;
+  try{ok=RizyNative.notifyNow('budget','budget',ti,bo)}catch(e){}
+  if(!ok)toast(ti,1)})}
+function ntfRow(k,t,s,extra){let c=ntfCfg();return `<div class="ntf-r"><div><b>${t}</b><small>${s}</small>${extra||''}</div><button type="button" class="ntfsw" role="switch" data-k="${k}" aria-checked="${!!c[k]}" aria-label="${t}" onclick="ntfToggle('${k}')"></button></div>`}
+function ntfCard(){
+ if(!window.RizyNative)return '';
+ if(!ntfOK())return '<div class="card ntf"><b style="font-size:14px">Notifikasi</b><p class="sub">Perlu APK versi terbaru untuk notifikasi.</p></div>';
+ let c=ntfCfg(),st=ntfSt();
+ return `<div class="card ntf" id="ntfc" data-on="${c.on?1:0}"><div class="ntf-h"><div><b>Notifikasi</b><small>Pengingat dan peringatan langsung di HP, tanpa internet.</small></div><button type="button" class="ntfsw" role="switch" data-k="on" aria-checked="${!!c.on}" aria-label="Notifikasi" onclick="ntfToggle('on')"></button></div>
+<div class="ntf-w" ${c.on&&st!=='on'?'':'hidden'}><span>Izin notifikasi mati di HP.</span><button type="button" onclick="RizyNative.requestNotif()">Buka pengaturan</button></div>
+<div class="ntf-b">${ntfRow('daily','Pengingat catat harian','Dilewati kalau hari ini sudah ada transaksi.',`<input type="time" id="ntft" value="${esc(c.time)}" ${c.daily?'':'disabled'} aria-label="Jam pengingat" onchange="ntfTime(this.value)">`)}${ntfRow('budget','Peringatan budget','Saat kategori mencapai 80% dan 100%.')}${ntfRow('weekly','Ringkasan mingguan &amp; bulanan','Minggu malam dan tanggal 1 pagi.')}
+<div class="ntf-l"><button type="button" onclick="ntfTest()">Kirim notifikasi tes</button>${typeof RizyNative.openBatterySettings==='function'?'<button type="button" onclick="RizyNative.openBatterySettings()">Pengingat telat? Atur baterai</button>':''}</div></div></div>`}
+function ntfPaint(){
+ let el=document.getElementById('ntfc');if(!el||!ntfOK())return;let c=ntfCfg(),st=ntfSt();
+ el.dataset.on=c.on?1:0;el.querySelectorAll('.ntfsw').forEach(b=>b.setAttribute('aria-checked',String(!!c[b.dataset.k])));
+ let w=el.querySelector('.ntf-w');if(w)w.hidden=!(c.on&&st!=='on');
+ let t=el.querySelector('#ntft');if(t){t.disabled=!c.daily;if(document.activeElement!==t)t.value=c.time}}
+function ntfToggle(k){
+ let c=ntfCfg();if(navigator.vibrate)navigator.vibrate(6);
+ if(k==='on'&&!c.on){let st=ntfSt();if(st!=='on'){window.__ntfWant=1;if(st==='off')toast(tr('Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.'),1);try{RizyNative.requestNotif()}catch(e){}return}c.on=true}
+ else c[k]=!c[k];
+ save();ntfPaint();ntfKick()}
+function ntfTime(v){if(!/^\d\d:\d\d$/.test(v||''))return ntfPaint();ntfCfg().time=v;save();ntfPaint()}
+function ntfTest(){let en=lang==='en',ok=false;try{ok=RizyNative.notifyNow('reminder','add',en?'RizyFlow test':'Tes notifikasi RizyFlow',en?'If you see this, reminders are ready.':'Kalau ini muncul, pengingat siap jalan.')}catch(e){}if(!ok)toast(tr('Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.'),1)}
+/* dipanggil native: setelah dialog izin, atau saat app kembali dari pengaturan HP */
+window.rizyNotifPerm=function(){
+ if(!ntfOK())return;let st=ntfSt();
+ if(window.__ntfWant&&st==='on'){window.__ntfWant=0;ntfCfg().on=true;save();toast(tr('Notifikasi aktif.'))}
+ else if(window.__ntfWant&&st==='off'){window.__ntfWant=0;toast(tr('Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.'),1)}
+ ntfPaint()};
+/* ketuk notifikasi: arahkan ke layar yang relevan (tunggu intro selesai kalau masih tampil) */
+window.rizyOpen=function(k){
+ let f=()=>{if(document.querySelector('.mb:not(.closing)'))try{closeModal()}catch(e){}if(k==='add')openTx('expense');else if(k==='budget')go('budget');else if(k==='reports')go('reports')};
+ if(document.body.classList.contains('sp'))(window.__q=window.__q||[]).push(f);else f()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfKick()});
+ntfKick();
 render();window.__rizyOK=true;
 const SPL=[
 /* 1. Black card */
