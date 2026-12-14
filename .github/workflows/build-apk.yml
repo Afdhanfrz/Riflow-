@@ -16,6 +16,11 @@ jobs:
           set -euo pipefail
           SRC="."; OUT="android"
           VC="${GITHUB_RUN_NUMBER:-1}"
+          OWNER="$(echo "${GITHUB_REPOSITORY_OWNER:-user}" | tr 'A-Z' 'a-z')"; REPO="${GITHUB_REPOSITORY#*/}"
+          if [ -f "$SRC/pages-url.txt" ]; then PAGES="$(tr -d '[:space:]' < "$SRC/pages-url.txt")"
+          elif [ "$REPO" = "$OWNER.github.io" ]; then PAGES="https://$OWNER.github.io/"
+          else PAGES="https://$OWNER.github.io/$REPO/"; fi
+          case "$PAGES" in */) ;; *) PAGES="$PAGES/";; esac
           rm -rf "$OUT"; mkdir -p "$OUT/app/src/main/"{assets,java/app/rizyflow,res/values,res/drawable,res/mipmap-anydpi-v26}
           cp "$SRC/index.html" "$SRC/sw.js" "$SRC/manifest.webmanifest" "$OUT/app/src/main/assets/"
           if [ -f "$SRC/rizyflow.keystore" ]; then cp "$SRC/rizyflow.keystore" "$OUT/app/rizyflow.keystore"
@@ -133,6 +138,15 @@ jobs:
           import android.graphics.Color
           import android.net.Uri
           import android.os.Build
+          import android.os.Handler
+          import android.os.Looper
+          import android.widget.Toast
+          import androidx.core.content.pm.PackageInfoCompat
+          import java.io.File
+          import java.io.FileInputStream
+          import java.net.HttpURLConnection
+          import java.net.URL
+          import java.security.MessageDigest
           import android.os.Bundle
           import android.view.View
           import android.webkit.CookieManager
@@ -160,10 +174,84 @@ jobs:
               private var fileCallback: ValueCallback<Array<Uri>>? = null
               private var topDp = 0f
               private lateinit var barCtl: androidx.core.view.WindowInsetsControllerCompat
+              private val pagesUrl = "__PAGES_URL__"
+              private lateinit var otaDir: File
+              private var pendingData: ByteArray? = null
+              private var lastCheck = 0L
+
+              private val saver = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+                  val uri = result.data?.data
+                  val data = pendingData
+                  pendingData = null
+                  if (result.resultCode == RESULT_OK && uri != null && data != null) {
+                      try {
+                          contentResolver.openOutputStream(uri, "wt")?.use { it.write(data) }
+                          Toast.makeText(this, "File tersimpan", Toast.LENGTH_SHORT).show()
+                      } catch (_: Exception) {
+                          Toast.makeText(this, "Gagal menyimpan file", Toast.LENGTH_LONG).show()
+                      }
+                  }
+              }
+
+              private fun sha256(b: ByteArray): String =
+                  MessageDigest.getInstance("SHA-256").digest(b).joinToString("") { "%02x".format(it) }
+
+              /** Cek versi baru di GitHub Pages; simpan ke penyimpanan app (origin sama, data aman). */
+              private fun checkUpdate() {
+                  val now = System.currentTimeMillis()
+                  if (now - lastCheck < 20 * 60 * 1000L) return
+                  lastCheck = now
+                  Thread {
+                      try {
+                          val c = URL(pagesUrl + "index.html?v=" + now).openConnection() as HttpURLConnection
+                          c.connectTimeout = 8000
+                          c.readTimeout = 20000
+                          c.useCaches = false
+                          c.setRequestProperty("Cache-Control", "no-cache")
+                          if (c.responseCode != 200) { c.disconnect(); return@Thread }
+                          val bytes = c.inputStream.use { it.readBytes() }
+                          c.disconnect()
+                          val txt = String(bytes, Charsets.UTF_8)
+                          if (bytes.size < 50000 || !txt.contains("</html>") || !txt.contains("__rizyOK")) return@Thread
+                          val newHash = sha256(bytes)
+                          val sp = getSharedPreferences("ota", MODE_PRIVATE)
+                          if (newHash == sp.getString("bad", "")) return@Thread
+                          val cur = File(otaDir, "index.html")
+                          val curBytes = if (cur.exists()) cur.readBytes() else assets.open("index.html").use { it.readBytes() }
+                          if (sha256(curBytes) == newHash) return@Thread
+                          otaDir.mkdirs()
+                          val tmp = File(otaDir, "index.html.tmp")
+                          tmp.writeBytes(bytes)
+                          if (!tmp.renameTo(cur)) { cur.delete(); tmp.renameTo(cur) }
+                          runOnUiThread {
+                              if (::web.isInitialized) web.evaluateJavascript("window.rizyUpdateReady&&rizyUpdateReady()", null)
+                          }
+                      } catch (_: Exception) {
+                      }
+                  }.start()
+              }
 
               inner class Bridge {
                   @JavascriptInterface
                   fun topInset(): Float = topDp
+
+                  @JavascriptInterface
+                  fun saveFile(name: String, mime: String, text: String) {
+                      pendingData = text.toByteArray(Charsets.UTF_8)
+                      runOnUiThread {
+                          try {
+                              val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                                  addCategory(Intent.CATEGORY_OPENABLE)
+                                  type = mime
+                                  putExtra(Intent.EXTRA_TITLE, name)
+                              }
+                              saver.launch(i)
+                          } catch (_: Exception) {
+                              pendingData = null
+                              Toast.makeText(this@MainActivity, "Tidak bisa membuka penyimpanan", Toast.LENGTH_LONG).show()
+                          }
+                      }
+                  }
 
                   @JavascriptInterface
                   fun setBars(dark: Boolean) {
@@ -184,6 +272,17 @@ jobs:
               @SuppressLint("SetJavaScriptEnabled")
               override fun onCreate(savedInstanceState: Bundle?) {
                   super.onCreate(savedInstanceState)
+
+                  otaDir = File(filesDir, "ota")
+                  try {
+                      val vc = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0))
+                      val sp = getSharedPreferences("ota", MODE_PRIVATE)
+                      if (sp.getLong("vc", -1L) != vc) {
+                          otaDir.deleteRecursively()
+                          sp.edit().clear().putLong("vc", vc).apply()
+                      }
+                  } catch (_: Exception) {
+                  }
 
                   val bg = Color.parseColor("#F6F8F7")
                   WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -235,7 +334,36 @@ jobs:
 
                   web.webViewClient = object : WebViewClient() {
                       override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                          return loader.shouldInterceptRequest(request.url)
+                          val u = request.url
+                          if (u.host == "appassets.androidplatform.net" && (u.path == "/index.html" || u.path == "/")) {
+                              val f = File(otaDir, "index.html")
+                              if (f.exists()) {
+                                  try {
+                                      return WebResourceResponse("text/html", "utf-8", FileInputStream(f))
+                                  } catch (_: Exception) {
+                                  }
+                              }
+                          }
+                          return loader.shouldInterceptRequest(u)
+                      }
+
+                      // Jaga-jaga: kalau versi OTA gagal tampil, otomatis kembali ke versi bawaan APK
+                      override fun onPageFinished(view: WebView, url: String?) {
+                          val f = File(otaDir, "index.html")
+                          if (!f.exists()) return
+                          Handler(Looper.getMainLooper()).postDelayed({
+                              if (!f.exists()) return@postDelayed
+                              view.evaluateJavascript("window.__rizyOK===true") { r ->
+                                  if (r != "true") {
+                                      try {
+                                          getSharedPreferences("ota", MODE_PRIVATE).edit().putString("bad", sha256(f.readBytes())).apply()
+                                      } catch (_: Exception) {
+                                      }
+                                      f.delete()
+                                      view.loadUrl("https://appassets.androidplatform.net/index.html")
+                                  }
+                              }
+                          }, 10000)
                       }
 
                       override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -268,11 +396,15 @@ jobs:
 
                   onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
                       override fun handleOnBackPressed() {
-                          if (web.canGoBack()) {
-                              web.goBack()
-                          } else {
-                              isEnabled = false
-                              onBackPressedDispatcher.onBackPressed()
+                          web.evaluateJavascript("(function(){try{return window.rizyBack?rizyBack():false}catch(e){return false}})()") { r ->
+                              if (r != "true") {
+                                  if (web.canGoBack()) {
+                                      web.goBack()
+                                  } else {
+                                      isEnabled = false
+                                      onBackPressedDispatcher.onBackPressed()
+                                  }
+                              }
                           }
                       }
                   })
@@ -299,6 +431,7 @@ jobs:
                   super.onResume()
                   web.onResume()
                   requestHighRefreshRate()
+                  checkUpdate()
               }
 
               @Suppress("DEPRECATION")
@@ -375,6 +508,8 @@ jobs:
           build/
           local.properties
           EOF
+          sed -i "s#__PAGES_URL__#$PAGES#" "$OUT/app/src/main/java/app/rizyflow/MainActivity.kt"
+          echo "Update otomatis dari: $PAGES"
           echo "Project Android dibuat di $OUT (versi 1.0.$VC)"
 
       - uses: actions/setup-java@v4
