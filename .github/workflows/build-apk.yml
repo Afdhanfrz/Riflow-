@@ -132,6 +132,7 @@ jobs:
           import android.content.Intent
           import android.graphics.Color
           import android.net.Uri
+          import android.os.Build
           import android.os.Bundle
           import android.view.View
           import android.webkit.CookieManager
@@ -180,6 +181,8 @@ jobs:
                   web.overScrollMode = View.OVER_SCROLL_NEVER
                   root.addView(web, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
                   setContentView(root)
+
+                  requestHighRefreshRate()
 
                   val controller = WindowCompat.getInsetsController(window, root)
                   controller.isAppearanceLightStatusBars = true
@@ -273,6 +276,24 @@ jobs:
               override fun onResume() {
                   super.onResume()
                   web.onResume()
+                  requestHighRefreshRate()
+              }
+
+              @Suppress("DEPRECATION")
+              private fun requestHighRefreshRate() {
+                  try {
+                      val d = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay
+                      if (d == null) return
+                      val cur = d.mode
+                      val best = d.supportedModes
+                          .filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
+                          .maxByOrNull { it.refreshRate } ?: return
+                      val lp = window.attributes
+                      lp.preferredDisplayModeId = best.modeId
+                      lp.preferredRefreshRate = best.refreshRate
+                      window.attributes = lp
+                  } catch (_: Exception) {
+                  }
               }
 
               override fun onDestroy() {
