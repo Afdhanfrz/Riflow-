@@ -173,6 +173,7 @@ jobs:
               private lateinit var web: WebView
               private var fileCallback: ValueCallback<Array<Uri>>? = null
               private var topDp = 0f
+              private var botDp = 0f
               private lateinit var barCtl: androidx.core.view.WindowInsetsControllerCompat
               private val pagesUrl = "__PAGES_URL__"
               private lateinit var otaDir: File
@@ -234,6 +235,9 @@ jobs:
               inner class Bridge {
                   @JavascriptInterface
                   fun topInset(): Float = topDp
+
+                  @JavascriptInterface
+                  fun bottomInset(): Float = botDp
 
                   @JavascriptInterface
                   fun saveFile(name: String, mime: String, text: String) {
@@ -308,9 +312,13 @@ jobs:
                       val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
                       val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
                       // atas dibiarkan 0: WebView edge-to-edge, header kaca web yang mengatur jarak status bar
-                      v.setPadding(bars.left, 0, bars.right, maxOf(bars.bottom, ime.bottom))
-                      topDp = bars.top / resources.displayMetrics.density
-                      if (::web.isInitialized) web.evaluateJavascript("document.documentElement.style.setProperty('--nsat','" + topDp + "px')", null)
+                      // atas & bawah dibiarkan 0: WebView edge-to-edge; hanya keyboard yang mendorong layar
+                      val kb = ime.bottom > bars.bottom
+                      v.setPadding(bars.left, 0, bars.right, if (kb) ime.bottom else 0)
+                      val d = resources.displayMetrics.density
+                      topDp = bars.top / d
+                      botDp = if (kb) 0f else bars.bottom / d
+                      if (::web.isInitialized) web.evaluateJavascript("document.documentElement.style.setProperty('--nsat','" + topDp + "px');document.documentElement.style.setProperty('--nsab','" + botDp + "px')", null)
                       WindowInsetsCompat.CONSUMED
                   }
 
