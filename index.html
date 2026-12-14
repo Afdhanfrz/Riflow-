@@ -30,18 +30,31 @@ html.apk input,html.apk textarea,html.apk select{-webkit-user-select:text;user-s
 .upd .u2{background:transparent;color:inherit;opacity:.6;width:32px;height:32px;padding:0}
 @keyframes updIn{from{opacity:0;transform:translate(-50%,24px) scale(.9)}}
 @keyframes updOut{to{opacity:0;transform:translate(-50%,16px) scale(.95)}}
-/* header kaca premium: menempel, blur, memudar halus saat scroll */
+/* header premium ringan: hanya transform/opacity, tanpa blur; animasi scroll jalan di compositor (tanpa JS) */
 .gh{position:fixed;top:0;left:0;right:0;z-index:15;height:var(--gh);pointer-events:none;--p:0;--sp:0}
-.gh:before{content:"";position:absolute;left:0;right:0;top:0;bottom:-14px;background:color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);opacity:var(--p);-webkit-mask-image:linear-gradient(#000 calc(100% - 16px),transparent);mask-image:linear-gradient(#000 calc(100% - 16px),transparent)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.gh:before{background:color-mix(in srgb,var(--bg) 95%,transparent)}}
+.gh:before{content:"";position:absolute;left:0;right:0;top:0;bottom:-18px;background:linear-gradient(var(--bg) 0,color-mix(in srgb,var(--bg) 93%,transparent) 64%,transparent);opacity:var(--p)}
 .gi{position:relative;max-width:520px;height:100%;margin:auto;padding:var(--sat) 20px 0;display:flex;align-items:center;justify-content:space-between;transform:translateY(calc(var(--p)*-2px))}
 .gi>*{pointer-events:auto}
 .gh .mark{transform-origin:left center;transform:scale(calc(1 - .12*var(--p)));padding-bottom:8px}
 .gh .btns{transform-origin:right center;transform:scale(calc(1 - .14*var(--p)))}
-.gh .rbtn{box-shadow:0 calc(6px + 6px*var(--p)) calc(14px + 8px*var(--p)) -10px rgba(16,40,38,calc(.3 + .12*var(--p)))}
 .gp{position:absolute;left:0;right:0;bottom:0;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--orange),var(--teal));transform-origin:left;transform:scaleX(var(--sp));opacity:calc(var(--p)*.85);pointer-events:none}
-.head .hi,.head .title-hero,.head .sub2{transform-origin:left center;transform:translateY(calc(var(--hp,0)*-16px)) scale(calc(1 - .07*var(--hp,0)));opacity:calc(1 - .92*var(--hp,0));will-change:transform,opacity}
-@media(prefers-reduced-motion:reduce){.gh .mark,.gh .btns,.gi{transform:none}.head .hi,.head .title-hero,.head .sub2{transform:none;opacity:1;will-change:auto}}
+.head .hi,.head .title-hero,.head .sub2{transform-origin:left center;transform:translateY(calc(var(--hp,0)*-16px)) scale(calc(1 - .07*var(--hp,0)));opacity:calc(1 - .92*var(--hp,0))}
+@keyframes ghGlass{to{opacity:1}}
+@keyframes ghGi{to{transform:translateY(-2px)}}
+@keyframes ghMark{to{transform:scale(.88)}}
+@keyframes ghBtns{to{transform:scale(.86)}}
+@keyframes ghLine{to{transform:scaleX(1)}}
+@keyframes ghLineO{to{opacity:.85}}
+@keyframes heroOut{to{transform:translateY(-16px) scale(.93);opacity:.08}}
+@supports (animation-timeline:scroll()){
+.gh:before{animation:ghGlass linear both;animation-timeline:scroll(root);animation-range:0 56px}
+.gi{animation:ghGi linear both;animation-timeline:scroll(root);animation-range:0 56px}
+.gh .mark{animation:ghMark linear both;animation-timeline:scroll(root);animation-range:0 56px}
+.gh .btns{animation:ghBtns linear both;animation-timeline:scroll(root);animation-range:0 56px}
+.gp{animation:ghLine linear both,ghLineO linear both;animation-timeline:scroll(root),scroll(root);animation-range:normal,0 56px}
+.head .hi,.head .title-hero,.head .sub2{animation:heroOut linear both;animation-timeline:scroll(root);animation-range:0 120px}
+}
+@media(prefers-reduced-motion:reduce){.gh .mark,.gh .btns,.gi,.gp,.gh:before{animation:none!important;transform:none}.head .hi,.head .title-hero,.head .sub2{animation:none!important;transform:none;opacity:1}}
 .bar{display:flex;align-items:center;justify-content:space-between}
 .mark{position:relative;font-weight:800;font-size:28px;letter-spacing:-1.4px;color:var(--orange);line-height:1;padding-bottom:8px}
 .mark i{position:absolute;left:2px;bottom:0;width:28px;height:5px;background:var(--teal);border-radius:1px}
@@ -1908,11 +1921,12 @@ function ghUpdate(){
   document.body.insertBefore(_gh,document.body.firstChild)}
  let b=_gh.querySelector('.eye');b.setAttribute('aria-label',hideBalance?'Tampilkan saldo':'Sembunyikan saldo');b.innerHTML=icon(hideBalance?'eyeoff':'eye');
  ghScroll()}
-function ghScroll(){_ghT=0;if(!_gh)return;
+var _sdt=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
+function ghScroll(){_ghT=0;if(!_gh||_sdt)return;
  let y=Math.max(0,window.scrollY||document.documentElement.scrollTop||0),p=Math.min(1,y/56),hp=Math.min(1,y/120),mx=Math.max(1,document.documentElement.scrollHeight-innerHeight);
  _gh.style.setProperty('--p',p.toFixed(3));_gh.style.setProperty('--sp',Math.min(1,y/mx).toFixed(3));
  let hd=document.querySelector('.page .head');if(hd)hd.style.setProperty('--hp',hp.toFixed(3))}
-addEventListener('scroll',()=>{if(!_ghT)_ghT=requestAnimationFrame(ghScroll)},{passive:true});
+if(!_sdt)addEventListener('scroll',()=>{if(!_ghT)_ghT=requestAnimationFrame(ghScroll)},{passive:true});
 /* APK: inset status bar dari native (WebView edge-to-edge) */
 try{if(window.RizyNative){document.documentElement.classList.add('apk');document.documentElement.style.setProperty('--nsat',RizyNative.topInset()+'px');document.documentElement.style.setProperty('--nsab',RizyNative.bottomInset()+'px')}}catch(e){}
 /* tombol Back Android: tutup layar paling atas dulu, lalu kembali ke Beranda, baru keluar */
