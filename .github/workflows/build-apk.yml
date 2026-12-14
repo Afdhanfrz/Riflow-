@@ -109,6 +109,7 @@ jobs:
               <uses-permission android:name="android.permission.VIBRATE" />
 
               <application
+                  android:hardwareAccelerated="true"
                   android:allowBackup="true"
                   android:icon="@mipmap/ic_launcher"
                   android:roundIcon="@mipmap/ic_launcher"
@@ -302,6 +303,7 @@ jobs:
                   setContentView(root)
 
                   requestHighRefreshRate()
+                  registerRefreshListener()
 
                   val controller = WindowCompat.getInsetsController(window, root)
                   barCtl = controller
@@ -329,6 +331,7 @@ jobs:
                   web.addJavascriptInterface(Bridge(), "RizyNative")
 
                   val s = web.settings
+                  web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
                   s.javaScriptEnabled = true
                   s.domStorageEnabled = true
                   s.textZoom = 100
@@ -452,14 +455,54 @@ jobs:
                           .filter { it.physicalWidth == cur.physicalWidth && it.physicalHeight == cur.physicalHeight }
                           .maxByOrNull { it.refreshRate } ?: return
                       val lp = window.attributes
-                      lp.preferredDisplayModeId = best.modeId
-                      lp.preferredRefreshRate = best.refreshRate
-                      window.attributes = lp
+                      if (lp.preferredDisplayModeId != best.modeId || lp.preferredRefreshRate != best.refreshRate) {
+                          lp.preferredDisplayModeId = best.modeId
+                          lp.preferredRefreshRate = best.refreshRate
+                          window.attributes = lp
+                      }
+                      hintFrameRate(best.refreshRate)
                   } catch (_: Exception) {
                   }
               }
 
+              /** Android 15+: beri tahu sistem bahwa konten WebView ingin frame rate tinggi. Hanya hint; sistem/panel yang memutuskan. */
+              private fun hintFrameRate(hz: Float) {
+                  if (Build.VERSION.SDK_INT < 35 || !::web.isInitialized) return
+                  try {
+                      val m = View::class.java.getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType)
+                      val high = try { View::class.java.getField("REQUESTED_FRAME_RATE_CATEGORY_HIGH").getFloat(null) } catch (_: Exception) { hz }
+                      m.invoke(web, high)
+                  } catch (_: Exception) {
+                  }
+              }
+
+              private var dispListener: android.hardware.display.DisplayManager.DisplayListener? = null
+
+              /** Sistem bisa menurunkan mode layar (hemat daya, multi-window, dsb.); pasang ulang preferensi saat mode berubah. */
+              private fun registerRefreshListener() {
+                  try {
+                      val dm = getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager
+                      val l = object : android.hardware.display.DisplayManager.DisplayListener {
+                          override fun onDisplayAdded(displayId: Int) {}
+                          override fun onDisplayRemoved(displayId: Int) {}
+                          override fun onDisplayChanged(displayId: Int) { requestHighRefreshRate() }
+                      }
+                      dm.registerDisplayListener(l, Handler(Looper.getMainLooper()))
+                      dispListener = l
+                  } catch (_: Exception) {
+                  }
+              }
+
+              override fun onWindowFocusChanged(hasFocus: Boolean) {
+                  super.onWindowFocusChanged(hasFocus)
+                  if (hasFocus) requestHighRefreshRate()
+              }
+
               override fun onDestroy() {
+                  try {
+                      dispListener?.let { (getSystemService(DISPLAY_SERVICE) as android.hardware.display.DisplayManager).unregisterDisplayListener(it) }
+                  } catch (_: Exception) {
+                  }
                   web.destroy()
                   super.onDestroy()
               }
