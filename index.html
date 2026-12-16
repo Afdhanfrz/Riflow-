@@ -1360,6 +1360,97 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 .rp-donut div{width:124px;height:124px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--ink)}
 .rp-donut small{font-size:11px;color:var(--muted)}.rp-donut em{font-style:normal;font-weight:800;font-size:22px}
 .rp-cat.rp-c2{display:flex;gap:12px;align-items:center}.rp-c2>s{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;text-decoration:none;font-weight:800;color:#141414}.rp-c2>div{flex:1;min-width:0}
+/* Tema VIP: Coral Bloom */
+:root[data-theme=coral]{--ink:#1F2233;--bg:#FFF5F3;--card:#fff;--line:#F6E7E4;--muted:#77737F;--gray:#77737F;--orange:#D9634E;--orange-l:#EE9078;--peach:#FFE0DA;--teal:#A87BEA;--teal-d:#6B45B5;--teal-s:#F0E7FD;--mint:#F9BCBC;--peri:#A87BEA;--lav:#D3B5F8;--lime:#FFE1DC;--on:#fff;--sh:0 12px 30px #C9604A17}
+:root[data-theme=coral] .card,:root[data-theme=coral] .list,:root[data-theme=coral] .sheet{border-radius:24px}
+:root[data-theme=coral] .bal{background:linear-gradient(135deg,#E57A63,#C95240);color:#fff;border-radius:24px;box-shadow:0 16px 30px #D9634E47}
+:root[data-theme=coral] .bal .sub2{color:#fff;opacity:.9}
+:root[data-theme=coral] .bal .fchip{background:#ffffff26;--ac:#fff;border-radius:16px}
+:root[data-theme=coral] .acc{border-radius:20px;box-shadow:0 10px 22px #1F223314}
+:root[data-theme=coral] .acc.a0{background:linear-gradient(135deg,#D6AEFA,#B596F4)}
+:root[data-theme=coral] .acc.a1{background:linear-gradient(135deg,#FFC2B8,#F59C8B)}
+:root[data-theme=coral] .txi{border-radius:50%;box-shadow:0 8px 16px #D9634E24}
+:root[data-theme=coral] .txi.income{background:linear-gradient(135deg,#E2C8FC,#C4A2F6)}
+:root[data-theme=coral] .txi.expense{background:linear-gradient(135deg,#FFD0CE,#F9A9AC);--ac:#8E2F25}
+:root[data-theme=coral] .primary{background:linear-gradient(135deg,#D9634E,#C04A39);color:#fff;--ac:#fff;box-shadow:0 10px 22px #D9634E40}
+:root[data-theme=coral] .nav{background:#fff;border-color:#F6E7E4;box-shadow:0 -4px 30px #C9604A1F}
+:root[data-theme=coral] .nav button{color:#A9A6B8;--ac:#A9A6B8}
+:root[data-theme=coral] .nav .ind{background:#FFE7E2}
+:root[data-theme=coral] .nav button.active{color:#C04A39;--ac:#C04A39}
+:root[data-theme=coral] .ob{background:linear-gradient(180deg,#fff,#FFF5F3)}
+:root[data-theme=coral] .ob .go{background:linear-gradient(135deg,#E57A63,#C95240);color:#fff;--ac:#fff;box-shadow:0 14px 26px #D9634E4D}
+/* Tema VIP: Neon Splash */
+:root[data-theme=neon]{--ink:#12131A;--bg:#fff;--card:#fff;--line:#EEEEF4;--muted:#6F7080;--gray:#6F7080;--orange:#E8086A;--orange-l:#FF1478;--peach:#FFE0EE;--teal:#7A0FE0;--teal-d:#5A08AA;--teal-s:#F0E3FF;--mint:#20F2FF;--peri:#7A0FE0;--lav:#FFBC11;--lime:#12131A;--on:#fff;--sh:0 10px 28px #1519261A}
+:root[data-theme=neon] body{background:#fff}
+:root[data-theme=neon] .head{--ink:#fff;--muted:#B9BACA;--ac:#fff;color:#fff;background:#000;padding-bottom:52px}
+:root[data-theme=neon] .head .hi,:root[data-theme=neon] .head .title-hero,:root[data-theme=neon] .head .sub2{color:#fff}
+:root[data-theme=neon] .head button:not(.seg button){background:#171A27;color:#fff;--ac:#fff;box-shadow:none}
+:root[data-theme=neon] .head+.wrap{position:relative;z-index:2;margin-top:-30px!important;padding-top:26px;background:#fff;border-radius:34px 34px 0 0}
+:root[data-theme=neon] .head+.wrap:before{content:"";position:absolute;top:10px;left:50%;width:30px;height:4px;margin-left:-15px;border-radius:4px;background:#DCDCE6}
+:root[data-theme=neon] .bal,:root[data-theme=neon] .rp-hero{--ink:#fff!important;--ac:#fff;color:#fff!important;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%20200%27%20preserveAspectRatio%3D%27xMaxYMid%20slice%27%3E%3Cpath%20fill%3D%27%23151926%27%20d%3D%27M0%2045C60%2020%2070%20120%20140%20105S215%2040%20235%2095%20190%20170%20120%20160%2040%20200%200%20180Z%27/%3E%3Cpath%20fill%3D%27%23FF1478%27%20d%3D%27M235%200h75c-5%2030%2025%2045%200%2070s-40-5-50-28S225%2025%20235%200Z%27/%3E%3Cpath%20fill%3D%27%23FFBC11%27%20d%3D%27M340%2055c-45%205-60%2045-35%2062s20%2030%2035%2033Z%27/%3E%3Cpath%20fill%3D%27%237A0FE0%27%20d%3D%27M262%20200c-8-35%205-95%2035-80s5%2045%2043%2040v40Z%27/%3E%3Cpath%20fill%3D%27%2320F2FF%27%20d%3D%27M20%20200c15-50%2055-70%2078-42s45%205%2062%2042Z%27/%3E%3C/svg%3E") center/cover,#000!important;border-radius:22px}
+:root[data-theme=neon] .bal:before,:root[data-theme=neon] .bal:after{display:none}
+:root[data-theme=neon] .bal .big,:root[data-theme=neon] .bal .lbl,:root[data-theme=neon] .bal .sub2{position:relative;text-shadow:0 1px 8px #000}
+:root[data-theme=neon] .bal .fchip{background:#000000b8;box-shadow:inset 0 0 0 1px #ffffff26;border-radius:14px}
+:root[data-theme=neon] .rp-hero{background:linear-gradient(#000,#000)!important;--orange:#FF1478;--mint:#20F2FF}
+:root[data-theme=neon] .acc{border-radius:20px}
+:root[data-theme=neon] .acc:before{border-radius:38% 62% 55% 45%;width:150px;height:150px}
+:root[data-theme=neon] .acc.a0{background:#FF1478;--ink:#12060C}:root[data-theme=neon] .acc.a0:before{background:#FFBC11}
+:root[data-theme=neon] .acc.a1{background:#20F2FF}:root[data-theme=neon] .acc.a1:before{background:#ffffff80}
+:root[data-theme=neon] .acc.a2{background:#7A0FE0;--ink:#fff;--ac:#fff;color:#fff}:root[data-theme=neon] .acc.a2:before{background:#FF147899}
+:root[data-theme=neon] .acc.a3{background:#FFBC11}
+:root[data-theme=neon] .acc .t i{--ac:#12131A;color:#12131A}
+:root[data-theme=neon] .txi,:root[data-theme=neon] .txi.income,:root[data-theme=neon] .txi.expense,:root[data-theme=neon] .txi.transfer{background:#F4F4F8;--ac:#12131A;color:#12131A;border-radius:14px}
+:root[data-theme=neon] .txi.income{--ac:#7A0FE0}:root[data-theme=neon] .txi.expense{--ac:#E8086A}
+:root[data-theme=neon] .primary{background:#E8086A;color:#fff;--ac:#fff}
+:root[data-theme=neon] .nav{background:#fff;border-color:#EEEEF4}
+:root[data-theme=neon] .nav .ind{background:#000}
+:root[data-theme=neon] .nav button{color:#8B8C9C;--ac:#8B8C9C}:root[data-theme=neon] .nav button.active{color:#fff;--ac:#fff}
+:root[data-theme=neon] .h-bal,:root[data-theme=neon] .h-tx[data-t]{--ink:#fff;--ac:#fff;color:#fff;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%20200%27%20preserveAspectRatio%3D%27xMaxYMid%20slice%27%3E%3Cpath%20fill%3D%27%23151926%27%20d%3D%27M0%2045C60%2020%2070%20120%20140%20105S215%2040%20235%2095%20190%20170%20120%20160%2040%20200%200%20180Z%27/%3E%3Cpath%20fill%3D%27%23FF1478%27%20d%3D%27M235%200h75c-5%2030%2025%2045%200%2070s-40-5-50-28S225%2025%20235%200Z%27/%3E%3Cpath%20fill%3D%27%23FFBC11%27%20d%3D%27M340%2055c-45%205-60%2045-35%2062s20%2030%2035%2033Z%27/%3E%3Cpath%20fill%3D%27%237A0FE0%27%20d%3D%27M262%20200c-8-35%205-95%2035-80s5%2045%2043%2040v40Z%27/%3E%3Cpath%20fill%3D%27%2320F2FF%27%20d%3D%27M20%20200c15-50%2055-70%2078-42s45%205%2062%2042Z%27/%3E%3C/svg%3E") center/cover,#000}
+:root[data-theme=neon] .ob{--ink:#fff;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20390%20844%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%3E%3Cpath%20fill%3D%27%23151926%27%20d%3D%27M0%2030C80%200%2060%20130%20150%20120S250%2060%20255%20140%20170%20250%20100%20215%2045%20130%200%20165Z%27/%3E%3Cpath%20fill%3D%27%23FF1478%27%20d%3D%27M255%200h135v120c-40%2040-55-5-75-30S245%2045%20255%200Z%27/%3E%3Cpath%20fill%3D%27%237A0FE0%27%20d%3D%27M75%20265c50-20%2090%2060%20140%2040s25%2060-5%2095%2025%20130-55%20150-55-70-55-130-65-135-25-155Z%27/%3E%3Cpath%20fill%3D%27%23FFBC11%27%20d%3D%27M390%20300c-80-20-125%2025-100%2060s45%2025%2030%2070%2030%2070%2070%2045Z%27/%3E%3Cpath%20fill%3D%27%2320F2FF%27%20d%3D%27M0%20530c50-80%2085-35%2095%2045s55%20100%2045%20180l-30%2089H60C70%20730%2040%20680%200%20690Z%27/%3E%3Cpath%20fill%3D%27%23FF1478%27%20d%3D%27M250%20844c-70-30-50-90%2015-100s50-55%20125-60v160Z%27/%3E%3C/svg%3E") center/cover,#000}
+:root[data-theme=neon] .ob .ob-art{visibility:hidden}
+:root[data-theme=neon] .ob h1,:root[data-theme=neon] .ob p{color:#fff;text-shadow:0 2px 14px #000,0 0 6px #000}
+:root[data-theme=neon] .ob .go{align-self:flex-end;width:auto;min-width:190px;background:#FF1478;color:#12060C;--ac:#12060C;border-radius:52% 30% 28% 46%/70% 55% 45% 40%;padding:24px 34px}
+:root[data-theme=neon] .gh:before{background:#000;-webkit-backdrop-filter:none;backdrop-filter:none}
+:root[data-theme=neon] .gh:after{display:none}
+:root[data-theme=neon] .gh button{background:#171A27;color:#fff;--ac:#fff;box-shadow:none}
+:root[data-theme=neon] .pill{background:#12131A;color:#fff}
+/* Tema Premium: Pearl Signal */
+:root[data-theme=signal]{--ink:#232730;--bg:#fff;--card:#fff;--line:#EFF0F3;--muted:#777C87;--gray:#777C87;--orange:#E63700;--orange-l:#FF5A26;--peach:#FFE3DA;--teal:#2F6BFF;--teal-d:#1D47C9;--teal-s:#E4EDFF;--mint:#8DD47F;--peri:#2C9BFF;--lav:#FFD93B;--lime:#F4F5F7;--on:#fff;--sh:0 14px 36px #232730 0F}
+:root[data-theme=signal]{--sh:0 14px 36px #2327300F}
+:root[data-theme=signal] body{background:#fff}
+:root[data-theme=signal] .title-hero,:root[data-theme=signal] h2,:root[data-theme=signal] h3{text-transform:uppercase;letter-spacing:.2px}
+:root[data-theme=signal] .title-hero{font-size:28px}
+:root[data-theme=signal] h2,:root[data-theme=signal] h3{font-size:15px}
+:root[data-theme=signal] .mark{color:#232730}:root[data-theme=signal] .mark i{background:#E63700}
+:root[data-theme=signal] .card,:root[data-theme=signal] .list{border-radius:22px}
+:root[data-theme=signal] .bal{--ink:#fff;--ac:#fff;color:#fff;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20340%20200%27%20preserveAspectRatio%3D%27xMidYMid%20slice%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%23fff%27%20stroke-opacity%3D%27.22%27%3E%3Ccircle%20cx%3D%27285%27%20cy%3D%2770%27%20r%3D%27105%27/%3E%3Ccircle%20cx%3D%27320%27%20cy%3D%2740%27%20r%3D%2770%27/%3E%3Cpath%20d%3D%27M0%20160C90%2060%20220%20200%20340%2090%27/%3E%3C/g%3E%3Cg%20fill%3D%27%23fff%27%20fill-opacity%3D%27.5%27%3E%3Ccircle%20cx%3D%27183%27%20cy%3D%2782%27%20r%3D%273%27/%3E%3Ccircle%20cx%3D%27245%27%20cy%3D%27128%27%20r%3D%272%27/%3E%3Ccircle%20cx%3D%27214%27%20cy%3D%2730%27%20r%3D%272%27/%3E%3C/g%3E%3C/svg%3E") center/cover,linear-gradient(120deg,#2430E8,#2F6BFF 55%,#2C9BFF);border-radius:20px;box-shadow:0 22px 34px -12px #2F6BFF80}
+:root[data-theme=signal] .bal:before,:root[data-theme=signal] .bal:after{display:none}
+:root[data-theme=signal] .bal .sub2{color:#fff;opacity:.92}
+:root[data-theme=signal] .bal .fchip{background:#ffffff2e;box-shadow:inset 0 0 0 1px #ffffff40;border-radius:14px}
+:root[data-theme=signal] .rp-hero{background:#373D47!important;--orange:#FF6A3D}
+:root[data-theme=signal] .acc{border-radius:20px;background:#F4F5F7}
+:root[data-theme=signal] .acc:before{display:none}
+:root[data-theme=signal] .acc.a0{background:#FFD93B}:root[data-theme=signal] .acc.a1{background:#373D47;color:#fff;--ink:#fff;--ac:#fff}:root[data-theme=signal] .acc.a2{background:#F4F5F7}:root[data-theme=signal] .acc.a3{background:#E4EDFF}
+:root[data-theme=signal] .acc .t i{--ac:#232730;color:#232730}
+:root[data-theme=signal] .txi,:root[data-theme=signal] .txi.income,:root[data-theme=signal] .txi.expense,:root[data-theme=signal] .txi.transfer{background:#F4F5F7;border-radius:15px;--ac:#2F6BFF;color:#2F6BFF}
+:root[data-theme=signal] .txi.income{--ac:#2E7D32;color:#2E7D32}:root[data-theme=signal] .txi.expense{--ac:#E63700;color:#E63700}
+:root[data-theme=signal] .seg{background:#F4F5F7;border-radius:30px}:root[data-theme=signal] .seg button{border-radius:26px}
+:root[data-theme=signal] .seg button.on{background:#E63700!important;color:#fff!important;--ac:#fff}
+:root[data-theme=signal] .primary{background:#E63700;color:#fff;--ac:#fff}
+:root[data-theme=signal] .pill{background:#F4F5F7}
+:root[data-theme=signal] .nav{background:#fff;border-color:#EFF0F3}
+:root[data-theme=signal] .nav .ind{background:#373D47}
+:root[data-theme=signal] .nav button{color:#9AA0AC;--ac:#9AA0AC;justify-content:center;min-height:56px}
+:root[data-theme=signal] .nav button.active{flex-direction:row;color:#fff;--ac:#fff;font-size:10.5px}
+:root[data-theme=signal] .nav button.active svg{width:19px;height:19px}
+:root[data-theme=signal] .ob{background:radial-gradient(circle at 0 22%,#2C9BFF33,transparent 45%),radial-gradient(circle at 100% 8%,#FFD93B55,transparent 40%),#fff}
+:root[data-theme=signal] .ob .go{background:#E63700;color:#fff;--ac:#fff}
+:root[data-theme=signal] .rp-hero,:root[data-theme=signal] .rp-hero :is(small,.rp-big,.rp-big *){color:#fff!important}
+:root[data-theme=signal] .accs .acc.a0{background:#FFD93B!important;color:#232730!important;--ink:#232730;--ac:#232730}
+:root[data-theme=signal] .accs .acc.a1{background:#373D47!important;color:#fff!important;--ink:#fff;--ac:#fff}
+:root[data-theme=signal] .accs .acc.a2{background:#F4F5F7!important;color:#232730!important;--ink:#232730;--ac:#232730}
+:root[data-theme=signal] .accs .acc.a3{background:#E4EDFF!important;color:#232730!important;--ink:#232730;--ac:#232730}
+:root[data-theme=signal] .rp-hero .rp-io :is(small,small *,b){color:#232730!important}
 </style>
 </head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
@@ -1376,10 +1467,13 @@ THEMES.aurora=['Aurora Noir','#F7BB4A','#6C7FE0','#151419'];
 THEMES.sorbet=['Sorbet Pop','#EE6F8B','#5DB7A4','#FBF8EA'];
 THEMES.imperial=['Imperial Gold','#F5B524','#F3D58E','#0C0C15'];
 THEMES.lavender=['Lavender Cloud','#8257EC','#48D9C6','#F7F4FF'];
-const VIP=['lavender','imperial','sorbet','aurora']; /* tema VIP baru: tambahkan kuncinya di sini */
+THEMES.coral=['Coral Bloom','#D9634E','#A87BEA','#FFF5F3'];
+THEMES.signal=['Pearl Signal','#E63700','#2F6BFF','#FFFFFF'];
+THEMES.neon=['Neon Splash','#FF1478','#20F2FF','#000000'];
+const VIP=['neon','coral','lavender','imperial','sorbet','aurora']; /* tema VIP baru: tambahkan kuncinya di sini */
 function themeGrid(vip){return `<div class="thm">${Object.entries(THEMES).filter(([k])=>VIP.includes(k)===vip).map(([k,[n,a,b]])=>`<button data-k="${k}" class="${theme===k?'on':''}" onclick="setTheme('${k}')"><i style="background:${vip?`linear-gradient(125deg,${THEMES[k][3]} 30%,${b} 30% 52%,${k==='imperial'?'#C97F06':'#F2737A'} 52% 74%,${a} 74%)`:`radial-gradient(circle at 80% 72%,${b} 0 26%,transparent 28%),linear-gradient(135deg,${a},${a})`}"></i>${n}${k==='sunburst'?'<small>Utama</small>':PREM.includes(k)?'<small>Premium</small>':vip?'<small>VIP</small>':''}</button>`).join('')}</div>`}
 function openVip(){modal('Tema VIP',`<div class="field">${themeGrid(true)}</div><button class="secondary" onclick="openSettings()">Kembali</button>`)}
-const PREM=['emerald','sapphire','onyx','rose','plum'];
+const PREM=['signal','emerald','sapphire','onyx','rose','plum'];
 if(!THEMES[theme])theme='sunburst';
 function saveUI(){try{localStorage.setItem('rizyflow-ui',JSON.stringify({lang,theme}))}catch{}}
 function applyTheme(){document.documentElement.dataset.theme=theme;let m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[theme][3];try{if(window.RizyNative)RizyNative.setBars(getComputedStyle(document.documentElement).colorScheme==='dark')}catch(e){}}
