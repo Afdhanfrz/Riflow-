@@ -1517,6 +1517,25 @@ button.sk-row:active{transform:scale(.985)}
 .sk-ok{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
 @media(max-width:360px){.sk-big{font-size:32px}.sk-hero h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.sk-root,.sk-v,.sk-wal .bob,.sk-wal .wave{animation:none!important}.sk-bar i{transition:none}}
+
+/* Saku: poles visual (susunan tetap) */
+.sk-hero{background:radial-gradient(90% 80% at 85% 20%,rgba(255,255,255,.34),transparent 60%),linear-gradient(145deg,var(--orange-l),var(--orange) 62%,color-mix(in srgb,var(--orange) 80%,#3a1c00));box-shadow:0 20px 32px -22px color-mix(in srgb,var(--orange) 80%,#000),inset 0 1px 0 rgba(255,255,255,.45)}
+.sk-hero:before{background:repeating-radial-gradient(circle,transparent 0 15px,rgba(255,255,255,.13) 15px 16px)}
+.sk-wal{filter:drop-shadow(0 12px 12px rgba(40,18,0,.28))}
+.sk-wal .bob{animation:skBob 5s ease-in-out infinite}
+.sk-card,.sk-row{background:linear-gradient(160deg,var(--card) 55%,color-mix(in srgb,var(--orange) 6%,var(--card)));box-shadow:0 1px 2px rgba(20,20,20,.05),0 16px 30px -22px rgba(20,20,20,.35)}
+.sk-ic,.sk-ic.o{background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--orange) 18%,var(--card)));color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--orange) 30%,transparent)}
+.sk-ic.t{background:linear-gradient(145deg,var(--card),var(--teal-s));color:var(--teal-d);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--teal) 40%,transparent)}
+.sk-tip{border:1px solid color-mix(in srgb,var(--teal) 35%,transparent);background:linear-gradient(135deg,var(--teal-s),var(--card))}
+.sk-tip .sk-ic{background:var(--card)}
+.sk-bar{height:8px}.sk-big{font-variant-numeric:tabular-nums}
+
+/* ikon tegas */
+.sk-ic,.sk-ic.o,.sk-tip .sk-ic{background:linear-gradient(145deg,var(--orange-l),var(--orange));color:#fff;box-shadow:0 8px 14px -8px var(--orange),inset 0 1px 0 rgba(255,255,255,.4)}
+.sk-ic.t{background:linear-gradient(145deg,var(--teal),var(--teal-d));color:#fff;box-shadow:0 8px 14px -8px var(--teal-d),inset 0 1px 0 rgba(255,255,255,.4)}
+.sk-ic svg{stroke-width:2.4}
+
+.sk-ghost{position:absolute;left:0;right:0;margin:0 auto;pointer-events:none;background:var(--bg)}.sk-live{position:relative;z-index:1;background:var(--bg)}
 </style>
 </head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
@@ -2518,17 +2537,18 @@ function skWk(k){return dtf({weekday:'long'}).format(skParse(k))}
 function skAcc(id){return state.accounts.find(a=>a.id===id)}
 function skData(){let cfg=sakuCfg();if(!cfg)return null;let today=sakuToday(),eng=sakuEngine(cfg,state.tx,today);if(!eng)return null;return{cfg,today,eng,bud:sakuBudget(cfg,state,eng,today),acc:skAcc(eng.ver.account)}}
 function skWallet(pct,ok){
- pct=Math.max(0,Math.min(1,pct||0));let y=Math.round(52+104*(1-pct)),id='skc'+Math.floor(Math.random()*1e6);
- return `<svg class="sk-wal${ok?' ok':''}" viewBox="0 0 230 180" aria-hidden="true" stroke="#141414" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
-<ellipse cx="112" cy="170" rx="82" ry="7" fill="#141414" opacity=".12" stroke="none"/>
-<g class="bob"><circle cx="64" cy="30" r="13" fill="#FFD35A"/><path d="M64 23v14" fill="none"/></g><g class="bob b2"><circle cx="112" cy="16" r="15" fill="#FFD35A"/><path d="M112 8v16" fill="none"/></g><g class="bob b3"><circle cx="152" cy="34" r="12" fill="#FFD35A"/><path d="M152 28v12" fill="none"/></g>
-<path d="M36 54 116 30a11 11 0 0 1 14 10v14" fill="#FFDCC6"/>
-<clipPath id="${id}"><rect x="22" y="52" width="172" height="106" rx="26"/></clipPath>
-<rect x="22" y="52" width="172" height="106" rx="26" fill="#FFF6EE"/>
-<g clip-path="url(#${id})"><g style="transition:transform .9s cubic-bezier(.16,1,.3,1)"><path class="wave" d="M-30 ${y}q10.5-8 21 0t21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0 21 0V170H-30Z" fill="#3FD8D4" stroke="none"/></g></g>
-<rect x="22" y="52" width="172" height="106" rx="26" fill="none"/>
-<rect x="150" y="86" width="56" height="38" rx="16" fill="#FF8500"/><circle cx="170" cy="105" r="4.6" fill="#141414" stroke="none"/>
-${ok?'<circle cx="196" cy="140" r="22" fill="#34C27B"/><path d="m185 140 8 8 14-16" fill="none" stroke="#fff" stroke-width="4.5"/>':''}</svg>`}
+ pct=Math.max(0,Math.min(1,pct||0));let id='skw'+Math.floor(Math.random()*1e6),u=k=>`url(#${id}${k})`,g=(k,a,b,c)=>`<linearGradient id="${id}${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+ return `<svg class="sk-wal${ok?' ok':''}" viewBox="0 0 230 180" aria-hidden="true"><defs>${g('l','#FFFDF8','#FBF0DF','#EBD7B8')}${g('g','#FFF0C2','#D9AE55','#9A7128')}${g('c','#F7F7F4','#C9CFD1','#8F999D')}<linearGradient id="${id}t" x1="0" y1="0" x2="1" y2="1"><stop style="stop-color:var(--teal)"/><stop offset="1" style="stop-color:var(--teal-d)"/></linearGradient></defs>
+<g class="bob"><g transform="rotate(-13 90 55)"><rect x="42" y="24" width="122" height="76" rx="11" fill="${u('t')}"/><path d="M52 38h40" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></g></g>
+<g class="bob b2"><g transform="rotate(-4 120 60)"><rect x="56" y="30" width="126" height="78" rx="11" fill="${u('g')}"/><rect x="68" y="40" width="20" height="14" rx="3.5" fill="#fff" fill-opacity=".45" stroke="#7d5a1c" stroke-opacity=".5"/></g></g>
+<rect x="24" y="56" width="178" height="112" rx="20" fill="${u('l')}"/>
+<rect x="24.6" y="56.6" width="176.8" height="110.8" rx="19.4" fill="none" stroke="#fff" stroke-opacity=".9"/>
+<rect x="31" y="63" width="164" height="98" rx="14" fill="none" stroke="${u('g')}" stroke-width="1" stroke-dasharray="4 3.5" opacity=".75"/>
+<text x="44" y="138" font-size="12" font-weight="800" letter-spacing=".4" fill="#8A6422">RizyFlow</text>
+<rect x="44" y="146" width="86" height="3" rx="1.5" fill="#9A7128" fill-opacity=".18"/><rect x="44" y="146" width="${(86*pct).toFixed(1)}" height="3" rx="1.5" fill="${u('t')}"/>
+<path d="M162 90h42a7 7 0 0 1 7 7v26a7 7 0 0 1-7 7h-42a20 20 0 0 1 0-40Z" fill="${u('l')}" stroke="${u('g')}" stroke-width="1.2"/>
+<circle cx="164" cy="110" r="8.5" fill="${u('g')}"/><circle cx="164" cy="110" r="3.4" fill="#7d5a1c" opacity=".55"/>
+${ok?`<circle cx="194" cy="146" r="21" fill="${u('g')}"/><path d="m184 146 7 7 13-14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg>`}
 function skRender(anim){
  if(!skRoot)return;let D=skData(),v=skStack[skStack.length-1];if(!D&&v!=='setup'){skStack=['setup'];v='setup';skDraft=null}
  skDay0=sakuToday();if(D&&D.cfg&&!D.eng.today&&v!=='setup')v='home';
@@ -2614,4 +2634,43 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&skRoot&&!document.querySelec
 document.addEventListener('visibilitychange',()=>{if(skRoot&&!document.hidden&&skDay0!==sakuToday())skRender(false)});
 setInterval(()=>{if(skRoot&&skDay0&&skDay0!==sakuToday())skRender(false)},30000);
 
+
+/* transisi Detail Saku: mekar dari kartu, menyusut kembali */
+let skBusy=0;const skGo0=skGo,skBack0=skBack;
+function skMorph(open,change){
+ const root=skRoot,old=root.firstElementChild,st=root.scrollTop;
+ const card=()=>root.querySelector(':scope>.sk-in:not(.sk-ghost) .sk-card[onclick*="detail"]');
+ let c=open&&card()&&card().getBoundingClientRect();
+ const g=old.cloneNode(true);g.classList.add('sk-ghost');g.setAttribute('aria-hidden','true');g.querySelectorAll('.sk-v').forEach(x=>x.style.animation='none');
+ change();
+ const live=root.firstElementChild;live.querySelector('.sk-v').style.animation='none';
+ if(!open){root.scrollTop=skY;live.querySelectorAll('.sk-bar i[data-w]').forEach(i=>{i.style.transition='none';i.style.width=i.dataset.w+'%'});c=card()&&card().getBoundingClientRect()}
+ if(!c||RM())return;
+ root.appendChild(g);g.style.top=(root.scrollTop-st)+'px';g.style.zIndex=open?0:2;live.classList.add('sk-live');
+ const el=open?live:g,r=el.getBoundingClientRect(),vh=innerHeight,
+ small=`inset(${c.top-r.top}px ${r.right-c.right}px ${r.bottom-c.bottom}px ${c.left-r.left}px round 24px)`,
+ full=`inset(${Math.max(0,-r.top)}px 0px ${Math.max(0,r.bottom-vh)}px 0px round 0px)`;
+ skBusy=1;
+ const o={duration:open?SP1.d:420,easing:open?SP1.e:'cubic-bezier(.5,-.25,.2,1)',fill:'both'};
+ const a=el.animate(open?[{clipPath:small},{clipPath:full}]:[{clipPath:full,opacity:1},{opacity:1,offset:.65},{clipPath:small,opacity:0}],o);
+ (open?g:live).animate(open?[{opacity:1},{opacity:.35}]:[{opacity:.35},{opacity:1}],o);
+ a.onfinish=()=>{g.remove();live.getAnimations().forEach(x=>x.cancel());live.classList.remove('sk-live');skBusy=0}}
+let skY=0;
+skGo=function(v){if(skBusy)return;if(v==='detail'&&skStack[skStack.length-1]==='home'){skY=skRoot.scrollTop;skMorph(true,()=>skGo0(v))}else skGo0(v)};
+skBack=function(){if(skBusy)return;if(skStack.length===2&&skStack[1]==='detail')skMorph(false,skBack0);else skBack0()};
+
+/* gerak ekspresif */
+function skPlay(){if(!skRoot||RM())return;
+ const live=skRoot.querySelector(':scope>.sk-in:not(.sk-ghost) .sk-v');if(!live)return;live.style.animation='none';
+ [...live.children].forEach((e,i)=>e.animate([{opacity:0,translate:'0 46px',scale:'.9'},{opacity:e.classList.contains('dis')?.55:1,translate:'0 0',scale:'1'}],{duration:SP1.d,easing:SP1.e,delay:90+i*75,fill:'backwards'}));
+ const w=live.querySelector('.sk-wal');if(w){w.animate([{translate:'40px 50px',rotate:'14deg',scale:'.6'},{translate:'0 0',rotate:'0deg',scale:'1'}],{duration:SP1.d,easing:SP1.e,delay:120,fill:'backwards'});
+  w.querySelectorAll('.bob').forEach((b,i)=>b.animate([{translate:'0 52px',rotate:(i?-10:12)+'deg'},{translate:'0 0',rotate:'0deg'}],{duration:SP1.d,easing:SP1.e,delay:340+i*130,fill:'backwards'}))}
+ const n=live.querySelector('.sk-big');if(n&&!hideBalance){const end=n.textContent,to=+end.replace(/\D/g,''),t0=performance.now()+200;if(to){const f=t=>{if(!n.isConnected)return;const p=Math.max(0,Math.min(1,(t-t0)/800));n.textContent=p<1?rupiah(Math.round(to*(1-Math.pow(1-p,4)))):end;if(p<1)requestAnimationFrame(f)};f(performance.now())}}}
+const skGo1=skGo,skBack1=skBack;
+skGo=function(v){if(skBusy)return;skGo1(v);if(navigator.vibrate)navigator.vibrate(8);skPlay()};
+skBack=function(){if(skBusy)return;const d=skStack.length===2&&skStack[1]==='detail';skBack1();
+ if(!d){skPlay();return}if(RM()||!skRoot)return;
+ const c=skRoot.querySelector(':scope>.sk-in:not(.sk-ghost) .sk-card[onclick*="detail"]');
+ if(c)c.animate([{scale:'1'},{scale:'.93',offset:.3},{scale:'1.035',offset:.65},{scale:'1'}],{duration:520,delay:300,easing:'ease-out'})};
+const skOpen0=openSaku;openSaku=function(){skOpen0.apply(this,arguments);skPlay()};
 </script><script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
