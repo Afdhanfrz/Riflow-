@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#F6F8F7"><title>RizyFlow</title><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
-:root{--sat:max(env(safe-area-inset-top,0px),var(--nsat,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--nsab,0px));--gh:calc(var(--sat) + 62px);--ink:#141414;--bg:#F6F8F7;--card:#fff;--line:#E6ECEA;--muted:#7C7C76;--gray:#757575;--orange:#FF8500;--orange-l:#FFA14D;--peach:#FFDCC6;--mint:#6FDBD2;--teal:#3FD8D4;--teal-d:#0E9488;--teal-s:#DDF7F5;--lime:#E2EE55;--peri:#19BDB3;--lav:#FFB27A;--neg:#D9503B;--sh:0 6px 22px rgba(20,20,20,.05);--e:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+:root{--sat:max(env(safe-area-inset-top,0px),var(--nsat,0px));--sab:max(env(safe-area-inset-bottom,0px),var(--nsab,0px));--gh:calc(var(--sat) + 62px);--ink:#141414;--bg:#F6F8F7;--card:#fff;--line:#E6ECEA;--muted:#7C7C76;--gray:#757575;--orange:#FF8500;--orange-l:#FFA14D;--peach:#FFDCC6;--mint:#6FDBD2;--teal:#3FD8D4;--teal-d:#0E9488;--teal-s:#DDF7F5;--lime:#E2EE55;--peri:#19BDB3;--lav:#FFB27A;--neg:#D9503B;--sh:0 2px 10px rgba(20,20,20,.05);--e:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;overflow-x:hidden}@supports(overflow:clip){html,body{overflow-x:clip}}
 body{background:var(--bg);font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -30,9 +30,9 @@ html.apk input,html.apk textarea,html.apk select{-webkit-user-select:text;user-s
 .upd .u2{background:transparent;color:inherit;opacity:.6;width:32px;height:32px;padding:0}
 @keyframes updIn{from{opacity:0;transform:translate(-50%,24px) scale(.9)}}
 @keyframes updOut{to{opacity:0;transform:translate(-50%,16px) scale(.95)}}
-/* header frosted glass: blur STATIS (tidak pernah dianimasikan) supaya GPU cuma blur area header; yang dianimasikan saat scroll hanya transform/opacity di layer terpisah -> jalan di compositor, tanpa main thread */
+/* header frosted glass: blur statis, tidak dianimasikan, supaya GPU hanya mengurus area header */
 .gh{position:fixed;top:0;left:0;right:0;z-index:15;height:var(--gh);pointer-events:none;contain:layout style;--p:0;--sp:0}
-.gh:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.gh:before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .gh:after{content:"";position:absolute;left:0;right:0;top:100%;height:16px;background:linear-gradient(color-mix(in srgb,var(--bg) 55%,transparent),transparent) 0 0/100% 16px no-repeat,linear-gradient(color-mix(in srgb,var(--ink) 7%,transparent),color-mix(in srgb,var(--ink) 7%,transparent)) 0 0/100% 1px no-repeat;opacity:0;pointer-events:none}
 @supports not (animation-timeline:scroll()){.gh:after{opacity:var(--p)}}
 .gi{position:relative;max-width:520px;height:100%;margin:auto;padding:var(--sat) 20px 0;display:flex;align-items:center;justify-content:space-between;transform:translateY(calc(var(--p)*-2px))}
@@ -153,7 +153,7 @@ html.apk input,html.apk textarea,html.apk select{-webkit-user-select:text;user-s
 .toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:24px;font-size:12px;font-weight:700;z-index:40;max-width:90%;text-align:center;animation:tin .75s var(--e) both}
 @media(max-width:360px){.big{font-size:33px}.quick{gap:4px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-/* ===== motion system v2: spring, stagger, scroll-reveal, squash & stretch ===== */
+/* motion: spring, stagger, scroll-reveal, squash & stretch */
 @property --bo{syntax:'<number>';inherits:true;initial-value:1}
 @keyframes rise{from{opacity:0;transform:translateY(38px) scale(.95)}}
 @keyframes slideIn{from{opacity:0;transform:translateX(38px) scale(.95)}}
@@ -318,7 +318,7 @@ body.mo .app{}
 .av{transition:background-color var(--bd,.36s) cubic-bezier(.3,0,.2,1)}.av.bye{background-color:transparent!important;pointer-events:none}.av.bye .av-bg{animation:fadeo var(--bd,.36s) cubic-bezier(.3,0,.2,1) both}
 .av-bg{background:color-mix(in srgb,var(--bg) 94%,transparent)}
 .dc{touch-action:none;cursor:grab}.dc:active{cursor:grabbing}
-/* ===== Carousel rekening: kedalaman 3D, kilau, parallax, indikator ===== */
+/* Carousel rekening: kedalaman 3D, kilau, parallax, indikator */
 .accs{position:relative;margin:-8px -16px -2px;padding:14px 16px 14px}
 .accs.fx{overflow:hidden;overflow:clip;scroll-snap-type:none;touch-action:pan-y;overscroll-behavior:auto;-webkit-user-select:none;user-select:none}
 .accs.fx .acc{will-change:translate,rotate;backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -351,7 +351,7 @@ body.mo .app{}
 .qpo button:not(.pk){flex:none;border:0;background:#fdeceb;color:var(--neg);border-radius:12px;width:34px;height:34px;font-weight:800}
 .qpv .primary{margin-top:14px}
 
-/* ===== Catat cepat AI: baca -> hasil -> simpan ===== */
+/* Catat cepat AI: baca -> hasil -> simpan */
 .qa.rd .qa-i svg{animation:qSpin 1.2s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes qSpin{50%{transform:rotate(180deg) scale(1.25)}to{transform:rotate(360deg)}}
 .qa.rd button{opacity:.35}
@@ -393,7 +393,7 @@ body.mo .app{}
 @keyframes qOut{to{opacity:0;transform:translateX(34px) scale(.96)}}
 @media (prefers-reduced-motion:reduce){.qpv *,.qpv{animation-duration:.01ms!important;animation-delay:0s!important}}
 
-/* ===== Catat cepat AI: tumpukan kartu geser (tiket) ===== */
+/* Catat cepat AI: tumpukan kartu geser (tiket) */
 .qpv.qs,:root[data-theme=aurora] .qpv.qs{background:none;box-shadow:none;padding:0;border-radius:0;animation:none;margin-top:12px}
 .qsh{display:flex;justify-content:space-between;align-items:center;margin:0 4px 12px;font-weight:700;color:var(--muted);font-size:13px}.qsh b{color:var(--ink);font-weight:800}
 .qk{position:relative;height:calc(var(--ch,178px) + 44px);--pg:0}
@@ -477,7 +477,7 @@ html{-webkit-tap-highlight-color:transparent}button,[role=button],.tx,.acc,.bsr{
 .tx[role=button]{position:relative;isolation:isolate;-webkit-user-select:none;user-select:none}.tx[role=button]::before{content:"";position:absolute;inset:3px -8px;border-radius:18px;background:#14141409;opacity:0;transition:opacity .28s;z-index:-1}.tx[role=button]:active::before,.tx.sel::before{opacity:1}.tx[role=button]:active::before{transition-duration:.05s}.tx:active{transform:none}
 .txact>div{opacity:0;transform:translateY(-8px);transition:opacity .25s,transform .35s var(--e)}.txact.open>div{opacity:1;transform:none;transition-delay:.06s}.txact:not(.open) button{visibility:hidden;transition:visibility 0s .3s}
 
-/* ===== v4: tampilan modern, palet Wondr ===== */
+/* tampilan modern, palet Wondr */
 .sp .app *,.sp .app *:before,.sp .app *:after{animation-play-state:paused!important}
 :root{--sh:0 1px 2px rgba(16,40,38,.04),0 10px 28px -14px rgba(16,40,38,.16)}
 .card,.list,.sheet{border-radius:26px;box-shadow:var(--sh)}
@@ -503,7 +503,7 @@ html{-webkit-tap-highlight-color:transparent}button,[role=button],.tx,.acc,.bsr{
 .grab:after{background:#D2DCD9}
 .thm button.on{border-color:var(--orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 18%,transparent)}
 
-/* ===== v4: bar catat cepat ===== */
+/* bar catat cepat */
 .qh{display:flex;align-items:center;justify-content:space-between;margin:0 4px 10px}.qh b{font-size:19px;font-weight:800;letter-spacing:-.6px}
 .ai{display:inline-flex;align-items:center;gap:4px;background:var(--teal-s);color:var(--teal-d);border-radius:99px;padding:5px 10px 5px 7px;font-size:11px;font-weight:800;--ac:var(--teal-d)}.ai svg{width:14px;height:14px;stroke-width:2.6}
 .qa{padding:6px 6px 6px 8px;border:1.5px solid transparent;border-radius:99px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(120deg,var(--orange),var(--teal)) border-box;box-shadow:0 12px 24px -16px rgba(16,40,38,.35);transition:box-shadow .25s,transform .35s var(--spring)}
@@ -518,7 +518,7 @@ html{-webkit-tap-highlight-color:transparent}button,[role=button],.tx,.acc,.bsr{
 .qa:has(input:not(:placeholder-shown))+.qex{display:none}
 .bal{box-shadow:0 14px 24px -18px color-mix(in srgb,var(--orange) 85%,#000)}
 
-/* ===== v4b: kosong, budget, laporan, FAB ===== */
+/* kosong, budget, laporan, FAB */
 html{background:#F6F8F7}
 .empty{display:flex;flex-direction:column;align-items:center;padding:30px 18px 26px}.empty p{margin:0;max-width:26ch}
 .eill{width:132px;height:auto;margin-bottom:14px;animation:floaty 4s ease-in-out infinite;will-change:transform}
@@ -873,6 +873,7 @@ html{background:#F6F8F7}
 :root[data-theme=lavender] .modal .cm-hero .hx-av{color:#221B45}
 :root[data-theme=lavender] .modal .cm-hero.h-settings{background:linear-gradient(140deg,#9A72F8,#7449E0)!important}
 :root[data-theme=lavender] .av{background:#F7F4FF}
+body.mo .eill,body.mo .eic svg,body.mo .insight .ic svg,body.mo .tfs-bg i{animation-play-state:paused}
 </style><style>
 /* Lenis */
 html.lenis,html.lenis body{height:auto}
@@ -882,10 +883,10 @@ html.lenis,html.lenis body{height:auto}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js" defer></script>
 <script>
-/* Smooth scroll (Lenis). Gagal dimuat / reduced-motion => scroll bawaan browser. */
+/* Smooth scroll (Lenis). Gagal dimuat / reduced-motion pakai scroll bawaan browser */
 addEventListener('DOMContentLoaded',()=>{
  if(!window.Lenis||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
- const SYNC_TOUCH=false; /* true = layar sentuh ikut diperhalus Lenis (biasanya malah terasa lebih berat dari scroll native) */
+ const SYNC_TOUCH=false; /* true layar sentuh ikut diperhalus Lenis (biasanya malah terasa lebih berat dari scroll native) */
  const lenis=new Lenis({lerp:.1,smoothWheel:true,syncTouch:SYNC_TOUCH,autoRaf:false,
   prevent:n=>!!(n.closest&&n.closest('.mb,.modal,.av,.pks,.accs,.ob,[data-lenis-prevent]'))});
  window.lenis=lenis;
@@ -899,7 +900,7 @@ addEventListener('DOMContentLoaded',()=>{
 });
 </script>
 <style id="cm-css">
-/* ===== Card modal (v5) ===== */
+/* Card modal */
 @property --h1{syntax:'<color>';inherits:true;initial-value:#FFA14D}
 @property --h2{syntax:'<color>';inherits:true;initial-value:#FF8500}
 .mb{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:30;display:flex;align-items:center;justify-content:center;padding:max(14px,var(--sat)) 14px max(14px,var(--sab));background:rgba(20,20,20,calc(.5*var(--bo,1)));animation:fade .3s both;transition:--bo .4s var(--e)}
@@ -999,7 +1000,7 @@ addEventListener('DOMContentLoaded',()=>{
 .seg button{white-space:nowrap}
 .cm-body .field .seg{display:flex;background:#EFEFEA;border-radius:18px;padding:4px;gap:4px}.cm-body .field .seg button{flex:1;padding:12px 8px;font-size:14px;font-weight:800;border-radius:14px;color:var(--muted)}.cm-body .field .seg button.on{background:#fff;color:var(--ink);box-shadow:var(--sh)}
 @media(prefers-reduced-motion:reduce){.modal,.cm-hero,.cm-sheen,.pks,.hx-pig .coin{animation:none!important}}
-/* ===== Receipt Pull-Out Reveal (khusus form transaksi Masuk / Keluar / Transfer) ===== */
+/* Receipt Pull-Out Reveal (khusus form transaksi Masuk / Keluar / Transfer) */
 .modal.rcp{background:none;box-shadow:none;overflow:visible;animation:none}
 .mb.closing .modal.rcp{animation:none}
 .rcp-top{position:relative;z-index:2;flex:none;padding:10px;border-radius:34px;background:var(--bg);box-shadow:0 30px 60px -30px rgba(8,18,18,.55),inset 0 0 0 1px rgba(255,255,255,.7)}
@@ -1043,16 +1044,16 @@ addEventListener('DOMContentLoaded',()=>{
 .rp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rp-row:last-child{border:0}.rp-row small{display:block;color:var(--muted);font-size:11.5px}.rp-shr{margin-top:18px}
 @keyframes rpWipe{from{clip-path:inset(-10px 100% -10px 0)}}@keyframes rpFade{from{opacity:0}}@keyframes rpPing{0%{transform:scale(.3514);opacity:1}70%,100%{transform:none;opacity:0}}
 @media(prefers-reduced-motion:reduce){.rp-area,.rp-line,#rpd,.rp-cat u{animation:none!important}}
-/* ===== Layar Transfer v2 (kartu 3D bertumpuk & melayang, animasi bergaya pegas, pemilih rekening) ===== */
+/* Layar Transfer (kartu 3D bertumpuk & melayang, animasi bergaya pegas, pemilih rekening) */
 .tfs{--spS:cubic-bezier(.34,1.3,.64,1);--spB:cubic-bezier(.34,1.56,.64,1);--spE:cubic-bezier(.22,1.2,.36,1);position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);animation:tfsIn .32s ease-out backwards}
 .tfs.out{animation:tfsOut .34s ease-in both;pointer-events:none}
 @keyframes tfsIn{from{opacity:0}}@keyframes tfsOut{to{opacity:0}}
 .tfs-bg{position:absolute;left:0;right:0;top:0;height:min(430px,56vh);overflow:hidden;pointer-events:none;border-radius:0 0 38px 38px;transition:height .8s var(--e),border-radius .8s var(--e);animation:tfsBg 1s var(--e) backwards;
  background:radial-gradient(90% 70% at 10% 0%,rgba(255,255,255,.4),transparent 62%),radial-gradient(80% 70% at 100% 100%,color-mix(in srgb,var(--lime) 45%,transparent),transparent 66%),linear-gradient(170deg,var(--teal) 0%,color-mix(in srgb,var(--teal) 78%,#fff) 100%)}
 @keyframes tfsBg{from{transform:translateY(-34%);opacity:0}}
-.tfs-bg i{position:absolute;border-radius:50%;filter:blur(38px);opacity:.55}
-.tfs-bg .b1{width:240px;height:240px;left:-80px;top:30%;background:#fff;animation:tfsB 9s ease-in-out infinite alternate}
-.tfs-bg .b2{width:280px;height:280px;right:-110px;bottom:-40px;background:var(--lime);animation:tfsB 11s ease-in-out -4s infinite alternate-reverse}
+.tfs-bg i{position:absolute;border-radius:50%;opacity:.55}
+.tfs-bg .b1{width:240px;height:240px;left:-80px;top:30%;background:radial-gradient(closest-side,#fff 30%,transparent);animation:tfsB 9s ease-in-out infinite alternate}
+.tfs-bg .b2{width:280px;height:280px;right:-110px;bottom:-40px;background:radial-gradient(closest-side,var(--lime) 30%,transparent);animation:tfsB 11s ease-in-out -4s infinite alternate-reverse}
 @keyframes tfsB{to{transform:translate3d(28px,-24px,0) scale(1.12)}}
 .tfs-hd{position:relative;z-index:3;display:flex;align-items:center;gap:14px;padding:max(14px,var(--sat)) 18px 6px;color:var(--ink);transition:opacity .3s}
 .tfs-hd>*{animation:tfsHd .7s var(--spS) backwards}.tfs-hd>div{animation-delay:.1s}.tfs-back{animation-delay:.04s}
@@ -1062,7 +1063,7 @@ addEventListener('DOMContentLoaded',()=>{
 .tfs-back{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 10px 20px -10px rgba(6,80,78,.5)}
 .tfs-back svg,.tfs-swap svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .tfs-stage{position:relative;z-index:2;flex:none;width:min(100%,440px);aspect-ratio:1/.78;margin:14px auto 0}
-/* kartu: .tfs-c (masuk) > .tfs-dg (geser jari) > .tfs-f (melayang) > .tfs-tilt (miring saat ditekan) > .tfs-card */
+/* kartu: .tfs-c (masuk) > .tfs-dg (geser jari) > .tfs-f (melayang) > .tfs-tilt (miring saat */
 .tfs-c{position:absolute;width:74%;aspect-ratio:1.6;cursor:pointer;outline:none;touch-action:pan-y;-webkit-user-select:none;user-select:none;animation:tfsCard 1.05s var(--spE) var(--d) backwards}
 .tfs-from{top:0;right:5%;--rz:-6deg;--ry:-9deg;--d:.16s;--fd:-1.5s;--fs:5.6s;--ex:70px}
 .tfs-to{bottom:0;left:5%;--rz:5deg;--ry:9deg;--d:.34s;--fd:-3.8s;--fs:6.4s;--ex:-70px}
@@ -1076,7 +1077,7 @@ addEventListener('DOMContentLoaded',()=>{
 .tfs-c.prs .tfs-tilt{transition-duration:.18s;transition-timing-function:ease-out}
 .tfs-c.dg .tfs-dg,.tfs-c.dg .tfs-tilt{transition:none}
 .tfs-c:focus-visible .tfs-card{outline:3px solid #fff;outline-offset:3px}
-.tfs-sh{position:absolute;left:8%;right:8%;bottom:-24px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(6,70,68,.5),transparent);filter:blur(10px);opacity:.65;animation:tfsS var(--fs) ease-in-out var(--fd) infinite alternate}
+.tfs-sh{position:absolute;left:8%;right:8%;bottom:-24px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(6,70,68,.5),transparent);opacity:.65;animation:tfsS var(--fs) ease-in-out var(--fd) infinite alternate}
 @keyframes tfsS{to{transform:scale(.88);opacity:.5}}
 .tfs-card{position:absolute;inset:0;border-radius:28px;padding:5.5% 7%;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;box-shadow:0 24px 40px -18px rgba(6,80,78,.5),inset 0 2px 0 rgba(255,255,255,.5),inset 0 -10px 24px rgba(0,0,0,.05)}
 @property --cc{syntax:'<color>';inherits:true;initial-value:#FFDCC6}
@@ -1141,7 +1142,7 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 @keyframes tfsCk{to{stroke-dashoffset:0}}
 /* pemilih rekening (bottom sheet) */
 .tfa{--spS:cubic-bezier(.34,1.3,.64,1);--spB:cubic-bezier(.34,1.56,.64,1);position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center}
-.tfa-bd{position:absolute;inset:0;background:rgba(8,40,38,.42);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.tfa-bd{position:absolute;inset:0;background:rgba(8,40,38,.5)}
 .tfa-sh{position:relative;width:min(520px,100%);max-height:min(78dvh,640px);display:flex;flex-direction:column;background:var(--bg);border-radius:32px 32px 0 0;box-shadow:0 -18px 50px -20px rgba(6,60,58,.55),0 90px 0 0 var(--bg);padding-bottom:var(--sab);will-change:transform}
 .tfa-top{flex:none;touch-action:none;cursor:grab;padding:10px 18px 6px}
 .tfa-grab{display:block;width:44px;height:5px;border-radius:9px;background:#C9D3D0;margin:0 auto 14px}
@@ -1175,7 +1176,7 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 .tfa-r.pop .tfa-ck{animation:tfaPop .55s var(--spB)}
 @keyframes tfaPop{from{transform:scale(.5)}}
 .tfa-r:focus-visible,.tfa-x:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-/* --- Transfer v3: pratinjau saldo di kartu, form pintar --- */
+/* --- Transfer pratinjau saldo di kartu, form pintar --- */
 /* kartu rekening di beranda: sedikit lebih hidup, warna tetap */
 .acc:not(.add){background-image:linear-gradient(150deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,0) 54%,rgba(0,0,0,.035) 100%)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),0 16px 26px -18px rgba(16,40,38,.38)}
 .acc:not(.add):after{content:"";position:absolute;z-index:-1;left:-34px;bottom:-64px;width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.22)}
@@ -1243,7 +1244,7 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 .ntf-l button{border:0;background:none;color:var(--teal-d);font-weight:800;font-size:12.5px;padding:7px 14px 7px 0;border-radius:99px;cursor:pointer}
 .ntf-l button:active{background:var(--teal-s)}
 @media (prefers-reduced-motion:reduce){.ntfsw,.ntfsw::after,.ntf-b{transition:none}}
-/* ===== Utang & Piutang ===== */
+/* Utang & Piutang */
 #ttab>.sheet+.sheet{margin-top:14px}
 .ttabs{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;margin:0 0 16px;border-radius:99px;background:var(--card);box-shadow:var(--sh),inset 0 0 0 1px var(--line);isolation:isolate}
 .ttab-i{position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:var(--ink);transition:transform .5s var(--spring);will-change:transform}
@@ -1518,10 +1519,10 @@ c.animate([{transform:fly(s,e),borderRadius:'28px'},{transform:'none',borderRadi
 c.animate([{boxShadow:'0 4px 10px -6px #14141433'},{boxShadow:'0 26px 44px -20px #14141466'}],{duration:700,easing:'ease-out'});c.classList.add('shine');
 [...el.parentNode.children].forEach(x=>{if(x===el||!x.classList.contains('acc'))return;x._d=x.getBoundingClientRect().left<s.left?-1:1;x._a=x.animate([{transform:'none',opacity:1},{transform:`translateX(${x._d*80}px) scale(.88)`,opacity:0}],{duration:SP2.d,easing:SP2.e,fill:'forwards'})});
 [...v.querySelectorAll('.av-p>*,.av-top')].forEach((x,i)=>x.animate([{transform:'translateY(56px) scale(.96)',opacity:0},{transform:'none',opacity:1}],{duration:SP1.d,easing:SP1.e,delay:120+i*60,fill:'backwards'}))}
-/* ===== Carousel rekening: efek geser ===== */
+/* Carousel rekening: efek geser */
 function accDots(){return state.accounts.length>1?`<div class="adots" role="tablist">${state.accounts.map((a,i)=>`<button type="button" aria-label="${esc(a.name)}" onclick="accGo(${i})"><i style="background:${accBg(a,i)}"></i></button>`).join('')}</div>`:''}
 function accGo(i){let r=document.querySelector('.accs');if(r&&r._go)r._go(i)}
-/* Mesin geser rekening: fisika sendiri (drag + inersia + pegas + karet), semua dihitung di satu rAF supaya sinkron */
+/* Mesin geser rekening: fisika sendiri (drag + inersia + pegas + karet), semua dihitung di satu */
 function accFx(){let r=document.querySelector('.accs');if(!r||r._fx)return;
 const all=[...r.querySelectorAll('.acc')],cs=all.filter(c=>!c.classList.contains('add')),N=cs.length;if(!N)return;r._fx=1;
 const clamp=(a,b,c)=>Math.max(a,Math.min(b,c)),rm=RM(),dots=[...document.querySelectorAll('.adots i')];
@@ -1619,7 +1620,7 @@ r.cat=r.type==='transfer'?'Transfer':guessCat(r.type==='income'?s:(r.note||s),r.
 let qaItems=[];
 function quickAdd(){qaItems=[];const ex=['ngopi 22rb pakai octo','parkir 3rb','gaji masuk 5jt'];return `<section class="sec"><div class="qh"><b>Catat cepat</b><span class="ai">${icon('spark')}AI</span></div><div class="qa"><span class="qa-i">${icon('spark')}</span><input id="qa" aria-label="Catat cepat" placeholder="Ketik bebas, AI yang baca" autocomplete="off" enterkeyhint="send" oninput="document.getElementById('qab').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter')qaRead()"><button id="qab" onclick="qaRead()" disabled>Baca</button></div><div class="qex">${ex.map(t=>`<button onclick="qaFill(this.textContent)">${t}</button>`).join('')}</div><div id="qap"></div></section>`}
 function qaFill(t){let i=document.getElementById('qa');i.value=t;i.dispatchEvent(new Event('input'));i.focus()}
-/* Parser offline berbasis aturan. Opsional: isi aiParse bisa diganti model AI yang mengembalikan array yang sama */
+/* Parser offline berbasis aturan */
 const SLANG={seceng:'1000',goceng:'5000',ceban:'10000',gocap:'50000'};
 const NW={satu:1,dua:2,tiga:3,empat:4,lima:5,enam:6,tujuh:7,delapan:8,sembilan:9};
 const NWL='satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|belas|puluh|ratus|ribu|rebu|juta|setengah|seratus|seribu|sejuta';
@@ -1650,15 +1651,15 @@ function qaRead(){let inp=document.getElementById('qa'),v=inp.value.trim(),box=d
  box.innerHTML='<div class="qpv rd"><div class="qth"><i></i><i></i><i></i><span class="qtx">AI sedang membaca…</span></div><div class="sk"><div class="skr"><b></b><b></b></div><div class="sko"><b></b><b></b><b></b></div></div></div>';
  if(!rm)['Mencari jumlah…','Menebak kategori…','Memilih rekening…'].forEach((t,i)=>setTimeout(()=>{if(tok!==qaTok)return;let e=box.querySelector('.qtx');if(e)e.textContent=t},260*(i+1)));
  setTimeout(()=>{if(tok!==qaTok)return;qaItems=aiParse(v);delete box.dataset.b;bar.classList.remove('rd');btn.disabled=!inp.value.trim();qaShow(1)},rm?0:1000)}
-const QE={Makanan:'🍜',Jajan:'☕',Transportasi:'🚗',Belanja:'🛍️',Hiburan:'🎬',Tagihan:'🧾',Kesehatan:'💊',Lainnya:'✨',Gaji:'💼',Bonus:'🎁',Transfer:'🔁'};
+const QE={Makanan:'🍜',Jajan:'☕',Transportasi:'🚗',Belanja:'🛍️',Hiburan:'🎬',Tagihan:'🧾',Kesehatan:'💊',Lainnya:'📦',Gaji:'💼',Bonus:'🎁',Transfer:'🔁'};
 const QG={Makanan:['#FFE3C2','#FFA24A'],Jajan:['#FFDCC6','#FF8A4C'],Transportasi:['#D3EAFF','#4BA3FF'],Belanja:['#F1D9FF','#B866FF'],Hiburan:['#FFD9E6','#FF5C98'],Tagihan:['#E6EAF2','#8A9BBD'],Kesehatan:['#D6F8E6','#35C98A'],Lainnya:['#EBF6B8','#B7D83A'],Gaji:['#C6F2EE','#22C3BB'],Bonus:['#C6F2EE','#22C3BB'],Transfer:['#D6F1FF','#3FB6D6']};
 let qaS=0,qaD=0,qaN0=0,qaLast=null,qaHint=0,qaSeq=0;
 function qaDt(d){let x=new Date(d);if(isNaN(x))return '';let t=new Date(),n=Math.round((new Date(t.getFullYear(),t.getMonth(),t.getDate())-new Date(x.getFullYear(),x.getMonth(),x.getDate()))/864e5);return n===0?'Hari ini':n===1?'Kemarin':x.toLocaleDateString('id-ID',{day:'numeric',month:'short'})}
 function qaCard(t,k){let tr=t.type==='transfer',inc=t.type==='income',cat=tr?'Transfer':t.cat,g=QG[cat]||QG.Lainnya,cats=inc?['Gaji','Bonus','Lainnya']:Object.keys(state.budgets);if(!tr&&!cats.includes(t.cat))cats=cats.concat(t.cat);
  const ac=sel=>state.accounts.map(a=>`<option value="${a.id}" ${a.id===sel?'selected':''}>${esc(a.name)}</option>`).join('');
- return `<div class="qc" data-p="${Math.min(k,3)}" style="--k:${Math.min(k,2)};--g1:${g[0]};--g2:${g[1]}"><div class="qcb"><div class="qtp"><span class="qci">${QE[cat]||'✨'}</span><div class="qtt"><small class="qcy ${inc?'in':tr?'tf':''}">${inc?'PEMASUKAN':tr?'TRANSFER':'PENGELUARAN'}</small><label class="qne"><input class="qni" value="${esc(t.note||t.cat)}" maxlength="70" aria-label="Catatan" onchange="this.closest('.qc')._t.note=this.value;qaSum(this.closest('.qc'))"></label></div>${qaDt(t.date)?`<span class="qdt">${qaDt(t.date)}</span>`:''}</div><div class="qam"><small>Rp</small><input class="qpa ${inc?'in':tr?'':'out'}" inputmode="numeric" aria-label="Jumlah" value="${nf(t.amount)}" oninput="fmtAmt(this);this.closest('.qc')._t.amount=+this.value.replace(/\\D/g,'')||0;qaSum(this.closest('.qc'))"></div><div class="qpf"></div><div class="qcp">${tr?'':`<select aria-label="Kategori" onchange="qaCat(this)">${cats.map(c=>`<option ${c===t.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>`}<select aria-label="Rekening" onchange="this.closest('.qc')._t.acc=this.value">${ac(t.acc)}</select>${tr?`<select aria-label="Ke rekening" onchange="this.closest('.qc')._t.to=this.value"><option value="">Ke rekening…</option>${ac(t.to)}</select>`:''}</div></div><div class="qcs"><span>${QE[cat]||'✨'}</span><b>${esc(t.note||t.cat)}</b><em>${inc?'+':tr?'':'−'}${nf(t.amount)}</em></div><i class="qgl s"><u>✓</u></i><i class="qgl d"><u>✕</u></i></div>`}
+ return `<div class="qc" data-p="${Math.min(k,3)}" style="--k:${Math.min(k,2)};--g1:${g[0]};--g2:${g[1]}"><div class="qcb"><div class="qtp"><span class="qci">${QE[cat]||'📦'}</span><div class="qtt"><small class="qcy ${inc?'in':tr?'tf':''}">${inc?'PEMASUKAN':tr?'TRANSFER':'PENGELUARAN'}</small><label class="qne"><input class="qni" value="${esc(t.note||t.cat)}" maxlength="70" aria-label="Catatan" onchange="this.closest('.qc')._t.note=this.value;qaSum(this.closest('.qc'))"></label></div>${qaDt(t.date)?`<span class="qdt">${qaDt(t.date)}</span>`:''}</div><div class="qam"><small>Rp</small><input class="qpa ${inc?'in':tr?'':'out'}" inputmode="numeric" aria-label="Jumlah" value="${nf(t.amount)}" oninput="fmtAmt(this);this.closest('.qc')._t.amount=+this.value.replace(/\\D/g,'')||0;qaSum(this.closest('.qc'))"></div><div class="qpf"></div><div class="qcp">${tr?'':`<select aria-label="Kategori" onchange="qaCat(this)">${cats.map(c=>`<option ${c===t.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>`}<select aria-label="Rekening" onchange="this.closest('.qc')._t.acc=this.value">${ac(t.acc)}</select>${tr?`<select aria-label="Ke rekening" onchange="this.closest('.qc')._t.to=this.value"><option value="">Ke rekening…</option>${ac(t.to)}</select>`:''}</div></div><div class="qcs"><span>${QE[cat]||'📦'}</span><b>${esc(t.note||t.cat)}</b><em>${inc?'+':tr?'':'−'}${nf(t.amount)}</em></div><i class="qgl s"><u>✓</u></i><i class="qgl d"><u>✕</u></i></div>`}
 function qaSum(c){let t=c._t,s=c.querySelector('.qcs');s.querySelector('b').textContent=t.note||t.cat;s.querySelector('em').textContent=(t.type==='income'?'+':t.type==='transfer'?'':'−')+nf(t.amount)}
-function qaCat(sel){let c=sel.closest('.qc'),t=c._t;t.cat=sel.value;let g=QG[t.cat]||QG.Lainnya;c.style.setProperty('--g1',g[0]);c.style.setProperty('--g2',g[1]);let i=c.querySelector('.qci');i.textContent=QE[t.cat]||'✨';i.animate([{transform:'scale(.6) rotate(-15deg)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.9,.25,1.3)'});c.querySelector('.qcs span').textContent=QE[t.cat]||'✨'}
+function qaCat(sel){let c=sel.closest('.qc'),t=c._t;t.cat=sel.value;let g=QG[t.cat]||QG.Lainnya;c.style.setProperty('--g1',g[0]);c.style.setProperty('--g2',g[1]);let i=c.querySelector('.qci');i.textContent=QE[t.cat]||'📦';i.animate([{transform:'scale(.6) rotate(-15deg)'},{transform:'none'}],{duration:450,easing:'cubic-bezier(.2,.9,.25,1.3)'});c.querySelector('.qcs span').textContent=QE[t.cat]||'📦'}
 function qaShow(fresh){let box=document.getElementById('qap');if(!box)return;let rm=RM(),n=qaItems.length;
  if(!n){box.innerHTML='<div class="qpv"><p class="qpn">Belum ketemu jumlahnya. Coba tulis seperti "kopi 22rb, parkir 3rb".</p></div>';return}
  qaS=qaD=0;qaN0=n;qaLast=null;
@@ -1712,7 +1713,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const _mk=new Map();function monthKey(v){let k=_mk.get(v);if(k===undefined){let x=new Date(v);k=x.getFullYear()*12+x.getMonth();_mk.set(v,k)}return k}
 function monthTx(o=0){let n=new Date(),k=n.getFullYear()*12+n.getMonth()-o;return state.tx.filter(t=>monthKey(t.date)===k)}
 function total(){return state.accounts.reduce((a,b)=>a+b.balance,0)}
-/* Ikon RizyFlow: geometris, garis 2px, ujung bulat; setiap ikon punya satu goresan aksen turquoise (.ac) */
+/* Ikon RizyFlow: geometris, garis 2px, ujung bulat; setiap ikon punya satu goresan aksen */
 const P={
 qin:'<path d="M17 7 7.5 16.5"/><path class="ac" d="M7 9.5V17h7.5"/>',
 qout:'<path d="M7 17 16.5 7.5"/><path class="ac" d="M9.5 7H17v7.5"/>',
@@ -1738,7 +1739,7 @@ const TABS=['home','transactions','budget','reports'];let shown=null,dir=1,busy=
 function go(tab){if(tab===current||busy)return;dir=TABS.indexOf(tab)>TABS.indexOf(current)?1:-1;let p=document.querySelector&&document.querySelector('.page'),done=()=>{if(current==='transactions'){txf='';txt=''}current=tab;render();window.scrollTo(0,0);busy=0};let rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&document.startViewTransition){busy=1;try{document.startViewTransition(done).finished.finally(()=>{busy=0})}catch(e){busy=0;done()}}else if(p&&!rm){busy=1;p.style.setProperty('--d2',(-dir*44)+'px');p.classList.add('out');setTimeout(done,110)}else done()}
 function syncNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===current));let n=document.getElementById('ind');n.style.transform=`translateX(${TABS.indexOf(current)*100}%)`;if(n._t&&n._t!==current&&!RM()){n.classList.remove('mv');void n.offsetWidth;n.classList.add('mv')}n._t=current}
 function money(n){return `<span class="cur">Rp</span>${_nfM.format(Math.round(n||0))}`}
-/* ===== helper animasi ===== */
+/* helper animasi */
 const FM={rp:rupiah,m:money,pct:n=>Math.round(n)+'% terpakai',pn:n=>Math.round(n)+'%'};
 const D=(v,f='rp',m=0)=>m&&hideBalance?'':` data-n="${v}" data-f="${f}"${m?' data-m="1"':''}`;
 const E=(t,c)=>`<div class="empty"><svg class="eill" viewBox="0 0 120 92" aria-hidden="true"><rect x="20" y="30" width="76" height="50" rx="12" transform="rotate(-9 58 55)" style="fill:var(--peach);stroke:#141414;stroke-width:2.5"/><rect x="26" y="24" width="76" height="50" rx="12" style="fill:var(--lime);stroke:#141414;stroke-width:2.5"/><rect x="26" y="36" width="76" height="9" fill="#141414"/><rect x="36" y="54" width="20" height="10" rx="4" style="fill:var(--teal);stroke:#141414;stroke-width:2"/><circle cx="98" cy="20" r="10" style="fill:var(--orange);stroke:#141414;stroke-width:2.5"/><path d="M22 10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" style="fill:var(--teal);stroke:#141414;stroke-width:2" stroke-linejoin="round"/></svg><p>${t}</p>${c?`<button class="primary ecta" onclick="${c[1]}">${c[0]}</button>`:''}</div>`;
@@ -1796,7 +1797,7 @@ function txGroups(a){if(!a.length)return `<div class="list">${E(txq||txf||txt?'T
 TXG=g;TXN=0;let rows=0;while(TXN<g.length&&rows<txLim)rows+=g[TXN++].r.length;
 return g.slice(0,TXN).map(txDay).join('')+(TXN<g.length?'<div id="txmore" aria-hidden="true"></div>':'')}
 function txDay(x){let net=x.r.reduce((q,t)=>q+(t.type==='income'||t.type==='adjust'?t.amount:t.type==='expense'?-t.amount:0),0);return `<div class="dg"><span>${dayLabel(x.k)}</span>${net?`<b class="${net>0?'pos':'neg'}">${hideBalance?'Rp ••••••':(net>0?'+':'−')+rupiah(Math.abs(net))}</b>`:''}</div><div class="list">${x.r.map(t=>txRow(t).replace('<div class="tx','<div role="button" tabindex="0" onclick="togTx(this)" onkeydown="if(event.key===\'Enter\')togTx(this)" class="tx')+`<div class="txact"><div><button class="sm" onclick="editTx(${t.id})">${icon('edit')}Edit</button><button class="sm del" onclick="deleteTx(${t.id})">${icon('trash')}Hapus</button></div></div>`).join('')}</div>`}
-/* Riwayat dirender bertahap: baris menyusul sebelum masuk layar; spacer menjaga tinggi scroll & garis progres header. */
+/* Riwayat dirender bertahap: baris menyusul sebelum masuk layar; spacer menjaga tinggi scroll & */
 const TX_STEP=40;let txLim=TX_STEP,txKey='',TXG=[],TXN=0,txReveal=false,txIO=null;
 function txNear(m){return m.getBoundingClientRect().top<innerHeight+1500}
 function txSpace(m){let l=m.parentNode,r=l.querySelector('.tx'),h=l.querySelector('.dg'),ls=l.querySelector('.list');if(!r||!h||!ls)return;
@@ -1893,10 +1894,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElement
 function modal(title,body,kind){kind=kind||CMK[title]||'plain';document.getElementById('modalroot').innerHTML=`<div class="mb" onclick="if(event.target===this)closeModal()"><div class="modal cm cm-${kind}" role="dialog" aria-modal="true" aria-label="${esc(title)}">${cmHero(kind,title)}<div class="cm-body">${body}</div></div></div>`;document.querySelectorAll('.modal .field,.modal .primary,.modal .secondary,.modal .card').forEach((e,i)=>e.style.setProperty('--i',i));document.documentElement.style.setProperty('--sy',scrollY+'px');document.body.classList.add('mo');cmWire(kind);cmFit();dragSheet()}
 function dragSheet(){let m=document.querySelector('.modal'),g=document.querySelector('.grab');if(!m||!g)return;let mb=m.parentNode,y0=0,dy=0,on=false;g.onpointerdown=e=>{on=true;y0=e.clientY;g.setPointerCapture(e.pointerId);m.style.animation='none';m.style.transition='none';mb.style.transition='none'};g.onpointermove=e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);m.style.transform=`translateY(${dy}px)`;mb.style.setProperty('--bo',Math.max(0,1-dy/360))};g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;mb.style.transition='';if(dy>110){closeModal()}else{m.style.transition='transform .6s var(--spring)';m.style.transform='';mb.style.setProperty('--bo',1)}dy=0}}
 function closeModal(){let r=document.getElementById('modalroot'),m=r.firstElementChild;document.body.classList.remove('mo');if(!m||m.classList.contains('closing'))return;let md=m.querySelector('.modal');if(md)md.style.animation='';m.classList.add('closing');let T=rcpClose(m)||330;setTimeout(()=>{document.querySelectorAll('.rcp-ghost').forEach(x=>x.remove());if(m.parentNode===r&&m.classList.contains('closing'))r.innerHTML=''},T+40)}
-/* ===== Receipt Pull-Out Reveal =====
-   Hanya dipakai form transaksi (Masuk/Keluar/Transfer). Fungsi simpan, validasi & saldo tidak disentuh.
-   Tombol Simpan berdiri sendiri di bawah jendela (bukan bagian struk) dan tetap terhubung ke #txform lewat atribut form.
-   Semua gerak memakai transform/opacity (jalur GPU) supaya mulus di layar 60/90/120Hz. */
+/* Receipt Pull-Out Reveal */
 const RCP_E='cubic-bezier(.22,.9,.24,1)',RCP_P='cubic-bezier(.3,.72,.2,1)',RCP_I='cubic-bezier(.55,.05,.3,1)';
 /* easing pegas (damped spring) -> CSS linear(); fallback ke cubic-bezier */
 const RCP_SP=(()=>{const mk=(z,w)=>{const n=60,p=[],wd=w*Math.sqrt(1-z*z);for(let i=0;i<=n;i++){const t=i/n;p.push(i===n?1:+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))).toFixed(4))}return'linear('+p.join(',')+')'},ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0,1)');
@@ -1936,7 +1934,7 @@ function rcpOpen(P,src){
  /* celah printer terbuka */
  add(slot,[{transform:'translateX(-50%) scaleX(.2)',opacity:0},{transform:'translateX(-50%) scaleX(1)',opacity:1}],{duration:520,delay:Math.max(0,T0-160),easing:RCP_SP.soft});
  /* struk dicetak bertahap: dorongan-dorongan pendek, sedikit miring, lalu mengendap dengan pegas */
- /* konsep: AYUN GRAVITASI — struk jatuh dipercepat, menghentak di ujung, lalu berayun seperti bandul sampai diam */
+ /* konsep: AYUN GRAVITASI - struk jatuh dipercepat, menghentak di ujung, lalu berayun seperti */
  let tot=1500,G='cubic-bezier(.5,0,.9,.55)',IO='cubic-bezier(.45,.05,.55,.95)',P1=[[0,'-102%',0,G],[.30,'3%',0,'cubic-bezier(.2,.7,.4,1)'],[.38,'-1.2%',2.4,IO],[.50,'.7%',-1.9,IO],[.62,'-.3%',1.3,IO],[.74,'.15%',-.8,IO],[.86,'0%',.35,IO],[1,'0%',0,IO]];
  let kf=P1.map(p=>({transform:`translateY(${p[1]}) rotate(${p[2]}deg)`,offset:p[0],easing:p[3]}));
  add(sheet,kf,{duration:tot,delay:T0});
@@ -1950,8 +1948,7 @@ function rcpClose(mb){
  let{top,hero,paper,sheet,foot,slot}=P,A_=P.A,add=(el,kf,o)=>{let a=el.animate(kf,Object.assign({fill:'both'},o));A_.push(a);return a};
  let hr=hero.getBoundingClientRect();
  let s=P.src,tg=null;if(s){if(!s.isConnected&&P.qi>=0)s=document.querySelectorAll('.quick .q')[P.qi];if(s&&s.isConnected){let t=rcpTile(s),rr=t.getBoundingClientRect();if(rcpOk(rr))tg={rr,st:rcpSty(t),el:t}}if(!tg&&rcpOk(P.sr))tg={rr:P.sr,st:P.st}}
- /* KELUAR "STRUK DISOBEK" (±1,4 dtk). Urutan: tombol Simpan pudar -> struk ditarik (tegang) -> SOBEK (hentakan, serpihan kertas, sisa struk bergerigi) -> struk jatuh melayang -> sisa struk tersedot masuk -> kartu menyusut jadi tombol asal.
-    Atur rasa lewat 4 angka ini (ms): A = lama tarikan sebelum sobek, FALL = lama struk jatuh, D0 = kapan kartu mulai berubah jadi tombol, M = lama kartu jadi tombol. */
+ /* KELUAR "STRUK DISOBEK" (±1,4 dtk) */
  let A=320,FALL=520,D0=760,M=620,SD=A+FALL,a1=A/SD,IO='cubic-bezier(.4,0,.6,1)';
  paper.style.clipPath='none';
  /* tepi sobekan acak (bergerigi) */
@@ -1969,7 +1966,7 @@ function rcpClose(mb){
   {transform:'translate(8%,45%) rotate(-4deg)',clipPath:SJ,opacity:1,offset:a1+(1-a1)*.62,easing:'cubic-bezier(.5,0,.9,.6)'},
   {transform:'translate(28%,110%) rotate(14deg)',clipPath:SJ,opacity:0,offset:1}
  ],{duration:SD});
- /* sisa struk di mulut printer: muncul saat sobek (tepi bergerigi), bertahan sebentar, lalu tersedot naik */
+ /* sisa struk di mulut printer: muncul saat sobek (tepi bergerigi), bertahan sebentar, lalu */
  let stub=document.createElement('div');
  stub.style.cssText='position:absolute;left:6px;right:6px;top:0;height:40px;z-index:1;pointer-events:none;background:linear-gradient(#fff,#fdfdfb);opacity:0;clip-path:polygon(0% 0px,100% 0px,'+xs.slice().reverse().map(x=>x+'% '+(24+Math.random()*12).toFixed(1)+'px').join(',')+')';
  paper.appendChild(stub);P.gs.push(stub);
@@ -2004,9 +2001,7 @@ function rcpClose(mb){
 function openTx(type='expense',edit=null,src=null){if((edit?edit.type:type)==='transfer')return openTransfer(edit);src=src||(window.event&&window.event.currentTarget)||null;if(!(src instanceof Element)||!src.isConnected)src=null;let t=edit||{},typ=t.type||type;let cats=typ==='income'?['Gaji','Bonus','Lainnya']:Object.keys(state.budgets);modal(edit?'Edit transaksi':'Tambah transaksi',`<form id="txform"><div class="field"><label>Jenis transaksi</label><select id="type"><option value="income" ${typ==='income'?'selected':''}>Uang masuk</option><option value="expense" ${typ==='expense'?'selected':''}>Uang keluar</option><option value="transfer" ${typ==='transfer'?'selected':''}>Transfer antar rekening</option></select></div><div class="field"><label>Jumlah (Rp)</label><input id="amount" type="text" inputmode="numeric" autocomplete="off" required placeholder="Contoh: 25.000" value="${t.amount?nf(t.amount):''}" oninput="fmtAmt(this)"><div class="chips">${[10000,20000,50000,100000].map(v=>`<button type="button" onclick="addAmt(${v})">+${nf(v)}</button>`).join('')}</div></div><div class="field" id="catfield"><label>Kategori</label><select id="category">${cats.map(c=>`<option ${t.category===c?'selected':''}>${c}</option>`).join('')}</select></div><div class="field"><label id="accountlabel">${typ==='transfer'?'Dari rekening':'Rekening'}</label><select id="account">${state.accounts.map(a=>`<option value="${a.id}" ${t.account===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div><div class="field hidden" id="tofield"><label>Ke rekening</label><select id="toaccount">${state.accounts.map(a=>`<option value="${a.id}" ${t.to===a.id?'selected':''}>${esc(a.name)}</option>`).join('')}</select></div><div class="field"><label>Tanggal</label><input id="date" type="date" value="${t.date||new Date().toISOString().slice(0,10)}" required></div><div class="field"><label>Catatan (opsional)</label><input id="note" maxlength="70" placeholder="Misalnya: makan siang" oninput="autoCat(this.value)" value="${esc(t.note||'')}"></div><button class="primary" type="submit">Simpan transaksi</button></form>`);
  document.getElementById('type').addEventListener('change',()=>refreshCats());document.getElementById('type').addEventListener('change',e=>{if(e.target.value!=='transfer')return;let ac=document.getElementById('account').value,am=+document.getElementById('amount').value.replace(/\D/g,'')||0,nt=document.getElementById('note').value,dt=document.getElementById('date').value;closeModal();openTransfer({id:edit&&edit.id,account:ac,amount:am,note:nt,date:dt})});document.getElementById('txform').onsubmit=e=>{e.preventDefault();saveTx(edit?.id)};refreshCats(edit?edit.category:null);let P=rcpPrep();if(P)rcpOpen(P,src)}
 function refreshCats(keep){let type=document.getElementById('type').value,cf=document.getElementById('catfield'),tf=document.getElementById('tofield'),al=document.getElementById('accountlabel');if(type==='transfer'){cf.classList.add('hidden');tf.classList.remove('hidden');al.textContent='Dari rekening'}else{cf.classList.remove('hidden');tf.classList.add('hidden');al.textContent='Rekening';let cats=type==='income'?['Gaji','Bonus','Lainnya']:Object.keys(state.budgets);document.getElementById('category').innerHTML=cats.map(c=>`<option ${keep===c?'selected':''}>${c}</option>`).join('')}}
-/* ===== Layar Transfer baru (kartu 3D melayang) =====
-   Menggantikan form struk HANYA untuk jenis Transfer. Elemen #type/#account/#toaccount/#amount/#date/#note dipertahankan,
-   jadi saveTx(), validasi, applyBalance & data tidak diubah. Animasi nominal berjalan di layar yang sama (tfsPlay). */
+/* Layar Transfer (kartu 3D melayang) */
 function tfSnap(from,to){let f=state.accounts.find(a=>a.id===from),t=state.accounts.find(a=>a.id===to);return f&&t?{f:f.id,t:t.id,fn:f.name,tn:t.name,fb:f.balance,tb:t.balance}:null}
 function tfsClose(){let a=document.getElementById('tfa');if(a)a.remove();let o=document.getElementById('tfs');if(!o||o._c)return;o._c=1;o.classList.add('out');setTimeout(()=>o.remove(),340)}
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;let a=document.getElementById('tfa');if(a){a._close&&a._close();return}if(document.getElementById('tfs')&&!document.getElementById('pkb'))tfsClose()});
@@ -2088,7 +2083,7 @@ function openTransfer(t){
    let from=sh.style.transform||'none';sh.style.transform='';bd.style.opacity='';if(!rm)sh.animate([{transform:from},{transform:'none'}],{duration:560,easing:RCP_SP.soft})};
   let on=list.querySelector('.tfa-r.on');if(on&&list.scrollHeight>list.clientHeight)list.scrollTop=on.offsetTop-list.clientHeight/2+on.offsetHeight/2;
   setTimeout(()=>{try{(list.querySelector('.tfa-r.on')||list.firstElementChild).focus({preventScroll:true})}catch(e){}},rm?0:60)};
- /* kartu: ketuk = buka pemilih, geser kiri/kanan = ganti cepat, ditekan = miring 3D */
+ /* kartu: ketuk buka pemilih, geser kiri/kanan ganti cepat, ditekan miring 3D */
  ['f','t'].forEach(k0=>{let c=cd[k0],K=()=>c.classList.contains('tfs-from')?'f':'t',g=null,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),reset=()=>['--dx','--dr','--tx','--ty','--sc'].forEach(p=>c.style.removeProperty(p));
   c.addEventListener('pointerdown',e=>{if(e.button>0||swl||o.classList.contains('tfs-run'))return;let r=c.getBoundingClientRect(),px=cl((e.clientX-r.left)/r.width*2-1,-1,1),py=cl((e.clientY-r.top)/r.height*2-1,-1,1);
    g={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),dx:0,m:false};clearTimeout(c._h);c._h=setTimeout(()=>{if(!g||g.m)return;c.classList.add('prs');c.style.setProperty('--tx',(-py*7).toFixed(1)+'deg');c.style.setProperty('--ty',(px*7).toFixed(1)+'deg');c.style.setProperty('--sc','.965')},70)});
@@ -2131,7 +2126,7 @@ function openTransfer(t){
  q('.tfs-nt').onclick=e=>{let b=e.target.closest('button');if(!b)return;vib(6);nt.value=nt.value.trim()===b.dataset.n?'':b.dataset.n;ns()};nt.addEventListener('input',ns);ns();
  if(!rm)setTimeout(()=>{if(!o.isConnected||o._c||o.classList.contains('tfs-run'))return;cd.t.querySelector('.tfs-dg').animate([{translate:'0 0',rotate:'0deg'},{translate:'-18px 0',rotate:'-1.8deg',offset:.3},{translate:'10px 0',rotate:'1deg',offset:.62},{translate:'0 0',rotate:'0deg'}],{duration:950,easing:'ease-in-out'})},2300);
  draw()}
-/* animasi di layar yang sama: form turun, kartu ke tengah, nominal melesat sumber -> tujuan, angka saldo berjalan */
+/* animasi di layar yang sama: form turun, kartu ke tengah, nominal melesat sumber -> tujuan, */
 function tfsPlay(o,s,amount,done){
  let fin=()=>{try{done&&done()}catch(e){}},fa=state.accounts.find(a=>a.id===s.f),ta=state.accounts.find(a=>a.id===s.t);
  if(!fa||!ta||!o.animate){o.remove();return fin()}
@@ -2188,7 +2183,7 @@ function closePk(fast){let d=document.getElementById('pkb');if(!d)return;if(fast
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closePk()});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType!==1)return;(n.tagName==='SELECT'?[n]:[...n.querySelectorAll('select')]).forEach(enhSel)}))).observe(document.body,{childList:true,subtree:true});
 addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&navigator.vibrate&&e.target.closest&&e.target.closest('button,[role=button],.tx,.acc'))navigator.vibrate(5)},{passive:true});
-/* ===== header kaca global ===== */
+/* header kaca global */
 var _gh=null,_ghP=-1,_ghT=0;
 function ghUpdate(){
  if(!_gh){_gh=document.createElement('header');_gh.className='gh';_gh.id='gh';
@@ -2197,10 +2192,14 @@ function ghUpdate(){
  let b=_gh.querySelector('.eye');b.setAttribute('aria-label',hideBalance?'Tampilkan saldo':'Sembunyikan saldo');b.innerHTML=icon(hideBalance?'eyeoff':'eye');
  ghScroll()}
 var _sdt=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
+let _mx=1,_mxT=0,_lp=-1,_lh=-1;
 function ghScroll(){_ghT=0;if(!_gh||_sdt)return;
- let y=Math.max(0,window.scrollY||document.documentElement.scrollTop||0),p=Math.min(1,y/56),hp=Math.min(1,y/120),mx=Math.max(1,document.documentElement.scrollHeight-innerHeight);
- _gh.style.setProperty('--p',p.toFixed(3));_gh.style.setProperty('--sp',Math.min(1,y/mx).toFixed(3));
- let hd=document.querySelector('.page .head');if(hd)hd.style.setProperty('--hp',hp.toFixed(3))}
+ let y=Math.max(0,window.scrollY||document.documentElement.scrollTop||0),p=Math.min(1,y/56),hp=Math.min(1,y/120),now=performance.now();
+ if(now-_mxT>400){_mx=Math.max(1,document.documentElement.scrollHeight-innerHeight);_mxT=now}
+ let pf=p.toFixed(3),hf=hp.toFixed(3);
+ if(pf!==_lp){_gh.style.setProperty('--p',pf);_lp=pf}
+ _gh.style.setProperty('--sp',Math.min(1,y/_mx).toFixed(3));
+ if(hf!==_lh){let hd=document.querySelector('.page .head');if(hd)hd.style.setProperty('--hp',hf);_lh=hf}}
 if(!_sdt)addEventListener('scroll',()=>{if(!_ghT)_ghT=requestAnimationFrame(ghScroll)},{passive:true});
 
 /* header selalu frosted-blur; buang sisa setelan lama dari penyimpanan */
@@ -2221,9 +2220,7 @@ function rizyUpdateReady(){
  d.querySelector('.u1').onclick=()=>location.reload();
  d.querySelector('.u2').onclick=()=>{d.classList.add('bye');setTimeout(()=>d.remove(),300)};
  document.body.appendChild(d)}
-/* ===== Utang & Piutang (tab baru di halaman Transaksi) =====
-   Satu sumber data: pembayaran = transaksi biasa bertanda debtId. Terbayar/sisa/status dihitung dari transaksi itu,
-   jadi saldo & Riwayat selalu sinkron dan tidak ada data ganda. */
+/* Utang & Piutang (tab di halaman Transaksi) */
 (function(){const add={"Utang & Piutang":"Debts & Receivables","Utang saya":"I owe","Piutang saya":"Owed to me","＋ Catat utang / piutang":"＋ Add debt / receivable","Daftar":"List","Utang":"Debt","Piutang":"Receivable","Lunas":"Paid","Bayar":"Pay","Terima":"Receive","Lunasi":"Settle","Edit":"Edit","Hapus":"Delete","Catat utang & piutang":"Add debt & receivable","Edit utang & piutang":"Edit debt & receivable","Catat pembayaran":"Record payment","Catat penerimaan":"Record receipt","Jenis catatan":"Type","Kamu berutang ke orang lain.":"You owe someone.","Orang lain berutang ke kamu.":"Someone owes you.","Kepada siapa?":"Owed to whom?","Siapa yang berutang?":"Who owes you?","Contoh: Budi":"e.g. Budi","Jatuh tempo (opsional)":"Due date (optional)","+7 hari":"+7 days","+14 hari":"+14 days","+30 hari":"+30 days","Tanpa":"None","Simpan catatan":"Save record","Jenis tidak bisa diubah setelah ada pembayaran.":"Type can't change once payments exist.","Dibayar dari rekening":"Paid from account","Diterima di rekening":"Received into account","Status mengikuti pembayaran secara otomatis.":"Status follows payments automatically.","Riwayat pembayaran":"Payment history","Hapus catatan?":"Delete record?","Hapus & kembalikan saldo":"Delete & restore balances","Hapus catatan saja":"Delete record only","Batal":"Cancel","Belum ada catatan utang atau piutang.":"No debts or receivables yet.","＋ Catat sekarang":"＋ Add now","Tidak ada catatan yang cocok.":"No matching records.","Setengah":"Half","Detail":"Details","Hapus pembayaran":"Delete payment","Jenis pembayaran":"Payment type","Sebagian":"Partial","Pembayaran utang/piutang diubah lewat tab Utang & Piutang. Hapus lalu catat ulang di sana.":"Debt/receivable payments are managed in the Debts & Receivables tab. Delete and re-record it there."};Object.keys(add).forEach(k=>{if(!(k in EN))EN[k]=add[k]})})();
 let txTab='hist',dtF='all',dtNew=null,dtLock=0;const dtOpen=new Set(),dpv={},dpw={},dst={};
 const dT=(a,b)=>lang==='en'?b:a;
@@ -2301,7 +2298,7 @@ function dtDel(id){let d=dts().find(x=>x.id===id);if(!d)return;let p=dPays(d);if
  modal('Hapus catatan?',`<p class="sub" style="margin:2px 0 18px">${dT(p.length+' pembayaran ('+rupiah(p.reduce((s,t)=>s+t.amount,0))+') tercatat di Riwayat. Mau diapakan?',p.length+' payment(s) ('+rupiah(p.reduce((s,t)=>s+t.amount,0))+') are in History. What should happen to them?')}</p><div class="field"><button class="primary" type="button" onclick="dtDelDo(${id},'revert')">Hapus &amp; kembalikan saldo</button></div><div class="field"><button class="secondary" type="button" onclick="dtDelDo(${id},'keep')">Hapus catatan saja</button></div><div class="field"><button class="secondary" type="button" onclick="closeModal()">Batal</button></div>`,'plain')}
 function dtDelDo(id,mode){let d=dts().find(x=>x.id===id);if(!d)return;let p=dPays(d);if(mode==='revert'){p.forEach(t=>applyBalance(t,-1));state.tx=state.tx.filter(t=>t.debtId!==id)}else p.forEach(t=>{delete t.debtId});state.debts=dts().filter(x=>x.id!==id);dtOpen.delete(id);save();closeModal();render();toast(mode==='revert'?dT('Catatan dihapus. Saldo dikembalikan.','Record deleted. Balances restored.'):dT('Catatan dihapus. Transaksi tetap di Riwayat.','Record deleted. Transactions stay in History.'))}
 function dtUndo(d,i){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast';n.innerHTML=dT('Catatan dihapus.','Record deleted.')+'<button class="tundo">'+dT('Batalkan','Undo')+'</button>';n.querySelector('button').onclick=()=>{dts().splice(Math.min(i,dts().length),0,d);save();n.remove();render()};document.body.appendChild(n);setTimeout(()=>n.classList.add('bye'),4500);setTimeout(()=>n.remove(),4850)}
-/* ===== Notifikasi lokal (APK): pengingat harian, peringatan budget, ringkasan ===== */
+/* Notifikasi lokal (APK): pengingat harian, peringatan budget, ringkasan */
 Object.assign(EN,{"Notifikasi":"Notifications","Pengingat dan peringatan langsung di HP, tanpa internet.":"Reminders and alerts right on your phone, no internet needed.","Pengingat catat harian":"Daily logging reminder","Dilewati kalau hari ini sudah ada transaksi.":"Skipped if you already logged something today.","Peringatan budget":"Budget alerts","Saat kategori mencapai 80% dan 100%.":"When a category reaches 80% and 100%.","Ringkasan mingguan & bulanan":"Weekly & monthly summary","Minggu malam dan tanggal 1 pagi.":"Sunday evening and the 1st in the morning.","Izin notifikasi mati di HP.":"Notifications are blocked on this phone.","Buka pengaturan":"Open settings","Kirim notifikasi tes":"Send test notification","Pengingat telat? Atur baterai":"Reminders late? Battery settings","Perlu APK versi terbaru untuk notifikasi.":"Notifications need the latest APK version.","Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.":"Notification permission not granted. Enable it in phone settings.","Notifikasi aktif.":"Notifications on."});
 const NTF_DEF={on:false,daily:true,time:'20:00',budget:true,weekly:true};
 let ntfFirst=true;
