@@ -2484,10 +2484,13 @@ function skParse(k){const p=k.split('-').map(Number);return new Date(p[0],p[1]-1
 function skAdd(k,n){const d=skParse(k);d.setDate(d.getDate()+n);return skKey(d)}
 function skVer(vs,k){let v=vs[0];for(const x of vs)if(x.from<=k)v=x;return v}
 function skId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
+const SK_CUT=3; /* jam pergantian hari Saku */
+/* transaksi yang dicatat 00.00-02.59 untuk "hari ini" dihitung ke hari sebelumnya */
+function skTxDay(t){const ms=t.id>1e14?Math.floor(t.id/100):t.id;if(!(ms>1e12))return t.date;const d=new Date(ms);return d.getHours()<SK_CUT&&skKey(d)===t.date?skAdd(t.date,-1):t.date}
 function sakuEngine(cfg,tx,today){
  if(!cfg||!Array.isArray(cfg.versions)||!cfg.versions.length)return null;
  const vs=cfg.versions.slice().sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),start=vs[0].from,byDate={},rolls={},claims={};
- for(const t of tx||[])if(t.type==='expense'&&t.date>=start&&t.date<=today)(byDate[t.date]=byDate[t.date]||[]).push(t);
+ for(const t of tx||[]){const k=skTxDay(t);if(t.type==='expense'&&k>=start&&k<=today)(byDate[k]=byDate[k]||[]).push(t)}
  for(const r of cfg.rolls||[])rolls[r.day]=(rolls[r.day]||0)+(+r.amount||0);
  for(const c of cfg.claims||[])claims[c.day]=(claims[c.day]||0)+(+c.amount||0);
  const days=[];let carry=0,k=start,n=0;
@@ -2529,7 +2532,7 @@ let skStack=['home'],skSel=new Set(),skTab='all',skDraft=null,skFlash=null,skDay
 const SK_DOW=[[1,'Sen'],[2,'Sel'],[3,'Rab'],[4,'Kam'],[5,'Jum'],[6,'Sab'],[0,'Min']];
 const SK_I={cal:'<rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16"/>',chev:'<path d="m9 6 6 6-6 6"/>',back:'<path d="M15 6 9 12l6 6"/>',roll:'<path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2.5"/><path d="M3 9h18M12 9v11M12 9C9 9 7.5 7.8 7.5 6.5S9 4.5 10 5.5 12 9 12 9Zm0 0c3 0 4.5-1.2 4.5-2.5S15 4.5 14 5.5 12 9 12 9Z"/>',bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>',ok:'<path d="m5 12.5 4.5 4.5L19 7.5"/>',up:'<path d="M12 19V6M7 11l5-5 5 5"/>',wal:'<rect x="3" y="7" width="18" height="13" rx="3.5"/><path d="M6.5 7 14.5 4a1.6 1.6 0 0 1 2.1 1.5V7M15.5 13.5H19"/>'};
 function skI(n,c){return `<svg viewBox="0 0 24 24" aria-hidden="true"${c?` class="${c}"`:''}>${SK_I[n]}</svg>`}
-function sakuToday(){return ymd(new Date())}
+function sakuToday(){return skKey(new Date(Date.now()-SK_CUT*36e5))}
 function sakuCfg(){let s=state.saku;if(!s||!Array.isArray(s.versions)||!s.versions.length)return null;if(!Array.isArray(s.rolls))s.rolls=[];if(!Array.isArray(s.claims))s.claims=[];return s}
 function skH(v){return hideBalance?'Rp ••••••':rupiah(v)}
 function skLbl(k,long){let d=skParse(k);return dtf(long?{weekday:'long',day:'numeric',month:'short'}:{day:'numeric',month:'short'}).format(d)}
@@ -2596,7 +2599,7 @@ function skEvents(D){
  let ev=[],f=(ts)=>{let d=new Date(ts);return dtf({day:'numeric',month:'short',year:'numeric'}).format(d)+' • '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')};
  for(const r of D.cfg.rolls)ev.push({k:'roll',ts:r.t||skParse(r.day).getTime(),t:'Rollover',s:'Sisa hari ini dibawa ke besok',a:r.amount,lbl:f(r.t||skParse(r.day).getTime()),ic:'up'});
  for(const c of D.cfg.claims)ev.push({k:'claim',ts:c.t||skParse(c.at).getTime(),t:'Claim',s:'Sisa dari '+skWk(c.day),a:c.amount,lbl:f(c.t||skParse(c.at).getTime()),ic:'gift'});
- for(const d of D.eng.days)if(d.base>0){let ts=new Date(skParse(d.date).getFullYear(),skParse(d.date).getMonth(),skParse(d.date).getDate(),0,1).getTime();ev.push({k:'allow',ts,t:'Uang Saku',s:'Jatah harian',a:d.base,lbl:dtf({day:'numeric',month:'short',year:'numeric'}).format(skParse(d.date)),ic:'wal'})}
+ for(const d of D.eng.days)if(d.base>0){let ts=new Date(skParse(d.date).getFullYear(),skParse(d.date).getMonth(),skParse(d.date).getDate(),SK_CUT,0).getTime();ev.push({k:'allow',ts,t:'Uang Saku',s:'Jatah harian',a:d.base,lbl:dtf({day:'numeric',month:'short',year:'numeric'}).format(skParse(d.date)),ic:'wal'})}
  return ev.sort((a,b)=>b.ts-a.ts)}
 function skRiwayat(D){
  let ev=skEvents(D).filter(e=>skTab==='all'||e.k===skTab).slice(0,80),T=[['all','Semua'],['claim','Claim'],['roll','Rollover']];
