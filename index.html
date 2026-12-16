@@ -521,7 +521,7 @@ html{-webkit-tap-highlight-color:transparent}button,[role=button],.tx,.acc,.bsr{
 /* ===== v4b: kosong, budget, laporan, FAB ===== */
 html{background:#F6F8F7}
 .empty{display:flex;flex-direction:column;align-items:center;padding:30px 18px 26px}.empty p{margin:0;max-width:26ch}
-.eill{width:132px;height:auto;margin-bottom:14px;animation:floaty 4s ease-in-out infinite}
+.eill{width:132px;height:auto;margin-bottom:14px;animation:floaty 4s ease-in-out infinite;will-change:transform}
 .ecta{width:auto;padding:14px 26px;margin-top:18px;font-size:14px}
 .duo small{display:flex;align-items:center;gap:6px}.duo small svg{width:16px;height:16px;stroke-width:2.6}
 .duo b{font-size:19px}.duo div{border-radius:22px;padding:16px}
@@ -1033,12 +1033,15 @@ addEventListener('DOMContentLoaded',()=>{
 .rp-hero{background:#101c1b;color:#fff;border-radius:30px;padding:20px;margin-top:12px}.rp-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600}.rp-top em{font-style:normal;font-weight:800;font-size:12px;padding:5px 12px;border-radius:99px;color:#141414;background:var(--teal)}.rp-top .rp-bad{background:var(--orange)}.rp-top .rp-mid{background:var(--lime)}
 .rp-big{display:block;font-size:34px;letter-spacing:-1.5px;margin-top:6px;word-break:break-word}.rp-read{font-size:12px;opacity:.75;margin-top:14px;min-height:34px}.rp-read b{font-size:14px}
 .rp-plot{position:relative;height:170px;touch-action:pan-y;cursor:crosshair}.rp-plot svg{width:100%;height:100%;overflow:visible;fill:none}.rp-plot path,.rp-plot line{vector-effect:non-scaling-stroke}.rp-grid{stroke:#ffffff14}.rp-prev{stroke:var(--teal);stroke-width:2;stroke-dasharray:4 5;opacity:.8}.rp-area{fill:url(#rpg);animation:rpFade 1s .7s backwards}.rp-line{stroke:var(--orange);stroke-width:3.5;stroke-linejoin:round;clip-path:inset(-10px 0 -10px 0);animation:rpWipe 1.4s var(--e) backwards}#rpv{stroke:#ffffff80}
-#rpd{position:absolute;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-sizing:border-box;animation:rpPing 2s 1.4s infinite}
+#rpd{position:absolute;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:#fff;border:3px solid var(--orange);box-sizing:border-box}
+#rpd::before,#rpd::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+#rpd::before{inset:-15px;background:#ffffff80;opacity:0;animation:rpPing 2s 1.4s infinite}
+#rpd::after{inset:-3px;background:#fff;border:3px solid var(--orange);box-sizing:border-box}
 .rp-lg{display:flex;gap:16px;font-size:11px;margin-top:10px}.rp-lg i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;background:var(--orange)}.rp-lg span+span i{background:var(--teal)}.rp-hero p{font-size:13px;line-height:1.5;margin:12px 0 0;padding-top:12px;border-top:1px solid #ffffff1f}
 .rp-io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}.rp-io div{background:var(--card);box-shadow:var(--sh);border-radius:22px;padding:14px;border-bottom:4px solid var(--teal);min-width:0}.rp-io div+div{border-color:var(--orange)}.rp-io small{font-size:12px;color:var(--muted);font-weight:600}.rp-io b{display:block;font-size:16px;margin-top:5px;word-break:break-word}
 .rp-cat{display:block;width:100%;background:none;border:0;padding:9px 0;text-align:left;color:var(--ink)}.rp-cat span{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.rp-cat em{font-style:normal;font-weight:700}.rp-cat i{display:block;height:12px;background:var(--line);border-radius:99px;margin:7px 0 4px;overflow:hidden}.rp-cat u{display:block;height:100%;border-radius:99px;transform-origin:left;animation:growx 1s var(--e) backwards;animation-delay:calc(.2s + var(--k)*110ms)}.rp-cat small{font-size:11px;color:var(--muted)}
 .rp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:13.5px}.rp-row:last-child{border:0}.rp-row small{display:block;color:var(--muted);font-size:11.5px}.rp-shr{margin-top:18px}
-@keyframes rpWipe{from{clip-path:inset(-10px 100% -10px 0)}}@keyframes rpFade{from{opacity:0}}@keyframes rpPing{0%{box-shadow:0 0 0 0 #ffffff80}70%,100%{box-shadow:0 0 0 12px #ffffff00}}
+@keyframes rpWipe{from{clip-path:inset(-10px 100% -10px 0)}}@keyframes rpFade{from{opacity:0}}@keyframes rpPing{0%{transform:scale(.3514);opacity:1}70%,100%{transform:none;opacity:0}}
 @media(prefers-reduced-motion:reduce){.rp-area,.rp-line,#rpd,.rp-cat u{animation:none!important}}
 /* ===== Layar Transfer v2 (kartu 3D bertumpuk & melayang, animasi bergaya pegas, pemilih rekening) ===== */
 .tfs{--spS:cubic-bezier(.34,1.3,.64,1);--spB:cubic-bezier(.34,1.56,.64,1);--spE:cubic-bezier(.22,1.2,.36,1);position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;background:var(--bg);animation:tfsIn .32s ease-out backwards}
