@@ -2629,7 +2629,7 @@ function skGo(v){skStack.push(v);if(v==='setup')skDraft=null;if(v==='claim')skSe
 function skBack(){if(skStack.length>1){skStack.pop();skDraft=null;skRender();return}closeSaku()}
 function openSaku(){if(skRoot)return;skRoot=document.createElement('div');skRoot.className='sk-root';skRoot.setAttribute('role','dialog');skRoot.setAttribute('aria-label','Saku');document.body.appendChild(skRoot);document.body.classList.add('mo');skStack=['home'];skDraft=null;skSel.clear();skTab='all';skRender();try{history.pushState({saku:1},'')}catch(e){}}
 function closeSaku(pop){if(!skRoot)return;let r=skRoot;skRoot=null;document.body.classList.remove('mo');r.classList.add('out');setTimeout(()=>r.remove(),300);if(!pop){try{if(history.state&&history.state.saku)history.back()}catch(e){}}}
-addEventListener('popstate',()=>{if(skRoot)closeSaku(1)});
+addEventListener('popstate',()=>{if(!skRoot)return;if(skStack.length>1){skBack();try{history.pushState({saku:1},'')}catch(e){}}else closeSaku(1)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&skRoot&&!document.querySelector('.mb:not(.closing)'))skBack()});
 document.addEventListener('visibilitychange',()=>{if(skRoot&&!document.hidden&&skDay0!==sakuToday())skRender(false)});
 setInterval(()=>{if(skRoot&&skDay0&&skDay0!==sakuToday())skRender(false)},30000);
@@ -2673,4 +2673,7 @@ skBack=function(){if(skBusy)return;const d=skStack.length===2&&skStack[1]==='det
  const c=skRoot.querySelector(':scope>.sk-in:not(.sk-ghost) .sk-card[onclick*="detail"]');
  if(c)c.animate([{scale:'1'},{scale:'.93',offset:.3},{scale:'1.035',offset:.65},{scale:'1'}],{duration:520,delay:300,easing:'ease-out'})};
 const skOpen0=openSaku;openSaku=function(){skOpen0.apply(this,arguments);skPlay()};
+
+/* tombol kembali HP: mundur satu layar di dalam Saku */
+const rizyBack0=rizyBack;rizyBack=function(){if(skRoot&&!document.querySelector('.mb:not(.closing)')){skBack();return true}return rizyBack0()};
 </script><script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
