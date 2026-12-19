@@ -874,6 +874,7 @@ html{background:#F6F8F7}
 :root[data-theme=lavender] .modal .cm-hero.h-settings{background:linear-gradient(140deg,#9A72F8,#7449E0)!important}
 :root[data-theme=lavender] .av{background:#F7F4FF}
 body.mo .eill,body.mo .eic svg,body.mo .insight .ic svg,body.mo .tfs-bg i{animation-play-state:paused}
+.sk-dayamounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sk-dayamount{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}.sk-dayamount span{font-size:12px;font-weight:800;width:28px}.sk-dayamount input{min-width:0;width:100%;padding:8px!important;border:0!important;background:transparent!important;font-size:13px!important}.sk-undo{border:0;border-radius:12px;padding:7px 9px;background:var(--teal-s);color:var(--teal-d);font-size:11px;font-weight:800;margin-left:6px}
 </style><style>
 /* Lenis */
 html.lenis,html.lenis body{height:auto}
@@ -888,7 +889,7 @@ addEventListener('DOMContentLoaded',()=>{
  if(!window.Lenis||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
  const SYNC_TOUCH=false; /* true layar sentuh ikut diperhalus Lenis (biasanya malah terasa lebih berat dari scroll native) */
  const lenis=new Lenis({lerp:.1,smoothWheel:true,syncTouch:SYNC_TOUCH,autoRaf:false,
-  prevent:n=>!!(n.closest&&n.closest('.mb,.modal,.av,.pks,.accs,.ob,[data-lenis-prevent]'))});
+  prevent:n=>!!(n.closest&&n.closest('.mb,.modal,.av,.pks,.accs,.ob,.sk-root,[data-lenis-prevent]'))});
  window.lenis=lenis;
  let on=0,hot=0;
  const loop=t=>{lenis.raf(t);if(lenis.isScrolling||performance.now()<hot)requestAnimationFrame(loop);else on=0};
@@ -1455,10 +1456,10 @@ body:has(#tfs:not(.out)) .app{visibility:hidden}
 </style>
 <style id="saku-css">
 /* ===== Saku ===== */
-.sk-root{position:fixed;inset:0;z-index:28;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;animation:skIn .42s var(--e) both}
+.sk-root{position:fixed;inset:0;height:100%;height:100dvh;z-index:28;background:var(--bg);color:var(--ink);overflow:hidden;overscroll-behavior:contain;animation:skIn .42s var(--e) both}
 .sk-root.out{animation:skOut .3s var(--e) both;pointer-events:none}
 @keyframes skIn{from{opacity:0;transform:translateY(26px) scale(.985)}}@keyframes skOut{to{opacity:0;transform:translateY(26px) scale(.985)}}
-.sk-in{max-width:520px;margin:0 auto;padding:calc(var(--sat) + 10px) 18px calc(var(--sab) + 32px);min-height:100%}
+.sk-in{box-sizing:border-box;width:100%;max-width:520px;height:100%;min-height:0;margin:0 auto;padding:calc(var(--sat) + 10px) 18px calc(var(--sab) + 32px);overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:none}
 .sk-top{display:flex;align-items:center;gap:12px;height:54px}
 .sk-top h2{flex:1;margin:0;font-size:18px;font-weight:800;text-align:center}
 .sk-top .rbtn{--ac:var(--orange);flex:none}.sk-top .rbtn.ghost{visibility:hidden}
@@ -1498,6 +1499,28 @@ button.sk-row:active{transform:scale(.985)}
 .sk-btn{width:100%;border:0;border-radius:30px;padding:18px;margin-top:18px;font-weight:800;font-size:15px;color:var(--on,#141414);background:linear-gradient(135deg,var(--teal),var(--mint));box-shadow:0 12px 22px -14px color-mix(in srgb,var(--teal) 90%,#000)}
 .sk-btn:active{transform:scale(.98)}.sk-btn[disabled]{opacity:.45;box-shadow:none}
 .sk-btn.sec{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.sk-btn.neg{background:transparent;color:var(--neg);box-shadow:inset 0 0 0 1.5px var(--neg)}
+.sk-cf{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,20,20,.5);animation:fade .2s both}.sk-cfb{width:min(340px,100%);background:var(--card,#fff);color:var(--ink);border-radius:28px;padding:24px 22px 18px;box-shadow:0 30px 60px -20px rgba(8,18,18,.5)}.sk-cfb h3{margin:0 0 8px;font-size:17px;font-weight:800}.sk-cfb p{margin:0 0 20px;font-size:13px;line-height:1.5;color:var(--gray)}.sk-cfa{display:flex;gap:10px}.sk-cfa button{flex:1;border:0;border-radius:99px;padding:14px 10px;font:800 13px inherit;font-family:inherit;cursor:pointer}.sk-cfn{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}.sk-cfy{background:var(--neg);color:#fff}
+.sk-cfi{width:100%;box-sizing:border-box;border:0;border-radius:16px;padding:14px 16px;margin:0 0 10px;background:var(--bg);color:var(--ink);font:700 15px inherit;font-family:inherit;box-shadow:inset 0 0 0 1.5px var(--line);outline:none}.sk-cfi:focus{box-shadow:inset 0 0 0 2px var(--teal)}.sk-cfc{display:block;border:0;background:var(--teal-s);color:var(--teal-d);border-radius:99px;padding:8px 14px;margin:-2px 0 12px;font:800 12px inherit;font-family:inherit;cursor:pointer}.sk-cfe{min-height:16px;margin:-2px 0 8px;font-size:12px;font-weight:700;color:var(--neg)}.sk-cfp{background:var(--orange);color:#fff}
+
+/* ===== Pengaturan Saku (v38) ===== */
+.sk-grp{padding:18px 18px 20px}.sk-sh{display:flex;align-items:center;gap:12px;margin-bottom:16px}.sk-sh b{display:block;font-size:15.5px;font-weight:800}.sk-sh small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:1px}
+.sk-n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:13px;font-weight:800;color:#141414;background:linear-gradient(145deg,var(--orange-l),var(--orange));box-shadow:0 8px 14px -9px var(--orange),inset 0 1px 0 rgba(255,255,255,.45)}
+.sk-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sk-f.sk-bigamt{margin:0}.sk-amrow{display:flex;align-items:center;gap:10px}
+.sk-st{width:46px;height:46px;border-radius:50%;flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:24px;font-weight:800;line-height:1;transition:transform .15s,background .2s}.sk-st:active{transform:scale(.9);background:var(--teal-s)}
+.sk-amin{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:6px;padding-bottom:6px;border-bottom:2px solid var(--line);transition:border-color .2s}.sk-amin:focus-within{border-color:var(--teal)}.sk-amin span{font-size:18px;font-weight:800;color:var(--muted)}
+.sk-f.sk-bigamt .sk-amin input,.sk-f.sk-bigamt .sk-amin input:focus{width:100%;min-width:0;border:0;border-radius:0;background:transparent;box-shadow:none;transform:none;padding:0;text-align:center;font-size:38px;font-weight:800;letter-spacing:-1.2px;color:var(--ink)}
+.sk-qs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:16px}.sk-chip.sk-q{padding:9px 0;text-align:center;font-size:13px;border-radius:14px}
+.sk-pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px;padding:14px 10px;border-radius:20px;background:var(--teal-s);text-align:center}.sk-pv small{display:block;font-size:11px;font-weight:700;color:var(--muted)}.sk-pv b{display:block;margin-top:3px;font-size:13.5px;font-weight:800;color:var(--teal-d);overflow-wrap:anywhere}
+.sk-presets{display:flex;gap:8px;margin-bottom:12px}.sk-chip.sk-pre{flex:1;padding:9px 4px;text-align:center;font-size:12.5px}
+.sk-chips.sk-days{flex-wrap:nowrap;gap:6px}.sk-days .sk-chip{border-radius:14px}
+.sk-dd{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}.sk-dd summary{list-style:none;cursor:pointer;display:flex;align-items:center;font-size:13.5px;font-weight:800}.sk-dd summary::-webkit-details-marker{display:none}.sk-dd summary em{margin-left:auto;font-style:normal;font-size:11px;font-weight:700;color:var(--muted)}.sk-dd summary::after{content:"";width:8px;height:8px;margin-left:10px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .2s}.sk-dd[open] summary::after{transform:rotate(-135deg)}.sk-dd .sk-dayamounts{margin-top:12px}
+.sk-accs{display:grid;gap:10px}.sk-accb{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;border-radius:20px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);transition:border-color .2s,background .2s,transform .15s}.sk-accb:active{transform:scale(.985)}.sk-accb b{flex:1;min-width:0;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sk-accb .sk-ic{width:40px;height:40px;font-size:12px}
+.sk-rd{width:22px;height:22px;flex:none;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;transition:.2s}.sk-accb.on{border-color:var(--teal);background:var(--teal-s)}.sk-accb.on .sk-rd{background:var(--teal-d);border-color:var(--teal-d)}.sk-accb.on .sk-rd::after{content:"";width:5px;height:9px;margin-top:-2px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sk-bcmp{margin-top:14px;padding:11px 13px;border-radius:16px;font-size:12.5px;font-weight:700;line-height:1.45;background:var(--bg);color:var(--muted)}.sk-bcmp.ok{background:var(--teal-s);color:var(--teal-d)}.sk-bcmp.warn{background:color-mix(in srgb,var(--neg) 12%,var(--card));color:var(--neg)}
+.sk-note.c{text-align:center}.sk-tail{margin-top:6px}.sk-off{display:block;margin:12px auto 0;border:0;background:transparent;color:var(--neg);font-size:13.5px;font-weight:800;padding:10px 16px}
+.sk-savebar{position:sticky;bottom:0;z-index:5;margin:14px -18px 0;padding:26px 18px calc(var(--sab) + 6px);background:linear-gradient(to top,var(--bg) 60%,transparent);pointer-events:none}.sk-savebar .sk-btn{margin-top:0;pointer-events:auto}
+@media(max-width:360px){.sk-f.sk-bigamt .sk-amin input{font-size:32px}.sk-st{width:40px;height:40px}}
 .sk-lead{margin:14px 4px 4px;font-size:13.5px;color:var(--muted);font-weight:600;line-height:1.5}
 .sk-cl{display:flex;align-items:center;gap:14px;width:100%;border:1.5px solid transparent;background:var(--card);border-radius:22px;padding:14px 16px;margin-top:10px;text-align:left;box-shadow:var(--sh);color:var(--ink)}
 .sk-cl.on{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--card))}
@@ -1510,7 +1533,7 @@ button.sk-row:active{transform:scale(.985)}
 .sk-empty{text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;padding:34px 10px;line-height:1.5}
 .sk-ttl{text-align:center;font-size:26px;font-weight:800;letter-spacing:-.6px;margin:10px 0 6px}
 .sk-f{margin:18px 0 0}.sk-f>label{display:block;font-size:12.5px;color:var(--muted);font-weight:700;margin-bottom:8px}
-.sk-f input,.sk-f select{width:100%;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:16px;font-weight:700;font-size:16px;outline:none}.sk-f input:focus,.sk-f select:focus{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 18%,transparent)}
+.sk-f input,.sk-f select{width:100%;border:1.5px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:16px;font-weight:700;font-size:16px;outline:none}.sk-f input:focus,.sk-f select:focus{border-color:var(--teal);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 18%,transparent)}.sk-in input,.sk-in select,.sk-in button{scroll-margin-block:18px}
 .sk-chips{display:flex;flex-wrap:wrap;gap:8px}.sk-chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:16px;padding:10px 14px;font-weight:800;font-size:13.5px;transition:.2s}.sk-chip.on{border-color:var(--teal);background:var(--teal-s);color:var(--teal-d)}
 .sk-days .sk-chip{flex:1;padding:11px 0;text-align:center;min-width:0}
 .sk-note{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.5;margin:8px 2px 0}
@@ -1981,7 +2004,7 @@ if(window.visualViewport){visualViewport.addEventListener('resize',cmFit);visual
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.getElementById('pkb'))closePk();else if(document.querySelector('.mb:not(.closing)'))closeModal()});
 function modal(title,body,kind){kind=kind||CMK[title]||'plain';document.getElementById('modalroot').innerHTML=`<div class="mb" onclick="if(event.target===this)closeModal()"><div class="modal cm cm-${kind}" role="dialog" aria-modal="true" aria-label="${esc(title)}">${cmHero(kind,title)}<div class="cm-body">${body}</div></div></div>`;document.querySelectorAll('.modal .field,.modal .primary,.modal .secondary,.modal .card').forEach((e,i)=>e.style.setProperty('--i',i));document.documentElement.style.setProperty('--sy',scrollY+'px');document.body.classList.add('mo');cmWire(kind);cmFit();dragSheet()}
 function dragSheet(){let m=document.querySelector('.modal'),g=document.querySelector('.grab');if(!m||!g)return;let mb=m.parentNode,y0=0,dy=0,on=false;g.onpointerdown=e=>{on=true;y0=e.clientY;g.setPointerCapture(e.pointerId);m.style.animation='none';m.style.transition='none';mb.style.transition='none'};g.onpointermove=e=>{if(!on)return;dy=Math.max(0,e.clientY-y0);m.style.transform=`translateY(${dy}px)`;mb.style.setProperty('--bo',Math.max(0,1-dy/360))};g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;mb.style.transition='';if(dy>110){closeModal()}else{m.style.transition='transform .6s var(--spring)';m.style.transform='';mb.style.setProperty('--bo',1)}dy=0}}
-function closeModal(){let r=document.getElementById('modalroot'),m=r.firstElementChild;document.body.classList.remove('mo');if(!m||m.classList.contains('closing'))return;let md=m.querySelector('.modal');if(md)md.style.animation='';m.classList.add('closing');let T=rcpClose(m)||330;setTimeout(()=>{document.querySelectorAll('.rcp-ghost').forEach(x=>x.remove());if(m.parentNode===r&&m.classList.contains('closing'))r.innerHTML=''},T+40)}
+function closeModal(){let r=document.getElementById('modalroot'),m=r.firstElementChild;if(!document.querySelector('.sk-root:not(.out)'))document.body.classList.remove('mo');if(!m||m.classList.contains('closing'))return;let md=m.querySelector('.modal');if(md)md.style.animation='';m.classList.add('closing');let T=rcpClose(m)||330;setTimeout(()=>{document.querySelectorAll('.rcp-ghost').forEach(x=>x.remove());if(m.parentNode===r&&m.classList.contains('closing'))r.innerHTML=''},T+40)}
 /* Receipt Pull-Out Reveal */
 const RCP_E='cubic-bezier(.22,.9,.24,1)',RCP_P='cubic-bezier(.3,.72,.2,1)',RCP_I='cubic-bezier(.55,.05,.3,1)';
 /* easing pegas (damped spring) -> CSS linear(); fallback ke cubic-bezier */
@@ -2492,29 +2515,30 @@ const SK_CUT=3; /* jam pergantian hari Saku */
 function skTxDay(t){const ms=t.id>1e14?Math.floor(t.id/100):t.id;if(!(ms>1e12))return t.date;const d=new Date(ms);return d.getHours()<SK_CUT&&skKey(d)===t.date?skAdd(t.date,-1):t.date}
 function sakuEngine(cfg,tx,today){
  if(!cfg||!Array.isArray(cfg.versions)||!cfg.versions.length)return null;
- const vs=cfg.versions.slice().sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),start=vs[0].from,byDate={},rolls={},claims={};
+ const vs=cfg.versions.slice().sort((a,b)=>a.from<b.from?-1:a.from>b.from?1:0),start=vs[0].from,byDate={},rolls={},claims={},releases={};
  for(const t of tx||[]){const k=skTxDay(t);if(t.type==='expense'&&k>=start&&k<=today)(byDate[k]=byDate[k]||[]).push(t)}
  for(const r of cfg.rolls||[])rolls[r.day]=(rolls[r.day]||0)+(+r.amount||0);
  for(const c of cfg.claims||[])claims[c.day]=(claims[c.day]||0)+(+c.amount||0);
+ for(const r of cfg.releases||[])releases[r.day]=(releases[r.day]||0)+(+r.amount||0);
  const days=[];let carry=0,k=start,n=0;
  while(k<=today&&n++<4000){
-  const v=skVer(vs,k),active=v.days.includes(skParse(k).getDay()),base=active?v.amount:0;
+  const v=skVer(vs,k),dow=skParse(k).getDay(),active=v.days.includes(dow),base=active?(Number.isFinite(+v.dayAmounts?.[dow])?+v.dayAmounts[dow]:v.amount):0;
   let spent=0;for(const t of byDate[k]||[])if(t.account===v.account&&v.cats.includes(t.category))spent+=t.amount;
-  const budget=base+carry,room=Math.max(0,budget-spent),rolledOut=Math.min(rolls[k]||0,room),avail=room-rolledOut,claimed=Math.min(claims[k]||0,avail);
-  days.push({date:k,active,base,rolledIn:carry,budget,spent,rolledOut,claimed,left:avail-claimed,remaining:budget-spent-rolledOut});
+  const budget=base+carry,room=Math.max(0,budget-spent),rolledOut=Math.min(rolls[k]||0,room),releasedOut=Math.min(releases[k]||0,Math.max(0,room-rolledOut)),avail=room-rolledOut-releasedOut,claimed=Math.min(claims[k]||0,avail);
+  days.push({date:k,active,base,rolledIn:carry,budget,spent,rolledOut,releasedOut,claimed,left:avail-claimed,remaining:budget-spent-rolledOut-releasedOut});
   carry=rolledOut;k=skAdd(k,1)}
- const last=days[days.length-1],T=last&&last.date===today?last:null,v=skVer(vs,today),tk=skAdd(today,1),tb=v.days.includes(skParse(tk).getDay())?v.amount:0;
+ const last=days[days.length-1],T=last&&last.date===today?last:null,v=skVer(vs,today),tk=skAdd(today,1),td=skParse(tk).getDay(),tb=v.days.includes(td)?(Number.isFinite(+v.dayAmounts?.[td])?+v.dayAmounts[td]:v.amount):0;
  return{start,days,today:T,ver:v,tomorrow:T?{date:tk,base:tb,rolledIn:T.rolledOut,budget:tb+T.rolledOut}:null,claimable:days.filter(d=>d.date<today&&d.left>0)}}
 function sakuBudget(cfg,state,eng,today){
  const v=eng.ver,mo=today.slice(0,7),limit=v.cats.reduce((a,c)=>a+(+state.budgets[c]||0),0);
- let spentAll=0;for(const t of state.tx)if(t.type==='expense'&&t.date.startsWith(mo)&&v.cats.includes(t.category))spentAll+=t.amount;
+ let spentAll=0;for(const t of state.tx)if(t.type==='expense'&&skTxDay(t).startsWith(mo)&&v.cats.includes(t.category))spentAll+=t.amount;
  let held=0;for(const d of eng.days)if(d.date.startsWith(mo)&&d.date<today)held+=d.left;
- const todayRem=eng.today?Math.max(0,eng.today.remaining):0;
+ const todayRem=eng.today?Math.max(0,eng.today.remaining):0,rolledRes=eng.today&&eng.tomorrow&&eng.tomorrow.date.startsWith(mo)?eng.today.rolledOut:0;
  let bonus=0;for(const c of cfg.claims||[])if(String(c.at).startsWith(mo)&&!String(c.day).startsWith(mo))bonus+=c.amount;
- return{limit,spentAll,held,todayRem,free:Math.max(0,limit-spentAll-held-todayRem+bonus)}}
+ return{limit,spentAll,held,todayRem,free:Math.max(0,limit-spentAll-held-todayRem-rolledRes+bonus)}}
 function sakuSetConfig(cfg,today,o){
  cfg=cfg||{v:1,versions:[],rolls:[],claims:[]};
- const ver={from:today,amount:Math.round(o.amount),days:o.days.slice(),account:o.account,cats:o.cats.slice()},L=cfg.versions[cfg.versions.length-1];
+ const ver={from:today,amount:Math.round(o.amount),dayAmounts:o.dayAmounts||{},days:o.days.slice(),account:o.account,cats:o.cats.slice()},L=cfg.versions[cfg.versions.length-1];
  if(L&&L.from>=today)cfg.versions[cfg.versions.length-1]=ver;else cfg.versions.push(ver);
  return cfg}
 function sakuRollover(cfg,tx,today){
@@ -2526,10 +2550,14 @@ function sakuClaim(cfg,tx,today,pick){
  const e=sakuEngine(cfg,tx,today);if(!e)return{ok:false,total:0};let total=0;const done=[];
  for(const d of e.claimable)if(pick.includes(d.date)){cfg.claims.push({id:skId(),day:d.date,amount:d.left,at:today,t:Date.now()});total+=d.left;done.push(d.date)}
  return{ok:total>0,total,days:done}}
+function sakuRelease(cfg,tx,today,amount,note){const e=sakuEngine(cfg,tx,today),T=e&&e.today,a=Math.floor(+amount||0);if(!T||a<=0||a>T.remaining)return{ok:false};if(!Array.isArray(cfg.releases))cfg.releases=[];cfg.releases.push({id:skId(),day:today,amount:a,note:String(note||'').slice(0,80),t:Date.now()});return{ok:true,amount:a}}
 /*END-SAKU-ENGINE*/
 
 /* ===== Saku: tampilan & aksi ===== */
 Object.assign(EN,{"Saku":"Pocket money","Kelola uang harianmu lebih seru dan gampang!":"Manage your daily money, the easy way!","Uang Saku Hari Ini":"Today's Pocket Money","Terpakai":"Spent","Sisa":"Left","Sumber dana":"Funding source","Riwayat Saku":"Pocket history","Detail Saku":"Pocket details","Atur Saku":"Set up Pocket","Rollover":"Rollover","Tunggu & Claim":"Wait & Claim","Klaim sisa nanti di hari berikutnya":"Claim the leftover on a later day","Daftar Sisa yang Bisa di-Claim":"Leftovers you can Claim","Pilih sisa uang dari hari sebelumnya yang ingin kamu klaim.":"Pick leftover money from previous days you want to claim.","Total yang akan di-Claim":"Total to Claim","Klaim Sekarang":"Claim now","Pilih semua":"Select all","Lanjut":"Continue","Semua":"All","Claim":"Claim","Rollover Berhasil!":"Rollover Done!","Claim Berhasil!":"Claim Done!","Jatah Besok":"Tomorrow's allowance","Jatah hari ini":"Today's allowance","Jatah harian":"Daily allowance","Hari aktif":"Active days","Kategori Budget":"Budget categories","Simpan Saku":"Save Pocket","Mulai pakai Saku":"Start using Pocket","Matikan Saku":"Turn off Pocket","Batalkan rollover":"Undo rollover","Belum ada riwayat Saku.":"No pocket history yet.","Sisa uang hari ini bisa kamu rollover untuk besok, atau tunggu hingga besok untuk di-claim, ya!":"Roll today's leftover over to tomorrow, or wait until tomorrow to claim it!","Bukan hari jatah, tidak ada uang saku hari ini.":"Not an allowance day: no pocket money today.","Jatah harian":"Daily allowance","Uang Saku":"Pocket Money","Anggaran bulan ini":"This month's budget","Bebas di Budget":"Free in Budget","Tertahan di Saku":"Held in Pocket","Tidak ada sisa untuk di-rollover":"Nothing left to roll over","Pengeluaran melebihi jatah":"Spending is over the allowance"});
+Object.assign(EN,{"Batal":"Cancel","Matikan Saku?":"Turn off Pocket?","Catatan rollover dan claim Saku akan dihapus. Transaksi dan Budget tidak berubah.":"Rollover and claim records will be deleted. Transactions and Budget stay unchanged.","Batalkan Claim ini?":"Undo this Claim?","Sisa uang akan kembali tercatat sebagai sisa hari asal.":"The money goes back to the original day's leftover.","Batalkan Claim":"Undo Claim"});
+Object.assign(EN,{"Lepas ke Budget":"Release to Budget","Kembalikan sebagian sisa Saku hari ini ke anggaran. Maksimal":"Return part of today's leftover to the budget. Maximum","Lepas semua sisa":"Release all leftover","Catatan (opsional), mis. kebutuhan mendadak":"Note (optional), e.g. urgent need","Lepas":"Release","Masukkan nominal yang ingin dilepas.":"Enter the amount to release.","Melebihi sisa Saku hari ini.":"More than today's Pocket leftover.","Nominal tidak valid atau melebihi sisa Saku.":"Invalid amount or more than the Pocket leftover.","Batalkan pelepasan ini?":"Undo this release?","Uang akan kembali ke Saku dan tidak lagi dihitung bebas di Budget.":"The money goes back to Pocket and is no longer counted as free in Budget.","Pengeluaran hari ini yang sudah tercatat di rekening dan kategori ini ikut dihitung.":"Today's expenses already recorded for this account and category are counted too.","Rekening atau kategori Saku tidak ditemukan.":"Pocket account or category not found.","Atur ulang sumber dana agar pengeluaran terbaca.":"Set the funding source again so spending can be read."});
+Object.assign(EN,{"Per minggu": "Per week", "Per bulan ≈": "Per month ≈", "Hari aktif": "Active days", "hari": "days", "Uang yang boleh kamu pakai setiap hari aktif": "Money you can spend on each active day", "Di luar hari ini, tidak ada uang saku": "No pocket money on other days", "Setiap hari": "Every day", "Hari kerja": "Weekdays", "Akhir pekan": "Weekends", "Jatah beda tiap hari": "Different allowance per day", "Opsional": "Optional", "Kosongkan jika mengikuti jatah harian utama.": "Leave empty to follow the main daily allowance.", "Pilih minimal satu hari aktif.": "Pick at least one active day.", "Rekening yang pengeluarannya dihitung": "Account whose spending is counted", "Pilih satu atau lebih": "Pick one or more", "Kategori ini belum punya budget bulanan. Atur di menu Budget agar Saku bisa dibandingkan.": "These categories have no monthly budget yet. Set one in Budget to compare with Pocket.", "Perkiraan jatah sebulan melebihi budget kategori": "Estimated monthly allowance exceeds the category budget", "Budget bisa habis lebih cepat.": "Budget may run out sooner.", "Muat di budget kategori": "Fits the category budget", "/bulan": "/month", "Sisa ruang": "Room left", "Perubahan berlaku mulai hari ini. Riwayat hari lalu tidak berubah.": "Changes apply from today. Past days stay unchanged.", "Pengaturan Saku": "Pocket settings"});
 RX.push([/^Ada sisa (Rp.+) dari (\d+) hari yang bisa di-Claim$/,'$1 left from $2 days can be Claimed'],[/^Sisa (Rp.+) hari ini berhasil dibawa ke jatah besok\.$/,"Today's $1 leftover was carried to tomorrow's allowance."],[/^(Rp.+) dikembalikan ke anggaran (.+)\.$/,'$1 returned to the $2 budget.'],[/^Bawa sisa (Rp.+) ke jatah besok$/,'Carry $1 over to tomorrow'],[/^Sudah di-rollover (Rp.+) ke besok$/,'$1 already rolled over to tomorrow'],[/^Melebihi jatah (Rp.+)$/,'Over allowance by $1'],[/^Sisa dari (.+)$/,'Leftover from $1'],[/^Sisa hari ini dibawa ke besok$/,"Today's leftover carried to tomorrow"],[/^Perubahan berlaku mulai hari ini\. Riwayat hari lalu tidak berubah\.$/,'Changes apply from today. Past days stay unchanged.']);
 let skStack=['home'],skSel=new Set(),skTab='all',skDraft=null,skFlash=null,skDay0='',skRoot=null;
 const SK_DOW=[[1,'Sen'],[2,'Sel'],[3,'Rab'],[4,'Kam'],[5,'Jum'],[6,'Sab'],[0,'Min']];
@@ -2561,9 +2589,10 @@ function skRender(anim){
  let body={home:skHome,detail:skDetail,claim:skClaim,riwayat:skRiwayat,setup:skSetup,rolled:skRolled,claimed:skClaimed}[v](D),
   titles={home:'Saku',detail:'Detail Saku',claim:'Klaim Sisa',riwayat:'Riwayat Saku',setup:D?'Pengaturan Saku':'Atur Saku',rolled:'Saku',claimed:'Saku'},
   gear=v==='home'&&D?`<button class="rbtn" aria-label="Pengaturan Saku" onclick="skGo('setup')">${icon('settings')}</button>`:'<button class="rbtn ghost" tabindex="-1" aria-hidden="true"></button>';
+ const skPrev=skRoot.querySelector(':scope>.sk-in:not(.sk-ghost)'),skKeepY=anim===false&&skPrev?skPrev.scrollTop:0;
  skRoot.innerHTML=`<div class="sk-in"><header class="sk-top"><button class="rbtn" aria-label="Kembali" onclick="skBack()">${skI('back')}</button><h2>${titles[v]}</h2>${gear}</header><div class="sk-v" id="skv">${body}</div></div>`;
  skRoot.querySelectorAll('.rbtn svg').forEach(s=>{s.setAttribute('class','i')});
- trNode(skRoot);if(anim!==false)skRoot.scrollTop=0;
+ trNode(skRoot);{const sc=skRoot.querySelector(':scope>.sk-in');if(sc){if(anim!==false)sc.scrollTop=0;else{const sv=sc.querySelector('.sk-v');if(sv)sv.style.animation='none';sc.scrollTop=skKeepY}}}
  requestAnimationFrame(()=>skRoot&&skRoot.querySelectorAll('.sk-bar i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%'))}
 function skBar(spent,budget){let p=budget>0?Math.min(100,spent/budget*100):(spent>0?100:0);return `<div class="sk-bar${spent>budget?' over':''}"><i data-w="${p.toFixed(1)}" style="width:0"></i></div>`}
 function skBudRow(D){let b=D.bud,cats=D.eng.ver.cats.join(', ');if(!b.limit)return `<div class="sk-row"><span class="sk-ic t">${icon('pie')}</span><div><b>Budget ${esc(cats)}</b><small>Belum diatur. Atur batas di tab Budget agar Claim mengembalikan alokasi ke sana.</small></div></div>`;
@@ -2586,7 +2615,7 @@ function skDetail(D){
  <div class="sk-card" style="margin-top:-18px;position:relative"><div class="sk-sub c">Uang Saku Hari Ini</div><div class="sk-big c">${skH(T.budget)}</div><div class="sk-sub c">${T.rolledIn?`termasuk rollover ${skH(T.rolledIn)} dari kemarin`:`dari jatah ${skH(T.base)}`}</div>
  ${skBar(T.spent,T.budget)}<div class="sk-split"><div><small>Terpakai</small><b>${skH(T.spent)}</b></div><div><small>${T.remaining<0?'Melebihi jatah':'Sisa'}</small><b class="${T.remaining<0?'sk-neg':''}">${skH(Math.abs(T.remaining))}</b></div></div></div>
  ${roll}
- <button class="sk-row${can?'':' dis'}" ${can?'onclick="skRoll()"':'disabled'}><span class="sk-ic t">${skI('roll')}</span><div><b>Rollover</b><small>${can?`Bawa sisa ${skH(T.remaining)} ke jatah besok`:T.remaining<0?'Pengeluaran melebihi jatah':'Tidak ada sisa untuk di-rollover'}</small></div>${can?skI('chev','sk-chev'):''}</button>
+ ${(!can&&rolled>0)?'':`<button class="sk-row${can?'':' dis'}" ${can?'onclick="skRoll()"':'disabled'}><span class="sk-ic t">${skI('roll')}</span><div><b>Rollover</b><small>${can?`Bawa sisa ${skH(T.remaining)} ke jatah besok`:T.remaining<0?'Pengeluaran melebihi jatah':'Tidak ada sisa untuk di-rollover'}</small></div>${can?skI('chev','sk-chev'):''}</button>`}
  <button class="sk-row" onclick="skGo('claim')"><span class="sk-ic o">${skI('gift')}</span><div><b>Tunggu &amp; Claim</b><small>Klaim sisa nanti di hari berikutnya</small></div>${skI('chev','sk-chev')}</button>
  <div class="sk-lead">Pengeluaran dibaca otomatis dari transaksi Keluar di ${esc(D.acc?D.acc.name:'rekening')} untuk kategori ${esc(D.eng.ver.cats.join(', '))}.</div>`}
 function skRolled(D){let f=skFlash||{};let tm=D.eng.tomorrow;return `<section class="sk-card" style="border:0;box-shadow:none;background:none;text-align:center;padding:6px 0">${skWallet(0,1)}<div class="sk-ttl">Rollover Berhasil!</div><div class="sk-sub c">Sisa ${skH(f.amount||0)} hari ini berhasil dibawa ke jatah besok.</div></section>
@@ -2595,36 +2624,68 @@ function skClaimed(D){let f=skFlash||{};return `<section style="text-align:cente
  ${D.bud.limit?`<div class="sk-card" style="text-align:center"><div class="sk-sub">Bebas di Budget bulan ini</div><div class="sk-big c">${skH(D.bud.free)}</div><div class="sk-sub c">Saldo rekening tidak berubah</div></div>`:''}<button class="sk-btn" onclick="skDone()">Lanjut</button>`}
 function skClaim(D){
  let L=D.eng.claimable.slice(),sel=[...skSel].filter(k=>L.some(d=>d.date===k)),tot=L.filter(d=>sel.includes(d.date)).reduce((a,d)=>a+d.left,0);
- return `<div class="sk-lead" style="margin-top:6px">Pilih sisa uang dari hari sebelumnya yang ingin kamu klaim. Tidak wajib sekaligus dan tidak ada masa kedaluwarsa.</div>
+ return `<div class="sk-lead" style="margin-top:6px">Claim mengembalikan alokasi ke Budget, bukan menambah saldo rekening. Kamu bisa pilih sebagian hari saja; sisa lainnya tetap tersedia.</div>
  ${L.length?`<div class="sk-sec"><h3>${L.length} hari</h3><button onclick="skAll()">Pilih semua</button></div>${L.map(d=>`<button class="sk-cl${sel.includes(d.date)?' on':''}" onclick="skTog('${d.date}')"><span class="sk-ic t">${skI('cal')}</span><div><b>${esc(skLbl(d.date,1))}</b><small>Sisa uang saku</small></div><em>${skH(d.left)}</em><span class="sk-ck">${skI('ok')}</span></button>`).join('')}
  <div class="sk-tot"><span>Total yang akan di-Claim</span><b>${skH(tot)}</b></div><button class="sk-btn" ${tot?'':'disabled'} onclick="skDoClaim()">Klaim Sekarang</button>`:'<div class="sk-empty">Belum ada sisa yang bisa di-Claim.<br>Sisa hari ini baru muncul di sini besok, kecuali kamu rollover.</div>'}`}
 function skEvents(D){
  let ev=[],f=(ts)=>{let d=new Date(ts);return dtf({day:'numeric',month:'short',year:'numeric'}).format(d)+' • '+String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0')};
  for(const r of D.cfg.rolls)ev.push({k:'roll',ts:r.t||skParse(r.day).getTime(),t:'Rollover',s:'Sisa hari ini dibawa ke besok',a:r.amount,lbl:f(r.t||skParse(r.day).getTime()),ic:'up'});
- for(const c of D.cfg.claims)ev.push({k:'claim',ts:c.t||skParse(c.at).getTime(),t:'Claim',s:'Sisa dari '+skWk(c.day),a:c.amount,lbl:f(c.t||skParse(c.at).getTime()),ic:'gift'});
+ for(const c of D.cfg.claims)ev.push({k:'claim',id:c.id,ts:c.t||skParse(c.at).getTime(),t:'Claim',s:'Sisa dari '+skWk(c.day),a:c.amount,lbl:f(c.t||skParse(c.at).getTime()),ic:'gift'});
+ for(const r of (D.cfg.releases||[]))ev.push({k:'release',id:r.id,ts:r.t||skParse(r.day).getTime(),t:'Dilepas ke Budget',s:r.note||'Penyesuaian Saku hari ini',a:r.amount,lbl:f(r.t||skParse(r.day).getTime()),ic:'up'});
  for(const d of D.eng.days)if(d.base>0){let ts=new Date(skParse(d.date).getFullYear(),skParse(d.date).getMonth(),skParse(d.date).getDate(),SK_CUT,0).getTime();ev.push({k:'allow',ts,t:'Uang Saku',s:'Jatah harian',a:d.base,lbl:dtf({day:'numeric',month:'short',year:'numeric'}).format(skParse(d.date)),ic:'wal'})}
  return ev.sort((a,b)=>b.ts-a.ts)}
 function skRiwayat(D){
  let ev=skEvents(D).filter(e=>skTab==='all'||e.k===skTab).slice(0,80),T=[['all','Semua'],['claim','Claim'],['roll','Rollover']];
  return `<div class="sk-tabs">${T.map(t=>`<button class="${skTab===t[0]?'on':''}" onclick="skTab='${t[0]}';skRender(false)">${t[1]}</button>`).join('')}</div>
- ${ev.length?`<div class="sk-card" style="padding:6px 16px">${ev.map(e=>`<div class="sk-ev"><span class="sk-ic ${e.k==='allow'?'':'t'}">${skI(e.ic)}</span><div><small>${e.lbl}</small><b>${e.t}</b><small>${esc(e.s)}</small></div><em>+${skH(e.a)}</em></div>`).join('')}</div>`:'<div class="sk-empty">Belum ada riwayat Saku.</div>'}`}
+ ${ev.length?`<div class="sk-card" style="padding:6px 16px">${ev.map(e=>`<div class="sk-ev"><span class="sk-ic ${e.k==='allow'?'':'t'}">${skI(e.ic)}</span><div><small>${e.lbl}</small><b>${e.t}</b><small>${esc(e.s)}</small></div><em>+${skH(e.a)}</em>${e.k==='claim'?`<button class="sk-undo" onclick="skUndoClaim('${e.id}')">Batalkan</button>`:e.k==='release'?`<button class="sk-undo" onclick="skUndoRelease('${e.id}')">Batalkan</button>`:''}</div>`).join('')}</div>`:'<div class="sk-empty">Belum ada riwayat Saku.</div>'}`}
 function skSetup(D){
- if(!skDraft){let v=D?D.eng.ver:null,cats=Object.keys(state.budgets);skDraft=v?{amount:v.amount,days:v.days.slice(),account:v.account,cats:v.cats.filter(c=>cats.includes(c))}:{amount:15000,days:[0,1,2,3,4,5,6],account:(skAcc('bni')||state.accounts[0]||{}).id,cats:cats.includes('Jajan')?['Jajan']:cats.slice(0,1)}}
- let d=skDraft,cats=Object.keys(state.budgets);
+ if(!skDraft){let v=D?D.eng.ver:null,cats=Object.keys(state.budgets);skDraft=v?{amount:v.amount,dayAmounts:{...(v.dayAmounts||{})},days:v.days.slice(),account:skAcc(v.account)?v.account:(state.accounts[0]||{}).id,cats:v.cats.filter(c=>cats.includes(c))}:{amount:15000,dayAmounts:{},days:[0,1,2,3,4,5,6],account:(skAcc('bni')||state.accounts[0]||{}).id,cats:cats.includes('Jajan')?['Jajan']:cats.slice(0,1)}}
+ let d=skDraft,cats=Object.keys(state.budgets),hasCustom=d.days.some(x=>d.dayAmounts&&d.dayAmounts[x]!=null);
+ const QS=[[10000,'10rb'],[15000,'15rb'],[20000,'20rb'],[25000,'25rb'],[50000,'50rb']];
+ setTimeout(skPv,0);
  return `${D?'':`<section class="sk-hero" style="min-height:190px"><h1>Saku</h1><p>Kelola uang harianmu lebih seru dan gampang!</p>${skWallet(.7)}</section>`}
- <div class="field sk-f"><label for="sk-amt">Jatah harian</label><input id="sk-amt" inputmode="numeric" autocomplete="off" placeholder="15.000" value="${d.amount?_nfM.format(d.amount):''}" oninput="skAmt(this)"></div>
- <div class="field sk-f"><label for="sk-acc">Sumber dana</label><select id="sk-acc" onchange="skDraft.account=this.value">${state.accounts.map(a=>`<option value="${esc(a.id)}"${a.id===d.account?' selected':''}>${esc(a.name)}</option>`).join('')}</select></div>
- <div class="field sk-f"><label>Kategori Budget</label><div class="sk-chips">${cats.map(c=>`<button type="button" class="sk-chip${d.cats.includes(c)?' on':''}" data-c="${esc(c)}" onclick="skCat(this)">${esc(c)}</button>`).join('')}</div><div class="sk-note">Pengeluaran dibaca otomatis dari transaksi Keluar di rekening dan kategori ini. Tidak ada transaksi atau saldo baru yang dibuat.</div></div>
- <div class="field sk-f"><label>Hari aktif</label><div class="sk-chips sk-days">${SK_DOW.map(x=>`<button type="button" class="sk-chip${d.days.includes(x[0])?' on':''}" data-d="${x[0]}" onclick="skDayT(this)">${x[1]}</button>`).join('')}</div></div>
- ${D?'<div class="sk-note">Perubahan berlaku mulai hari ini. Riwayat hari lalu tidak berubah.</div>':''}
- <button class="sk-btn" onclick="skSave()">${D?'Simpan Saku':'Mulai pakai Saku'}</button>${D?'<button class="sk-btn neg" onclick="skOff()">Matikan Saku</button>':''}`}
+ <section class="sk-card sk-grp"><div class="sk-sh"><span class="sk-n">1</span><div><b>Jatah harian</b><small>Uang yang boleh kamu pakai setiap hari aktif</small></div></div>
+  <div class="field sk-f sk-bigamt"><label class="sk-sr" for="sk-amt">Jatah harian</label><div class="sk-amrow"><button type="button" class="sk-st" aria-label="Kurangi Rp5.000" onclick="skStep(-5000)">−</button><div class="sk-amin"><span>Rp</span><input id="sk-amt" inputmode="numeric" autocomplete="off" placeholder="15.000" value="${d.amount?_nfM.format(d.amount):''}" oninput="skAmt(this)"></div><button type="button" class="sk-st" aria-label="Tambah Rp5.000" onclick="skStep(5000)">+</button></div></div>
+  <div class="sk-qs">${QS.map(q=>`<button type="button" class="sk-chip sk-q${q[0]===d.amount?' on':''}" data-v="${q[0]}" onclick="skQuick(this)">${q[1]}</button>`).join('')}</div>
+  <div class="sk-pv"><div><small>Per minggu</small><b id="skp-w">-</b></div><div><small>Per bulan ≈</small><b id="skp-m">-</b></div><div><small>Hari aktif</small><b id="skp-d">-</b></div></div></section>
+ <section class="sk-card sk-grp"><div class="sk-sh"><span class="sk-n">2</span><div><b>Hari aktif</b><small>Di luar hari ini, tidak ada uang saku</small></div></div>
+  <div class="sk-presets"><button type="button" class="sk-chip sk-pre" data-p="all" onclick="skPreset(this)">Setiap hari</button><button type="button" class="sk-chip sk-pre" data-p="wd" onclick="skPreset(this)">Hari kerja</button><button type="button" class="sk-chip sk-pre" data-p="we" onclick="skPreset(this)">Akhir pekan</button></div>
+  <div class="sk-chips sk-days">${SK_DOW.map(x=>`<button type="button" class="sk-chip${d.days.includes(x[0])?' on':''}" data-d="${x[0]}" aria-pressed="${d.days.includes(x[0])}" onclick="skDayT(this)">${x[1]}</button>`).join('')}</div>
+  <details class="sk-dd"${hasCustom?' open':''}><summary>Jatah beda tiap hari<em>Opsional</em></summary><div class="sk-note">Kosongkan jika mengikuti jatah harian utama.</div><div class="sk-dayamounts" id="sk-dl">${skDayList()}</div></details></section>
+ <section class="sk-card sk-grp"><div class="sk-sh"><span class="sk-n">3</span><div><b>Sumber dana</b><small>Rekening yang pengeluarannya dihitung</small></div></div>
+  <div class="sk-accs" role="radiogroup" aria-label="Sumber dana">${state.accounts.map(a=>`<button type="button" role="radio" aria-checked="${a.id===d.account}" class="sk-accb${a.id===d.account?' on':''}" data-a="${esc(a.id)}" onclick="skAccPick(this)"><span class="sk-ic">${esc(String(a.name||'?').slice(0,3).toUpperCase())}</span><b>${esc(a.name)}</b><i class="sk-rd"></i></button>`).join('')}</div></section>
+ <section class="sk-card sk-grp"><div class="sk-sh"><span class="sk-n">4</span><div><b>Kategori Budget</b><small>Pilih satu atau lebih</small></div></div>
+  <div class="sk-chips">${cats.map(c=>`<button type="button" class="sk-chip${d.cats.includes(c)?' on':''}" data-c="${esc(c)}" aria-pressed="${d.cats.includes(c)}" onclick="skCat(this)">${esc(c)}</button>`).join('')}</div>
+  <div class="sk-bcmp" id="skp-b" aria-live="polite"></div>
+  <div class="sk-note">Pengeluaran dibaca otomatis dari transaksi Keluar di rekening dan kategori ini. Tidak ada transaksi atau saldo baru yang dibuat.</div></section>
+ <div class="sk-tail">${D?'<div class="sk-note c">Perubahan berlaku mulai hari ini. Riwayat hari lalu tidak berubah.</div><button type="button" class="sk-off" onclick="skOff()">Matikan Saku</button>':'<div class="sk-note c">Pengeluaran hari ini yang sudah tercatat di rekening dan kategori ini ikut dihitung.</div>'}</div>
+ <div class="sk-savebar"><button class="sk-btn" onclick="skSave()">${D?'Simpan Saku':'Mulai pakai Saku'}</button></div>`}
+function skDayList(){const d=skDraft,a=SK_DOW.filter(x=>d.days.includes(x[0]));if(!a.length)return '<div class="sk-note" style="grid-column:1/-1">Pilih minimal satu hari aktif.</div>';return a.map(x=>`<label class="sk-dayamount"><span>${x[1]}</span><input inputmode="numeric" data-skday="${x[0]}" placeholder="${d.amount?_nfM.format(d.amount):'15.000'}" value="${d.dayAmounts&&d.dayAmounts[x[0]]!=null?_nfM.format(d.dayAmounts[x[0]]):''}" oninput="skDayAmount(this)"></label>`).join('')}
+function skEst(){const d=skDraft;let w=0;for(const x of d.days){const o=d.dayAmounts&&d.dayAmounts[x];w+=o!=null?+o:(d.amount||0)}return{w,m:Math.round(w*30/7)}}
+function skPv(){if(!skDraft||!skRoot)return;const d=skDraft,e=skEst(),$=q=>skRoot.querySelector(q),set=(q,t)=>{const n=$(q);if(n)n.textContent=t};
+ set('#skp-w',rupiah(e.w));set('#skp-m',rupiah(e.m));set('#skp-d',d.days.length+' '+tr('hari'));
+ skRoot.querySelectorAll('.sk-q').forEach(b=>b.classList.toggle('on',+b.dataset.v===d.amount));
+ skRoot.querySelectorAll('#sk-dl input').forEach(i=>i.placeholder=d.amount?_nfM.format(d.amount):'15.000');
+ const P={all:[0,1,2,3,4,5,6],wd:[1,2,3,4,5],we:[0,6]};skRoot.querySelectorAll('.sk-pre').forEach(b=>{const t=P[b.dataset.p];b.classList.toggle('on',t.length===d.days.length&&t.every(x=>d.days.includes(x)))});
+ const b=$('#skp-b');if(!b)return;const lim=d.cats.reduce((a,c)=>a+(+state.budgets[c]||0),0);let cls='',t='';
+ if(!d.cats.length){t=tr('Pilih minimal satu kategori Budget.')}
+ else if(lim<=0){cls='mid';t=tr('Kategori ini belum punya budget bulanan. Atur di menu Budget agar Saku bisa dibandingkan.')}
+ else if(e.m>lim){cls='warn';t=tr('Perkiraan jatah sebulan melebihi budget kategori')+' ('+rupiah(lim)+'). '+tr('Budget bisa habis lebih cepat.')}
+ else{cls='ok';t=tr('Muat di budget kategori')+' ('+rupiah(lim)+tr('/bulan')+'). '+tr('Sisa ruang')+' ≈ '+rupiah(lim-e.m)+'.'}
+ b.className='sk-bcmp '+cls;b.textContent=t}
 /* aksi */
-function skAmt(el){let s=el.value.replace(/\D/g,'').slice(0,9);skDraft.amount=+s||0;el.value=s?_nfM.format(+s):''}
-function skCat(el){let c=el.dataset.c,a=skDraft.cats,i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);el.classList.toggle('on',i<0)}
-function skDayT(el){let n=+el.dataset.d,a=skDraft.days,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);el.classList.toggle('on',i<0)}
+function skAmt(el){let s=el.value.replace(/\D/g,'').slice(0,9);skDraft.amount=+s||0;el.value=s?_nfM.format(+s):'';skPv()}
+function skStep(n){const el=document.getElementById('sk-amt');if(!el)return;skDraft.amount=Math.max(0,Math.min(999999999,(skDraft.amount||0)+n));el.value=skDraft.amount?_nfM.format(skDraft.amount):'';skPv();if(navigator.vibrate)navigator.vibrate(6)}
+function skQuick(el){const e=document.getElementById('sk-amt');skDraft.amount=+el.dataset.v;if(e)e.value=_nfM.format(skDraft.amount);skPv()}
+function skAccPick(el){skDraft.account=el.dataset.a;skRoot.querySelectorAll('.sk-accb').forEach(b=>{const on=b===el;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)})}
+function skPreset(el){const P={all:[0,1,2,3,4,5,6],wd:[1,2,3,4,5],we:[6,0]};skDraft.days=P[el.dataset.p].slice();skRoot.querySelectorAll('.sk-days .sk-chip').forEach(c=>{const on=skDraft.days.includes(+c.dataset.d);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on)});const l=document.getElementById('sk-dl');if(l)l.innerHTML=skDayList();skPv()}
+function skDayAmount(el){let k=el.dataset.skday,s=el.value.replace(/\D/g,'').slice(0,9);if(s)skDraft.dayAmounts[k]=+s;else delete skDraft.dayAmounts[k];el.value=s?_nfM.format(+s):'';skPv()}
+function skCat(el){let c=el.dataset.c,a=skDraft.cats,i=a.indexOf(c);i<0?a.push(c):a.splice(i,1);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);skPv()}
+function skDayT(el){let n=+el.dataset.d,a=skDraft.days,i=a.indexOf(n);i<0?a.push(n):a.splice(i,1);el.classList.toggle('on',i<0);el.setAttribute('aria-pressed',i<0);const l=document.getElementById('sk-dl');if(l)l.innerHTML=skDayList();skPv()}
 function skSave(){let d=skDraft;if(!d.amount||d.amount<=0){shake('sk-amt');return toast('Jatah harian harus lebih dari nol.',1)}if(!d.account||!skAcc(d.account))return toast('Pilih sumber dana.',1);if(!d.cats.length)return toast('Pilih minimal satu kategori Budget.',1);if(!d.days.length)return toast('Pilih minimal satu hari aktif.',1);
  let first=!sakuCfg();state.saku=sakuSetConfig(sakuCfg(),sakuToday(),d);save();skDraft=null;skStack=['home'];skRender();toast(first?'Saku aktif. Selamat mengatur uang harian!':'Pengaturan Saku disimpan.')}
-function skOff(){if(!confirm(tr('Matikan Saku? Catatan rollover dan claim Saku akan dihapus. Transaksi dan Budget tidak berubah.')))return;state.saku=null;save();skDraft=null;skStack=['setup'];skRender();toast('Saku dimatikan.')}
+function skConfirm(t,m,ok,fn){document.querySelectorAll('.sk-cf').forEach(x=>x.remove());const d=document.createElement('div');d.className='sk-cf';d.setAttribute('role','alertdialog');d.setAttribute('aria-modal','true');d.innerHTML='<div class="sk-cfb"><h3></h3><p></p><div class="sk-cfa"><button type="button" class="sk-cfn"></button><button type="button" class="sk-cfy"></button></div></div>';d.querySelector('h3').textContent=tr(t);d.querySelector('p').textContent=tr(m);d.querySelector('.sk-cfn').textContent=tr('Batal');d.querySelector('.sk-cfy').textContent=tr(ok);const x=()=>d.remove();d.addEventListener('click',e=>{if(e.target===d)x()});d.querySelector('.sk-cfn').onclick=x;d.querySelector('.sk-cfy').onclick=()=>{x();fn()};document.body.appendChild(d)}
+function skOff(){const D0=skData(),cl0=D0?D0.eng.claimable.reduce((a,d)=>a+d.left,0):0;skConfirm('Matikan Saku?','Catatan rollover dan claim Saku akan dihapus. Transaksi dan Budget tidak berubah.'+(cl0>0?' Sisa '+skH(cl0)+' yang belum di-Claim tidak akan ditahan lagi di Saku.':''),'Matikan Saku',()=>{state.saku=null;save();skDraft=null;skStack=['setup'];skRender();toast('Saku dimatikan.')})}
 function skRoll(){let r=sakuRollover(sakuCfg(),state.tx,sakuToday());if(!r.ok)return toast(r.reason==='over'?'Pengeluaran melebihi jatah, tidak ada sisa.':'Tidak ada sisa untuk di-rollover.',1);save();skFlash={amount:r.amount};skStack.push('rolled');skRender();burst();if(navigator.vibrate)navigator.vibrate([10,40,14])}
 function skUnroll(){sakuUnroll(sakuCfg(),sakuToday());save();skRender(false);toast('Rollover dibatalkan.')}
 function skTog(k){skSel.has(k)?skSel.delete(k):skSel.add(k);skRender(false)}
@@ -2633,8 +2694,8 @@ function skDoClaim(){let r=sakuClaim(sakuCfg(),state.tx,sakuToday(),[...skSel]);
 function skDone(){skStack=['home'];skRender()}
 function skGo(v){skStack.push(v);if(v==='setup')skDraft=null;if(v==='claim')skSel.clear();skRender()}
 function skBack(){if(skStack.length>1){skStack.pop();skDraft=null;skRender();return}closeSaku()}
-function openSaku(){if(skRoot)return;skRoot=document.createElement('div');skRoot.className='sk-root';skRoot.setAttribute('role','dialog');skRoot.setAttribute('aria-label','Saku');document.body.appendChild(skRoot);document.body.classList.add('mo');skStack=['home'];skDraft=null;skSel.clear();skTab='all';skRender();try{history.pushState({saku:1},'')}catch(e){}}
-function closeSaku(pop){if(!skRoot)return;let r=skRoot;skRoot=null;document.body.classList.remove('mo');r.classList.add('out');setTimeout(()=>r.remove(),300);if(!pop){try{if(history.state&&history.state.saku)history.back()}catch(e){}}}
+function openSaku(){if(skRoot)return;skRoot=document.createElement('div');skRoot.className='sk-root';skRoot.setAttribute('role','dialog');skRoot.setAttribute('aria-label','Saku');skRoot.setAttribute('data-lenis-prevent','');document.body.appendChild(skRoot);document.body.classList.add('mo');skStack=['home'];skDraft=null;skSel.clear();skTab='all';skRender();try{history.pushState({saku:1},'')}catch(e){}}
+function closeSaku(pop){if(!skRoot)return;let r=skRoot;skRoot=null;if(!document.querySelector('.mb:not(.closing)'))document.body.classList.remove('mo');r.classList.add('out');setTimeout(()=>r.remove(),300);if(!pop){try{if(history.state&&history.state.saku)history.back()}catch(e){}}}
 addEventListener('popstate',()=>{if(!skRoot)return;if(skStack.length>1){skBack();try{history.pushState({saku:1},'')}catch(e){}}else closeSaku(1)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&skRoot&&!document.querySelector('.mb:not(.closing)'))skBack()});
 document.addEventListener('visibilitychange',()=>{if(skRoot&&!document.hidden&&skDay0!==sakuToday())skRender(false)});
@@ -2644,15 +2705,15 @@ setInterval(()=>{if(skRoot&&skDay0&&skDay0!==sakuToday())skRender(false)},30000)
 /* transisi Detail Saku: mekar dari kartu, menyusut kembali */
 let skBusy=0;const skGo0=skGo,skBack0=skBack;
 function skMorph(open,change){
- const root=skRoot,old=root.firstElementChild,st=root.scrollTop;
+ const root=skRoot,old=root.firstElementChild,sc=old,st=sc.scrollTop;
  const card=()=>root.querySelector(':scope>.sk-in:not(.sk-ghost) .sk-card[onclick*="detail"]');
  let c=open&&card()&&card().getBoundingClientRect();
  const g=old.cloneNode(true);g.classList.add('sk-ghost');g.setAttribute('aria-hidden','true');g.querySelectorAll('.sk-v').forEach(x=>x.style.animation='none');
  change();
- const live=root.firstElementChild;live.querySelector('.sk-v').style.animation='none';
- if(!open){root.scrollTop=skY;live.querySelectorAll('.sk-bar i[data-w]').forEach(i=>{i.style.transition='none';i.style.width=i.dataset.w+'%'});c=card()&&card().getBoundingClientRect()}
+ const live=root.firstElementChild;live.querySelector('.sk-v').style.animation='none';live.scrollTop=open?0:skY;
+ if(!open){live.querySelectorAll('.sk-bar i[data-w]').forEach(i=>{i.style.transition='none';i.style.width=i.dataset.w+'%'});c=card()&&card().getBoundingClientRect()}
  if(!c||RM())return;
- root.appendChild(g);g.style.top=(root.scrollTop-st)+'px';g.style.zIndex=open?0:2;live.classList.add('sk-live');
+ root.appendChild(g);g.style.top='0px';g.scrollTop=st;g.style.zIndex=open?0:2;live.classList.add('sk-live');
  const el=open?live:g,r=el.getBoundingClientRect(),vh=innerHeight,
  small=`inset(${c.top-r.top}px ${r.right-c.right}px ${r.bottom-c.bottom}px ${c.left-r.left}px round 24px)`,
  full=`inset(${Math.max(0,-r.top)}px 0px ${Math.max(0,r.bottom-vh)}px 0px round 0px)`;
@@ -2662,7 +2723,7 @@ function skMorph(open,change){
  (open?g:live).animate(open?[{opacity:1},{opacity:.35}]:[{opacity:.35},{opacity:1}],o);
  a.onfinish=()=>{g.remove();live.getAnimations().forEach(x=>x.cancel());live.classList.remove('sk-live');skBusy=0}}
 let skY=0;
-skGo=function(v){if(skBusy)return;if(v==='detail'&&skStack[skStack.length-1]==='home'){skY=skRoot.scrollTop;skMorph(true,()=>skGo0(v))}else skGo0(v)};
+skGo=function(v){if(skBusy)return;if(v==='detail'&&skStack[skStack.length-1]==='home'){skY=(skRoot.firstElementChild||{}).scrollTop||0;skMorph(true,()=>skGo0(v))}else skGo0(v)};
 skBack=function(){if(skBusy)return;if(skStack.length===2&&skStack[1]==='detail')skMorph(false,skBack0);else skBack0()};
 
 /* gerak ekspresif */
@@ -2725,4 +2786,25 @@ skDoClaim=function(){if(RM()||!skRoot||!skSel.size){skClaim0();return}
  const from=[...skRoot.querySelectorAll('.sk-cl.on')].slice(0,5).map(e=>skMid(e.querySelector('em')||e));
  const bb=window.burst;window.burst=()=>{};try{skClaim0()}finally{window.burst=bb}
  if(skStack[skStack.length-1]==='claimed')skClaimShow(from)};
+
+/* ===== Saku comfort pack: reminders, forecast, stats, release & undo ===== */
+function skUndoClaim(id){const c=sakuCfg();if(!c)return;skConfirm('Batalkan Claim ini?','Sisa uang akan kembali tercatat sebagai sisa hari asal.','Batalkan Claim',()=>{const c2=sakuCfg();if(!c2)return;const i=c2.claims.findIndex(x=>x.id===id);if(i<0)return toast('Riwayat Claim tidak ditemukan.',1);c2.claims.splice(i,1);save();skRender(false);toast('Claim dibatalkan. Sisa kembali ke Saku.')})}
+function skRelease(){const D=skData(),T=D&&D.eng.today;if(!T||T.remaining<=0)return toast('Tidak ada sisa Saku yang bisa dilepas.',1);const max=T.remaining;
+ document.querySelectorAll('.sk-cf').forEach(x=>x.remove());const d=document.createElement('div');d.className='sk-cf';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
+ d.innerHTML='<div class="sk-cfb"><h3></h3><p></p><input class="sk-cfi" id="skr-amt" inputmode="numeric" autocomplete="off" placeholder="0"><button type="button" class="sk-cfc"></button><input class="sk-cfi" id="skr-note" maxlength="80" autocomplete="off"><div class="sk-cfe" aria-live="polite"></div><div class="sk-cfa"><button type="button" class="sk-cfn"></button><button type="button" class="sk-cfp"></button></div></div>';
+ const q=x=>d.querySelector(x),amt=q('#skr-amt'),note=q('#skr-note'),err=q('.sk-cfe'),x=()=>d.remove(),bad=m=>{err.textContent=tr(m);amt.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:260})};
+ q('h3').textContent=tr('Lepas ke Budget');q('p').textContent=tr('Kembalikan sebagian sisa Saku hari ini ke anggaran. Maksimal')+' '+skH(max)+'.';q('.sk-cfc').textContent=tr('Lepas semua sisa');note.placeholder=tr('Catatan (opsional), mis. kebutuhan mendadak');q('.sk-cfn').textContent=tr('Batal');q('.sk-cfp').textContent=tr('Lepas');
+ amt.oninput=()=>{const v=amt.value.replace(/\D/g,'').slice(0,9);amt.value=v?_nfM.format(+v):'';err.textContent=''};
+ q('.sk-cfc').onclick=()=>{amt.value=_nfM.format(max);err.textContent=''};
+ q('.sk-cfn').onclick=x;d.addEventListener('click',e=>{if(e.target===d)x()});
+ q('.sk-cfp').onclick=()=>{const n=+amt.value.replace(/\D/g,'');if(!n)return bad('Masukkan nominal yang ingin dilepas.');if(n>max)return bad('Melebihi sisa Saku hari ini.');const D2=skData();if(!D2)return x();const r=sakuRelease(D2.cfg,state.tx,D2.today,n,note.value);if(!r.ok)return bad('Nominal tidak valid atau melebihi sisa Saku.');x();save();skRender(false);toast(skH(n)+' dilepas kembali ke Budget.')};
+ document.body.appendChild(d);setTimeout(()=>amt.focus(),60)}
+function skUndoRelease(id){const c=sakuCfg();if(!c)return;skConfirm('Batalkan pelepasan ini?','Uang akan kembali ke Saku dan tidak lagi dihitung bebas di Budget.','Batalkan',()=>{const c2=sakuCfg();if(!c2||!Array.isArray(c2.releases))return;const i=c2.releases.findIndex(x=>x.id===id);if(i<0)return toast('Riwayat tidak ditemukan.',1);c2.releases.splice(i,1);save();skRender(false);toast('Pelepasan dibatalkan. Uang kembali ke Saku.')})}
+function skForecast(D){let T=D.eng.today,carry=T?T.rolledOut:0,rows=[];for(let i=1;i<=7;i++){let k=skAdd(D.today,i),v=skVer(D.cfg.versions,k),dow=skParse(k).getDay(),base=v.days.includes(dow)?(Number.isFinite(+v.dayAmounts?.[dow])?+v.dayAmounts[dow]:v.amount):0;rows.push({k,base,carry});carry=0}let total=rows.reduce((a,x)=>a+x.base+x.carry,0);return `<div class="sk-card"><div class="sk-hd"><b>Proyeksi 7 hari</b><span class="sk-pill">${skH(total)}</span></div><div class="sk-note">Perkiraan jatah berdasarkan jadwal aktif. Belum mengurangi pengeluaran yang belum terjadi.</div>${rows.map(x=>`<div class="sk-ev"><div><b>${esc(skLbl(x.k,1))}</b><small>${x.base?'Jatah terjadwal':'Tidak ada jatah terjadwal'}${x.carry?' • termasuk rollover':''}</small></div><em>${skH(x.base+x.carry)}</em></div>`).join('')}</div>`}
+function skStats(D){let ds=D.eng.days.filter(d=>d.date>=skAdd(D.today,-29)),spent=ds.reduce((a,d)=>a+d.spent,0),act=ds.filter(d=>d.active),past=act.filter(d=>d.date<D.today),bs=past.length?past:act,avg=bs.length?Math.round(bs.reduce((a,d)=>a+d.spent,0)/bs.length):0,saved=D.eng.claimable.reduce((a,d)=>a+d.left,0);return `<div class="sk-card"><b>Ringkasan 30 hari</b><div class="sk-split"><div><small>Total pengeluaran</small><b>${skH(spent)}</b></div><div><small>Rata-rata per hari jatah</small><b>${skH(avg)}</b></div></div><div class="sk-two" style="margin-top:14px"><div><small>Sisa yang belum di-Claim</small><b>${skH(saved)}</b></div><div><small>Hari jatah</small><b>${act.length} hari</b></div></div></div>`}
+const skHomeBase=skHome;
+skHome=function(D){let html=skHomeBase(D),T=D.eng.today,hasExpense=state.tx.some(t=>t.type==='expense'&&skTxDay(t)===D.today&&t.account===D.eng.ver.account&&D.eng.ver.cats.includes(t.category));const hr=new Date().getHours();let reminder=T&&T.budget>0&&!hasExpense&&(hr>=12||hr<3)?`<button class="sk-tip" onclick="openTx('expense',null,this)"><span class="sk-ic">!</span><span><b>Belum ada pengeluaran tercatat hari ini.</b><br>Kalau sudah jajan, catat dulu supaya sisa Saku tetap akurat.</span></button>`:'';const miss=!D.acc||D.eng.ver.cats.some(c=>!(c in state.budgets)),warn=miss?`<button class="sk-tip" onclick="skGo('setup')"><span class="sk-ic">!</span><span><b>Rekening atau kategori Saku tidak ditemukan.</b><br>Atur ulang sumber dana agar pengeluaran terbaca.</span></button>`:'';if(warn)html=html.replace('</section>','</section>'+warn);return html+reminder+skForecast(D)+skStats(D)};
+const skDetailBase=skDetail;
+skDetail=function(D){let h=skDetailBase(D),T=D.eng.today;if(!T)return h;let note=`<div class="sk-lead">Claim mengembalikan alokasi ke Budget, bukan menambah saldo rekening. Rollover hanya memindahkan sisa jatah ke hari berikutnya.</div>`;let release=`<button class="sk-row" onclick="skRelease()"><span class="sk-ic t">↩</span><div><b>Lepas sebagian ke Budget</b><small>Kembalikan sebagian sisa Saku ke anggaran, tanpa membuat transaksi rekening.</small></div>${skI('chev','sk-chev')}</button>`;return h+release+note};
+
 </script><script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
