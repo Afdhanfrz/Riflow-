@@ -220,7 +220,7 @@ body.mo .app{}
 @media(hover:hover){.q:hover span{transform:translate3d(0,-3px,0)}}
 .q.pr span,.q:active span{transform:scale(.93);transition:transform .16s cubic-bezier(.3,.7,.3,1)}
 .q.pr span svg,.q:active span svg{transform:scale(1.07) translate3d(0,-1px,0);transition:transform .16s cubic-bezier(.3,.7,.3,1)}
-.q .rip{opacity:.18;animation-duration:.5s}
+.q .rip{display:none!important}
 @media(prefers-reduced-motion:reduce){.anim .q span{animation:none}.q span,.q span svg{transition:none}}
 /* rekening */
 .acc.a0{--r:-6deg}.acc.a1{--r:6deg}.acc:nth-child(2){--ai:1}
@@ -1656,6 +1656,8 @@ svg.ci .g{fill:currentColor;fill-opacity:.26}svg.ci .s{stroke-opacity:.5}svg.ci 
 .arow em svg.i{width:18px;height:18px;stroke-width:2.6;opacity:.55;vertical-align:middle}.mnl{display:inline-flex;align-items:center}.mnl svg.i{width:12px;height:12px;stroke-width:3.2}
 .toast:before{content:"";background:var(--teal) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/11px no-repeat}
 .qne:after{content:"";width:13px;height:13px;background:#14141440;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 19 1-4 9-9 3 3-9 9Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 19 1-4 9-9 3 3-9 9Z'/%3E%3C/svg%3E") center/contain no-repeat}
+/* bayangan kartu rekening tidak terpotong: ruang bawah dilebarkan, margin negatif menjaga jarak */
+.accs.accs{padding-bottom:40px;margin-bottom:-28px}
 </style>
 </head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
@@ -2249,6 +2251,7 @@ const RCP_E='cubic-bezier(.22,.9,.24,1)',RCP_P='cubic-bezier(.3,.72,.2,1)',RCP_I
 const RCP_SP=(()=>{const mk=(z,w)=>{const n=60,p=[],wd=w*Math.sqrt(1-z*z);for(let i=0;i<=n;i++){const t=i/n;p.push(i===n?1:+(1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z*w/wd*Math.sin(wd*t))).toFixed(4))}return'linear('+p.join(',')+')'},ok=window.CSS&&CSS.supports&&CSS.supports('animation-timing-function','linear(0,1)');
  return{morph:ok?mk(.8,15):'cubic-bezier(.3,1.1,.5,1)',soft:ok?mk(.62,16):'cubic-bezier(.34,1.3,.64,1)',bounce:ok?mk(.46,18):'cubic-bezier(.34,1.56,.64,1)'}})();
 function rcpTile(s){return s.classList&&s.classList.contains('q')?(s.querySelector('span')||s):s}
+function rcpDir(src){let t=src&&src.querySelector&&src.querySelector('span'),c=t?t.className:'';return /t0/.test(c)?[-17,17]:/t1/.test(c)?[17,-17]:/t2/.test(c)?[18,0]:[0,-12]}
 function rcpOk(r){return !!r&&r.width>8&&r.height>8&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth}
 function rcpSty(el){let c=getComputedStyle(el);return{bc:c.backgroundColor,bi:c.backgroundImage,br:c.borderRadius,r:parseFloat(c.borderRadius)||0}}
 function rcpShr(r,k){let w=r.width*k,h=r.height*k;return{left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h}}
@@ -2269,13 +2272,13 @@ function rcpOpen(P,src){
  if(RM()||!P.m.animate)return;
  let{m,top,hero,sheet,foot,slot}=P,A=P.A,add=(el,kf,o)=>{let a=el.animate(kf,Object.assign({fill:'both'},o));A.push(a);return a};
  let hr=hero.getBoundingClientRect(),tile=src&&rcpTile(src),sr=tile&&tile.getBoundingClientRect(),morph=!!(tile&&rcpOk(sr)),M=morph?720:460,T0=morph?M*.74:140;
- if(morph){P.src=src;P.qi=src.classList.contains('q')?[...document.querySelectorAll('.quick .q')].indexOf(src):-1;P.sr=sr;P.st=rcpSty(tile);P.ic=tile!==src&&tile.querySelector('svg')?tile.querySelector('svg').outerHTML:''}
+ if(morph){P.dir=rcpDir(src);P.src=src;P.qi=src.classList.contains('q')?[...document.querySelectorAll('.quick .q')].indexOf(src):-1;P.sr=sr;P.st=rcpSty(tile);P.ic=tile!==src&&tile.querySelector('svg')?tile.querySelector('svg').outerHTML:''}
  m.classList.add('rcp-run');
  if(morph){let hs=rcpSty(hero),G=rcpGhost(hr,P.st,hs,P.ic,sr),home=rcpHome(hr,hs);P.gs.push(G.g);if(G.ic)P.gs.push(G.ic);
   /* antisipasi: tombol menciut sebentar, lalu melesat jadi kartu dengan pegas */
   add(G.g,[Object.assign({opacity:1,offset:0,easing:'ease-out'},rcpPose(sr,hr,P.st)),Object.assign({opacity:1,offset:.1,easing:RCP_SP.morph},rcpPose(rcpShr(sr,.84),hr,P.st)),Object.assign({opacity:1,offset:.86},home),Object.assign({opacity:0,offset:1},home)],{duration:M});
   add(G.b,[{opacity:0},{opacity:1}],{duration:M*.45,delay:M*.12,easing:'ease-out'});
-  if(G.ic)add(G.ic,[{opacity:1,transform:'scale(1)'},{opacity:1,transform:'scale(.8)',offset:.1},{opacity:0,transform:'scale(.7)'}],{duration:M*.4,easing:'ease-out'});
+  if(G.ic){let[dx,dy]=P.dir||[0,-10];add(G.ic,[{opacity:1,transform:'translate(0px,0px) scale(1)',easing:'ease-out'},{opacity:1,transform:'translate(0px,0px) scale(.8)',offset:.14,easing:'cubic-bezier(.3,.7,.2,1)'},{opacity:1,transform:`translate(${dx*.55}px,${dy*.55}px) scale(1.18)`,offset:.5,easing:'ease-in'},{opacity:0,transform:`translate(${dx*1.5}px,${dy*1.5}px) scale(1.35)`}],{duration:M*.55})}
   add(hero,[{opacity:0},{opacity:0,offset:.5},{opacity:1,offset:.82},{opacity:1}],{duration:M});
   add(top,[{opacity:0,transform:'scale(.95)'},{opacity:1,transform:'scale(1)'}],{duration:620,delay:M*.38,easing:RCP_SP.soft})}
  else add(top,[{opacity:0,transform:'translateY(-22px) scale(.93)'},{opacity:1,transform:'none'}],{duration:M,easing:RCP_SP.soft});
@@ -2339,7 +2342,7 @@ function rcpClose(mb){
   add(G.g,[Object.assign({opacity:0,offset:0},hm),Object.assign({opacity:0,offset:o-.002},hm),Object.assign({opacity:1,offset:o,easing:'cubic-bezier(.3,.7,.4,1)'},hm),Object.assign({opacity:1,offset:o2,easing:'cubic-bezier(.5,0,.1,1)'},rcpPose(rcpShr(hr,1.035),hr,hs)),Object.assign({opacity:1,offset:.9},tp),Object.assign({opacity:0,offset:1},tp)],{duration:TT});
   /* warna kartu perlahan berganti jadi warna tombol */
   add(G.b,[{opacity:1},{opacity:0}],{duration:M*.55,delay:D0+M*.18,easing:'ease-in-out'});
-  if(G.ic)add(G.ic,[{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1)'}],{duration:M*.55,delay:D0+M*.4,easing:RCP_SP.soft});
+  if(G.ic){let[dx,dy]=P.dir||[0,-10];add(G.ic,[{opacity:0,transform:`translate(${-dx*1.4}px,${-dy*1.4}px) scale(.55)`},{opacity:1,transform:'translate(0px,0px) scale(1)'}],{duration:M*.75,delay:D0+M*.4,easing:RCP_SP.bounce})}
   add(hero,[{opacity:1},{opacity:0}],{duration:1,delay:D0});
   add(top,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(.96)'}],{duration:170,delay:D0-10,easing:'ease-in',fill:'forwards'});
   /* tombol asal membal halus saat kartu mendarat */
