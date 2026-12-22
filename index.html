@@ -3121,7 +3121,7 @@ function auPeek(b){const i=document.getElementById('au-pass'),on=i.type==='passw
 function openAccount(view){const s=auGet(),T=catL;view=view||(s?'me':'login');if(s)auEmail=s.user.email;
 const mail=auField('au-mail','Email','email',`autocomplete="email" value="${esc(auEmail)}"`),pass=(l,a)=>auField('au-pass',l,'password',`autocomplete="${a}"`).replace('class="field"','class="field au-eye"').replace('</div>',`<button type="button" onclick="auPeek(this)">${T('Lihat','Show')}</button></div>`),code=auField('au-code',T('Kode dari email','Code from email'),'text','inputmode="numeric" autocomplete="one-time-code" maxlength="10"'),back=auBtn('secondary',"openAccount('login')",T('Kembali ke Masuk','Back to sign in'));
 const V={
-me:()=>`<p class="sub">${T('Masuk sebagai','Signed in as')} <b>${esc(s.user.email)}</b></p><p class="sub">${T('Sinkronisasi cloud belum aktif. Data masih tersimpan di HP ini.','Cloud sync is not active yet. Data is still stored on this phone.')}</p>${auBtn('secondary',"auRun('logout')",T('Keluar','Sign out'))}`,
+me:()=>`<p class="sub">${T('Masuk sebagai','Signed in as')} <b>${esc(s.user.email)}</b></p><div id="au-sync">${syView()}</div>${auBtn('secondary',"auRun('logout')",T('Keluar','Sign out'))}`,
 login:()=>mail+pass(T('Password','Password'),'current-password')+`<button type="button" class="au-forgot" onclick="auKeep('forgot')">${T('Lupa password?','Forgot password?')}</button>`+auBtn('primary',"auRun('login')",T('Masuk','Sign in'))+`<div class="au-new"><button type="button" onclick="auKeep('register')">${T('Buat akun baru','Create account')}</button></div>`,
 register:()=>mail+pass(T('Password (minimal 8 karakter)','Password (at least 8 characters)'),'new-password')+auBtn('primary',"auRun('register')",T('Daftar','Sign up'))+back,
 verify:()=>`<p class="sub">${T('Kode dikirim ke','Code sent to')} ${esc(auEmail)}</p>`+code+auBtn('primary',"auRun('verify')",T('Verifikasi','Verify'))+auBtn('secondary',"auRun('resend')",T('Kirim ulang kode','Resend code'))+back,
@@ -3135,7 +3135,7 @@ async function auRun(a){if(auBusy)return;const T=catL;if(document.getElementById
 if(['login','register','forgot'].includes(a)&&!/^\S+@\S+\.\S+$/.test(email)){shake('au-mail');return toast(T('Email tidak valid.','Invalid email.'),1)}
 if((a==='register'||a==='reset')&&password.length<8){shake('au-pass');return toast(T('Password minimal 8 karakter.','Password needs 8+ characters.'),1)}
 auBusy=true;try{
-if(a==='login'){auSet(await auApi('token?grant_type=password',{email,password}));openAccount('me');toast(T('Berhasil masuk.','Signed in.'))}
+if(a==='login'){auSet(await auApi('token?grant_type=password',{email,password}));openAccount('me');syKick(100);toast(T('Berhasil masuk.','Signed in.'))}
 else if(a==='register'){const d=await auApi('signup',{email,password});if(d.access_token){auSet(d);openAccount('me')}else openAccount('verify')}
 else if(a==='verify'){auSet(await auApi('verify',{type:'signup',email,token}));openAccount('me');toast(T('Email terverifikasi.','Email verified.'))}
 else if(a==='resend'){await auApi('resend',{type:'signup',email});toast(T('Kode dikirim ulang.','Code resent.'))}
@@ -3143,5 +3143,42 @@ else if(a==='forgot'){await auApi('recover',{email});auTmp=null;openAccount('res
 else if(a==='reset'){if(!auTmp||auTmp.user.email!==email.toLowerCase())auTmp=await auApi('verify',{type:'recovery',email,token});await auApi('user',{password},'PUT',auTmp.access_token);auSet(auTmp);auTmp=null;openAccount('me');toast(T('Password diganti.','Password changed.'))}
 else if(a==='logout'){const s=auGet();if(s)await auApi('logout?scope=local',null,'POST',s.access_token).catch(()=>{});auSet(null);openAccount('login')}
 }catch(e){if(e.code==='email_not_confirmed'){openAccount('verify')}toast(e.text||String(e),1)}finally{auBusy=false}}
+</script>
+<script>
+/* Sinkronisasi cloud: cadangkan otomatis ke tabel user_data. Data tidak pernah ditimpa tanpa konfirmasi. */
+const SY_KEY='rizyflow-sync';
+let syBusy=false,syTimer=0,syState='idle',syRemote=null,syStop=false;
+const syMeta=()=>{try{return JSON.parse(localStorage.getItem(SY_KEY))||{}}catch{return {}}};
+const syStable=v=>Array.isArray(v)?'['+v.map(syStable).join()+']':v&&typeof v==='object'?'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+syStable(v[k])).join()+'}':JSON.stringify(v)??'null';
+const syHash=v=>{const s=syStable(v);let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h+':'+s.length};
+const syLocal=()=>JSON.parse(JSON.stringify(state));
+const syEmpty=d=>!d.tx.length&&!d.accounts.some(a=>+a.balance);
+async function syToken(){let s=auGet();if(!s)return null;if(s.expires_at<Date.now()+60000){auSet(await auApi('token?grant_type=refresh_token',{refresh_token:s.refresh_token}));s=auGet()}return s}
+async function syRest(s,q,method,body){const r=await fetch(SB_URL+'/rest/v1/user_data'+q,{method:method||'GET',headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json',Prefer:'return=representation'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||'Error '+r.status);return r.json()}
+const syMark=(s,at,hash)=>{localStorage.setItem(SY_KEY,JSON.stringify({uid:s.user.id,at,hash}));syRemote=null;syState='ok'};
+async function syPush(s,prevAt){const data=syLocal(),body={data,updated_at:new Date().toISOString()};
+ const rows=prevAt?await syRest(s,'?user_id=eq.'+s.user.id+'&updated_at=eq.'+encodeURIComponent(prevAt),'PATCH',body):await syRest(s,'','POST',Object.assign({user_id:s.user.id},body));
+ if(!rows.length){syState='conflict';return}syMark(s,rows[0].updated_at,syHash(data))}
+async function sySync(){if(syBusy||syStop||!auGet())return;syBusy=true;syState='busy';syPaint();
+ try{const s=await syToken(),m=syMeta(),row=(await syRest(s,'?select=data,updated_at&user_id=eq.'+s.user.id))[0],local=syLocal(),h=syHash(local),mine=m.uid===s.user.id,other=m.uid&&!mine;
+  if(!row){if(other&&!syEmpty(local))syState='conflict';else if(syEmpty(local))syState='empty';else await syPush(s)}
+  else if(syHash(row.data)===h)syMark(s,row.updated_at,h);
+  else if(mine&&m.at===row.updated_at)await syPush(s,row.updated_at);
+  else{syRemote=row;syState='conflict'}
+ }catch(e){syState=navigator.onLine?'error':'offline'}
+ finally{syBusy=false;syPaint()}}
+function syText(){const T=catL,m=syMeta();return {idle:T('Menunggu sinkronisasi.','Waiting to sync.'),busy:T('Menyinkronkan…','Syncing…'),ok:T('Tercadang di cloud ','Backed up ')+(m.at?new Date(m.at).toLocaleString(lang==='en'?'en-GB':'id-ID',{dateStyle:'medium',timeStyle:'short'}):''),empty:T('Belum ada data untuk dicadangkan.','Nothing to back up yet.'),conflict:T('Data di HP ini berbeda dengan cloud. Pilih yang mau dipakai.','This phone and the cloud differ. Choose which to keep.'),offline:T('Offline. Akan dicoba lagi saat online.','Offline. Will retry when online.'),error:T('Gagal sinkron. Coba lagi.','Sync failed. Try again.')}[syState]}
+function syView(){const btn=(c,f,l)=>auBtn(c,f,l);let h=`<p class="sub">${syText()}</p>`;
+ if(syState==='conflict'){if(syRemote)h+=`<p class="sub">${catL('Cloud','Cloud')}: ${(syRemote.data.tx||[]).length} ${catL('transaksi','transactions')} · ${catL('HP ini','This phone')}: ${state.tx.length}</p>`+btn('primary','syRestore()',catL('Pulihkan dari cloud','Restore from cloud'));
+  h+=btn('secondary','syOverwrite()',catL('Pakai data HP ini','Keep this phone’s data'))}
+ else h+=btn('secondary','sySync()',catL('Sinkronkan sekarang','Sync now'));return h}
+function syPaint(){const e=document.getElementById('au-sync');if(e)e.innerHTML=syView()}
+function syRestore(){skConfirm('Pulihkan dari cloud?','Data di HP ini akan diganti dengan data dari cloud.','Pulihkan',()=>{const d=syRemote&&syRemote.data,s=auGet();if(!s||!d||!Array.isArray(d.accounts)||!Array.isArray(d.tx)||typeof d.budgets!=='object')return toast(catL('Data cloud tidak valid.','Invalid cloud data.'),1);
+ localStorage.setItem(KEY+'-sebelum-pulih',JSON.stringify(state));syStop=true;localStorage.setItem(KEY,JSON.stringify(d));syMark(s,syRemote?syRemote.updated_at:'',syHash(d));location.reload()})}
+function syOverwrite(){skConfirm('Pakai data HP ini?','Cadangan di cloud akan diganti dengan data di HP ini.','Ganti',async()=>{if(syBusy)return;syBusy=true;try{const s=await syToken(),row=(await syRest(s,'?select=updated_at&user_id=eq.'+s.user.id))[0];await syPush(s,row&&row.updated_at)}catch(e){syState='error'}finally{syBusy=false;syPaint()}})}
+const syKick=(ms)=>{clearTimeout(syTimer);syTimer=setTimeout(sySync,ms)};
+const sySave=save;save=function(){if(syStop)return;sySave();if(auGet())syKick(3000)};
+addEventListener('online',()=>syKick(500));document.addEventListener('visibilitychange',()=>syKick(document.hidden?0:1000));
+syKick(1500);
 </script>
 <script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
