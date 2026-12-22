@@ -1592,7 +1592,7 @@ button.sk-row:active{transform:scale(.985)}
 .cr-i{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:23px;line-height:1;background:linear-gradient(145deg,var(--g1),var(--g2));box-shadow:inset 0 0 0 1px rgba(255,255,255,.4)}
 .cr-t{min-width:0}.cr-t b{display:block;font-size:14.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cr-t small{display:block;margin-top:2px;font-size:11.5px;font-weight:600;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cr-a{display:flex;flex:none}.cr-a button{width:34px;height:34px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px;font-weight:800}.cr-a button:disabled{opacity:.25}.cr-a button:not(:disabled):active{background:var(--teal-s)}
-.cr-on{flex:none;border:0;border-radius:99px;padding:9px 14px;background:var(--teal-s);color:var(--teal-d);font:800 12px inherit;font-family:inherit}
+.cr-on{flex:none;border:0;border-radius:99px;padding:9px 14px;background:var(--teal-s);color:var(--teal-d);font-family:inherit;font-weight:800;font-size:12px}
 .cs-h{margin:20px 2px 0}.cs-h b{display:block;font-size:13.5px;font-weight:800}.cs-h small{display:block;margin-top:2px;font-size:12px;color:var(--muted);font-weight:600;line-height:1.45}
 .cs-or{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.cs-oc{display:inline-flex;align-items:center;gap:8px;border:1.5px dashed var(--line);border-radius:99px;background:transparent;color:var(--ink);padding:8px 12px;font:700 12.5px inherit;font-family:inherit}.cs-oc em{font-style:normal;font-size:11px;font-weight:800;color:var(--muted)}
 .cs-sw{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}.cs-s{aspect-ratio:1;border:0;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);transition:transform .2s cubic-bezier(.22,1.2,.36,1),box-shadow .2s}.cs-s.on{transform:scale(1.12);box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--c)}
@@ -1661,7 +1661,35 @@ svg.ci .g{fill:currentColor;fill-opacity:.26}svg.ci .s{stroke-opacity:.5}svg.ci 
 /* bayangan kartu rekening tidak terpotong: ruang bawah dilebarkan, margin negatif menjaga jarak */
 .accs.accs{padding-bottom:40px;margin-bottom:-28px}
 </style>
-</head>
+<style>
+/* Akun: popup ekspresif, warna RizyFlow */
+.modal.au-pop{background:var(--card)}
+.modal.au-pop .cm-hero,.modal.au-pop:before,.modal.au-pop .grab{display:none}
+.modal.au-pop .cm-body{padding:10px;margin:0;overflow-y:auto}
+.au-top{position:relative;overflow:hidden;border-radius:26px;padding:18px 20px 22px;background:var(--teal);color:#141414}
+.au-top i{position:absolute;pointer-events:none;animation:au-pop .7s var(--spring) backwards}
+.au-top i:nth-of-type(1){width:132px;height:132px;border-radius:50%;right:-34px;top:-30px;background:var(--lime,#E2EE55)}
+.au-top i:nth-of-type(2){width:62px;height:62px;border-radius:50% 50% 8px 50%;right:30px;bottom:18px;background:var(--orange);animation-delay:.12s}
+.au-top i:nth-of-type(3){width:18px;height:18px;border-radius:50%;right:104px;top:52px;background:#fff;animation-delay:.22s}
+@keyframes au-pop{from{transform:scale(0) rotate(-60deg)}}
+.au-bar{position:relative;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.au-bar b{font-size:17px;letter-spacing:-.04em}
+.au-bar button{width:40px;height:40px;border:0;border-radius:50%;background:#fff;color:#141414;display:grid;place-items:center}
+.au-bar svg{width:17px;height:17px}
+.au-top h2{position:relative;margin:0;font-size:29px;line-height:1.08;letter-spacing:-.04em;max-width:7.6em}
+.au-form{padding:2px 12px 10px}
+.au-form .field input{background:var(--bg);border-color:transparent;border-radius:16px}
+.au-form .field input:focus{background:var(--card);border-color:var(--teal)}
+.au-form .primary{position:relative;overflow:hidden;min-height:60px;padding:0 60px;color:#141414;background:linear-gradient(100deg,var(--orange),color-mix(in srgb,var(--orange) 72%,#fff));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 14px 24px -16px var(--orange);transition:scale .2s}
+.au-form .primary:before{content:"→";position:absolute;right:7px;top:7px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:20px;font-weight:600;transition:translate .25s var(--spring)}
+.au-form .primary:active{scale:.98}.au-form .primary:active:before{translate:3px 0}
+.au-eye{position:relative}.au-eye input{padding-right:100px!important}
+.au-eye button{position:absolute;right:8px;bottom:8px;border:0;background:none;padding:11px;color:var(--teal-d);font-family:inherit;font-weight:800;font-size:12px}
+.au-forgot{display:block;margin:-6px 0 0 auto;border:0;background:none;padding:4px 0;color:var(--teal-d);font-family:inherit;font-weight:800;font-size:13px}
+.au-new{text-align:center;margin-top:6px}
+.au-new button{border:0;border-radius:99px;background:var(--teal-s);color:var(--ink);padding:13px 24px;font-family:inherit;font-weight:800;font-size:13px}
+@media (prefers-reduced-motion:reduce){.au-top i{animation:none}}
+</style></head>
 <body class="sp"><div class="ob" id="ob" role="dialog" aria-label="Selamat datang"><div class="ob-art" id="oba"></div><h1><span><i style="--d:.45s">Wah Rizy</i></span><span><i style="--d:.58s">lagi nih.</i></span></h1><p>Catat pemasukan, pengeluaran, dan tabunganmu di satu tempat.</p><button class="go" id="go">Ayo Hitung</button></div><div class="app" id="view"></div><nav class="nav" id="nav"><span class="ind" id="ind"></span></nav><div id="modalroot"></div>
 <script>
 let UI={};try{UI=JSON.parse(localStorage.getItem('rizyflow-ui'))||{}}catch{}
@@ -3088,16 +3116,19 @@ async function auApi(path,body,method,token){const c=new AbortController(),t=set
 const auVal=i=>(document.getElementById(i)||{}).value||'';
 function auField(id,label,type,extra){return `<div class="field"><label>${label}</label><input id="${id}" type="${type}" ${extra||''}></div>`}
 const auBtn=(cls,fn,label)=>`<div class="field"><button type="button" class="${cls}" onclick="${fn}">${label}</button></div>`;
-function openAccount(view){const s=auGet(),T=catL;view=view||(s?'me':'login');
-const mail=auField('au-mail','Email','email',`autocomplete="email" value="${esc(auEmail)}"`),pass=(l,a)=>auField('au-pass',l,'password',`autocomplete="${a}"`),code=auField('au-code',T('Kode dari email','Code from email'),'text','inputmode="numeric" autocomplete="one-time-code" maxlength="10"'),back=auBtn('secondary',"openAccount('login')",T('Kembali ke Masuk','Back to sign in'));
+function auTop(h,t){return `<div class="au-top"><i></i><i></i><i></i><div class="au-bar"><b>${t}</b><button type="button" aria-label="${catL('Tutup','Close')}" onclick="closeModal()">${icon('x')}</button></div><h2>${h}</h2></div>`}
+function auPeek(b){const i=document.getElementById('au-pass'),on=i.type==='password';i.type=on?'text':'password';b.textContent=on?catL('Sembunyikan','Hide'):catL('Lihat','Show')}
+function openAccount(view){const s=auGet(),T=catL;view=view||(s?'me':'login');if(s)auEmail=s.user.email;
+const mail=auField('au-mail','Email','email',`autocomplete="email" value="${esc(auEmail)}"`),pass=(l,a)=>auField('au-pass',l,'password',`autocomplete="${a}"`).replace('class="field"','class="field au-eye"').replace('</div>',`<button type="button" onclick="auPeek(this)">${T('Lihat','Show')}</button></div>`),code=auField('au-code',T('Kode dari email','Code from email'),'text','inputmode="numeric" autocomplete="one-time-code" maxlength="10"'),back=auBtn('secondary',"openAccount('login')",T('Kembali ke Masuk','Back to sign in'));
 const V={
 me:()=>`<p class="sub">${T('Masuk sebagai','Signed in as')} <b>${esc(s.user.email)}</b></p><p class="sub">${T('Sinkronisasi cloud belum aktif. Data masih tersimpan di HP ini.','Cloud sync is not active yet. Data is still stored on this phone.')}</p>${auBtn('secondary',"auRun('logout')",T('Keluar','Sign out'))}`,
-login:()=>mail+pass(T('Password','Password'),'current-password')+auBtn('primary',"auRun('login')",T('Masuk','Sign in'))+auBtn('secondary',"auKeep('register')",T('Buat akun baru','Create account'))+auBtn('secondary',"auKeep('forgot')",T('Lupa password','Forgot password')),
+login:()=>mail+pass(T('Password','Password'),'current-password')+`<button type="button" class="au-forgot" onclick="auKeep('forgot')">${T('Lupa password?','Forgot password?')}</button>`+auBtn('primary',"auRun('login')",T('Masuk','Sign in'))+`<div class="au-new"><button type="button" onclick="auKeep('register')">${T('Buat akun baru','Create account')}</button></div>`,
 register:()=>mail+pass(T('Password (minimal 8 karakter)','Password (at least 8 characters)'),'new-password')+auBtn('primary',"auRun('register')",T('Daftar','Sign up'))+back,
 verify:()=>`<p class="sub">${T('Kode dikirim ke','Code sent to')} ${esc(auEmail)}</p>`+code+auBtn('primary',"auRun('verify')",T('Verifikasi','Verify'))+auBtn('secondary',"auRun('resend')",T('Kirim ulang kode','Resend code'))+back,
 forgot:()=>mail+auBtn('primary',"auRun('forgot')",T('Kirim kode','Send code'))+back,
 reset:()=>`<p class="sub">${T('Kode dikirim ke','Code sent to')} ${esc(auEmail)}</p>`+code+pass(T('Password baru','New password'),'new-password')+auBtn('primary',"auRun('reset')",T('Ganti password','Change password'))+back};
-modal(T('Akun','Account'),V[view]())}
+modal(T('Akun','Account'),auTop({login:T('Hai! Yuk, atur uangmu','Hi! Let’s manage your money'),register:T('Buat akun RizyFlow','Create your RizyFlow account'),verify:T('Cek email kamu','Check your email'),forgot:T('Lupa password?','Forgot password?'),reset:T('Buat password baru','Set a new password'),me:T('Kamu sudah masuk','You are signed in')}[view],{login:'Login',register:T('Daftar','Sign up'),verify:T('Verifikasi','Verify'),forgot:T('Lupa password','Forgot password'),reset:T('Password baru','New password'),me:T('Akun','Account')}[view])+`<div class="au-form">${V[view]()}</div>`);
+const md=document.querySelector('#modalroot .modal');md.classList.add('au-pop')}
 function auKeep(v){auEmail=auVal('au-mail').trim();openAccount(v)}
 let auTmp=null;
 async function auRun(a){if(auBusy)return;const T=catL;if(document.getElementById('au-mail'))auEmail=auVal('au-mail').trim();const email=auEmail,password=auVal('au-pass'),token=auVal('au-code').trim();
