@@ -3164,21 +3164,23 @@ async function sySync(){if(syBusy||syStop||!auGet())return;syBusy=true;syState='
   if(!row){if(other&&!syEmpty(local))syState='conflict';else if(syEmpty(local))syState='empty';else await syPush(s)}
   else if(syHash(row.data)===h)syMark(s,row.updated_at,h);
   else if(mine&&m.at===row.updated_at)await syPush(s,row.updated_at);
+  else if((syEmpty(local)||(mine&&m.hash===h))&&syValid(row.data)&&!document.querySelector('.modal:not(.au-pop),.sk-cf'))syApply(s,row);
   else{syRemote=row;syState='conflict'}
  }catch(e){syState=navigator.onLine?'error':'offline'}
  finally{syBusy=false;syPaint()}}
+const syValid=d=>!!d&&Array.isArray(d.accounts)&&Array.isArray(d.tx)&&typeof d.budgets==='object';
+function syApply(s,row){localStorage.setItem(KEY+'-sebelum-pulih',JSON.stringify(state));syStop=true;localStorage.setItem(KEY,JSON.stringify(row.data));syMark(s,row.updated_at,syHash(row.data));location.reload()}
 function syText(){const T=catL,m=syMeta();return {idle:T('Menunggu sinkronisasi.','Waiting to sync.'),busy:T('Menyinkronkan…','Syncing…'),ok:T('Tercadang di cloud ','Backed up ')+(m.at?new Date(m.at).toLocaleString(lang==='en'?'en-GB':'id-ID',{dateStyle:'medium',timeStyle:'short'}):''),empty:T('Belum ada data untuk dicadangkan.','Nothing to back up yet.'),conflict:T('Data di HP ini berbeda dengan cloud. Pilih yang mau dipakai.','This phone and the cloud differ. Choose which to keep.'),offline:T('Offline. Akan dicoba lagi saat online.','Offline. Will retry when online.'),error:T('Gagal sinkron. Coba lagi.','Sync failed. Try again.')}[syState]}
 function syView(){const btn=(c,f,l)=>auBtn(c,f,l);let h=`<p class="sub">${syText()}</p>`;
  if(syState==='conflict'){if(syRemote)h+=`<p class="sub">${catL('Cloud','Cloud')}: ${(syRemote.data.tx||[]).length} ${catL('transaksi','transactions')} · ${catL('HP ini','This phone')}: ${state.tx.length}</p>`+btn('primary','syRestore()',catL('Pulihkan dari cloud','Restore from cloud'));
   h+=btn('secondary','syOverwrite()',catL('Pakai data HP ini','Keep this phone’s data'))}
  else h+=btn('secondary','sySync()',catL('Sinkronkan sekarang','Sync now'));return h}
 function syPaint(){const e=document.getElementById('au-sync');if(e)e.innerHTML=syView()}
-function syRestore(){skConfirm('Pulihkan dari cloud?','Data di HP ini akan diganti dengan data dari cloud.','Pulihkan',()=>{const d=syRemote&&syRemote.data,s=auGet();if(!s||!d||!Array.isArray(d.accounts)||!Array.isArray(d.tx)||typeof d.budgets!=='object')return toast(catL('Data cloud tidak valid.','Invalid cloud data.'),1);
- localStorage.setItem(KEY+'-sebelum-pulih',JSON.stringify(state));syStop=true;localStorage.setItem(KEY,JSON.stringify(d));syMark(s,syRemote?syRemote.updated_at:'',syHash(d));location.reload()})}
+function syRestore(){skConfirm('Pulihkan dari cloud?','Data di HP ini akan diganti dengan data dari cloud.','Pulihkan',()=>{const s=auGet();if(!s||!syRemote||!syValid(syRemote.data))return toast(catL('Data cloud tidak valid.','Invalid cloud data.'),1);syApply(s,syRemote)})}
 function syOverwrite(){skConfirm('Pakai data HP ini?','Cadangan di cloud akan diganti dengan data di HP ini.','Ganti',async()=>{if(syBusy)return;syBusy=true;try{const s=await syToken(),row=(await syRest(s,'?select=updated_at&user_id=eq.'+s.user.id))[0];await syPush(s,row&&row.updated_at)}catch(e){syState='error'}finally{syBusy=false;syPaint()}})}
 const syKick=(ms)=>{clearTimeout(syTimer);syTimer=setTimeout(sySync,ms)};
 const sySave=save;save=function(){if(syStop)return;sySave();if(auGet())syKick(3000)};
 addEventListener('online',()=>syKick(500));document.addEventListener('visibilitychange',()=>syKick(document.hidden?0:1000));
-syKick(1500);
+syKick(1500);setInterval(()=>{if(!document.hidden)sySync()},30000);
 </script>
 <script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
