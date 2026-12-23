@@ -2114,7 +2114,7 @@ lunas:'<circle cx="12" cy="12" r="9"/><path class="ac" d="m8 12.5 3 3 5-6"/>',
 users:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.4-3 2.6-4.5 5.5-4.5s5.1 1.5 5.5 4.5"/><path class="ac" d="M16 5.8a3 3 0 0 1 0 5.4M18 14.8c1.6.5 2.6 1.9 2.9 4.2"/>'});
 function icon(n){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||P.card}</svg>`}
 const TABS=['home','transactions','budget','reports'];let shown=null,dir=1,busy=0,pulse=0,flash=null,tl=null;const pv={},pw={},gone=new Set(),RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function go(tab){if(tab===current||busy)return;dir=TABS.indexOf(tab)>TABS.indexOf(current)?1:-1;let p=document.querySelector&&document.querySelector('.page'),done=()=>{if(current==='transactions'){txf='';txt=''}current=tab;render();window.scrollTo(0,0);busy=0};let rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&document.startViewTransition){busy=1;try{document.startViewTransition(done).finished.finally(()=>{busy=0})}catch(e){busy=0;done()}}else if(p&&!rm){busy=1;p.style.setProperty('--d2',(-dir*44)+'px');p.classList.add('out');setTimeout(done,110)}else done()}
+function go(tab){if(tab===current||busy)return;dir=TABS.indexOf(tab)>TABS.indexOf(current)?1:-1;document.documentElement.style.setProperty('--vtx',dir*30+'px');let p=document.querySelector&&document.querySelector('.page'),done=()=>{if(current==='transactions'){txf='';txt=''}current=tab;render();window.scrollTo(0,0);busy=0};let rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&document.startViewTransition){busy=1;try{document.startViewTransition(done).finished.finally(()=>{busy=0})}catch(e){busy=0;done()}}else if(p&&!rm){busy=1;p.style.setProperty('--d2',(-dir*44)+'px');p.classList.add('out');setTimeout(done,110)}else done()}
 function syncNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===current));let n=document.getElementById('ind');n.style.transform=`translateX(${TABS.indexOf(current)*100}%)`;if(n._t&&n._t!==current&&!RM()){n.classList.remove('mv');void n.offsetWidth;n.classList.add('mv')}n._t=current}
 function money(n){return `<span class="cur">Rp</span>${_nfM.format(Math.round(n||0))}`}
 /* helper animasi */
@@ -3183,42 +3183,90 @@ const sySave=save;save=function(){if(syStop)return;sySave();if(auGet())syKick(30
 addEventListener('online',()=>syKick(500));document.addEventListener('visibilitychange',()=>syKick(document.hidden?0:1000));
 syKick(1500);setInterval(()=>{if(!document.hidden)sySync()},30000);
 </script>
-<script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
-.aiw{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border-radius:28px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:10px;color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;animation:aiin .35s var(--e)}
-.aiw>*{width:100%;max-width:640px;margin-inline:auto}
-.aiw.full{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;background:var(--bg)}
-.aiw header{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}.aiw.full header{padding-top:calc(var(--sat) + 10px)}
-.aiw header b{flex:1;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--orange)}
-.aiw header b:after{content:"";display:block;width:30px;height:4px;border-radius:9px;background:var(--teal)}
-.aiw button{font:inherit;cursor:pointer;border:0;background:var(--card);color:var(--ink);box-shadow:var(--sh);transition:transform .2s var(--spring)}
-.aiw button:active{transform:scale(.93)}
-#aix,#aic{width:40px;height:40px;flex:none;border-radius:50%;font-size:16px}
-.full .ail{flex:1;max-height:none}.ail{max-height:38vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:16px 18px}
-.ail p{margin:0;flex:none;position:relative;padding-left:40px;min-height:28px;font-size:15px;font-weight:500;line-height:1.65;white-space:pre-wrap}
-.ail p:not(.me):before{content:"";position:absolute;left:0;top:-2px;width:32px;height:32px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23DDF7F5%22/%3E%3Cpath%20d%3D%22M5%206l8%205h6l8-5-1%2012-10%209-10-9z%22%20fill%3D%22%23FF8500%22/%3E%3Cpath%20d%3D%22M6%2018l7%201%203%208zM26%2018l-7%201-3%208z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M7%209l4%203-3%202zM25%209l-4%203%203%202z%22%20fill%3D%22%23FFDCC6%22/%3E%3Ccircle%20cx%3D%2211.8%22%20cy%3D%2217%22%20r%3D%221.6%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2220.2%22%20cy%3D%2217%22%20r%3D%221.6%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2225%22%20r%3D%222%22%20fill%3D%22%23141414%22/%3E%3C/svg%3E") center/contain no-repeat}
-.ail p.me{align-self:flex-end;max-width:82%;padding:11px 16px;border-radius:22px 22px 6px 22px;background:var(--orange);color:#141414;font-weight:700}
-.ail p.new{animation:aiin .4s var(--e) both}
-.ail p.typing{display:flex;gap:5px;align-items:center}
-.typing i{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:aidot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-.aic{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 10px;flex:none}.aiw .aic button{white-space:nowrap;border-radius:99px;padding:10px 14px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
-.full .aif{display:flex}.aif{display:none;padding:0 14px calc(var(--sab) + 12px)}
-.aib{display:flex;flex:1;gap:8px;padding:6px 6px 6px 16px;border-radius:99px;border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,var(--orange),var(--teal)) border-box}
-.aib input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif}
-.aiw #ais{width:44px;height:44px;flex:none;border-radius:50%;background:var(--teal);color:#141414;font-size:20px;font-weight:800}
-.ail .ai-msg{position:relative;padding-left:40px;min-height:28px;font-size:15px;font-weight:500;line-height:1.7;overflow-wrap:anywhere}
-.ail .ai-msg:before{content:"";position:absolute;left:0;top:0;width:32px;height:32px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23DDF7F5%22/%3E%3Cpath%20d%3D%22M5%206l8%205h6l8-5-1%2012-10%209-10-9z%22%20fill%3D%22%23FF8500%22/%3E%3Cpath%20d%3D%22M6%2018l7%201%203%208zM26%2018l-7%201-3%208z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E") center/contain no-repeat}
-.ail .ai-msg>*{margin:0 0 9px}.ail .ai-msg>*:last-child{margin-bottom:0}
-.ail .ai-msg strong{font-weight:800}.ail .ai-msg em{font-style:italic}
-.ail .ai-msg code{font-family:ui-monospace,monospace;font-size:.9em;background:var(--soft,var(--line));padding:2px 5px;border-radius:5px}
-.ail .ai-msg ul,.ail .ai-msg ol{padding-left:21px;margin-top:5px}
-.ail .ai-msg li{padding-left:2px;margin:3px 0}
-.ail .ai-msg h1,.ail .ai-msg h2,.ail .ai-msg h3{font-size:1.04em;line-height:1.4;font-weight:800;margin:4px 0 8px}
-.ail .ai-msg hr{border:0;border-top:1px solid var(--line);margin:10px 0}
-.ail .ai-msg p{padding:0;min-height:0;font-size:inherit;line-height:inherit;white-space:normal}
-.ail .ai-msg p:before{display:none}
-@keyframes aiin{from{opacity:0;transform:translateY(14px)}}
-@keyframes aidot{30%{transform:translateY(-5px)}}
-@media(prefers-reduced-motion:reduce){.aiw,.aiw *{animation:none!important;transition:none!important}}
+<script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style id="ai-css">
+.aiw{position:fixed;left:0;right:0;top:0;height:100%;z-index:60;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;animation:aiopen .42s var(--e) both;contain:layout style}
+.aiw.out{animation:aiclose .24s ease-in both;pointer-events:none}
+.aiw:before{content:"";position:absolute;left:0;right:0;top:0;height:300px;pointer-events:none;background:radial-gradient(120% 90% at 15% 0,color-mix(in srgb,var(--teal) 30%,transparent),transparent 62%),radial-gradient(90% 70% at 100% 0,color-mix(in srgb,var(--orange) 17%,transparent),transparent 65%)}
+.aiw>*{position:relative;width:100%;max-width:560px;margin-inline:auto;box-sizing:border-box}
+.aiw button{font:inherit;color:inherit;border:0;cursor:pointer}
+.aih{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 12px) 16px 10px}
+.aiav{position:relative;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;isolation:isolate}
+.aiav:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--teal),var(--lime),var(--orange),var(--teal));animation:aispin 5s linear infinite;z-index:-1}
+.aiav:after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:var(--card);z-index:-1}
+.aiav svg{width:64%;height:64%}
+.aiw.busy .aiav:before{animation-duration:1s}
+.ait b{display:block;font-size:17px;font-weight:800;letter-spacing:-.4px;line-height:1.25}
+.ait small{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+.ait small:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+.ail{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:14px 16px 8px}
+.ail>*{flex:none}
+.aiw .me{align-self:flex-end;max-width:84%;margin:0;padding:13px 17px;border-radius:24px 24px 8px 24px;background:linear-gradient(140deg,var(--orange),var(--orange-l));color:#141414;font-size:14.5px;font-weight:700;line-height:1.55;box-shadow:0 14px 24px -16px color-mix(in srgb,var(--orange) 90%,#000);white-space:pre-wrap;overflow-wrap:anywhere}
+.aiw .bot{align-self:stretch;margin:0;padding:16px 18px;border-radius:8px 24px 24px 24px;background:var(--card);box-shadow:0 1px 2px #1014140a,0 16px 30px -22px #10141466;font-size:14.5px;font-weight:500;line-height:1.75;overflow-wrap:anywhere}
+.aiw .bot>*{margin:0 0 9px}.aiw .bot>:last-child{margin-bottom:0}.aiw .bot p{padding:0}.aiw .bot ul,.aiw .bot ol{padding-left:20px}.aiw .bot li{margin:4px 0}.aiw .bot li::marker{color:var(--teal-d)}.aiw .bot h1,.aiw .bot h2,.aiw .bot h3{font-size:1.06em;line-height:1.4;font-weight:800}.aiw .bot hr{border:0;border-top:1px solid var(--line)}.aiw .bot code{font-family:ui-monospace,monospace;font-size:.9em;background:var(--line);padding:2px 5px;border-radius:5px}
+.aiw .bot strong{font-weight:800}
+.aiw .bot b.rp{font-weight:800;white-space:nowrap;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--teal) 38%,transparent) 0)}
+.aiw .new{animation:aiup .46s var(--e) both}
+.aiw .me.new{transform-origin:100% 100%;animation:aipop .42s var(--spring) both}
+.aiw .new .wd{animation:aiword .4s ease-out both;animation-delay:calc(.1s + var(--i)*22ms)}
+.aiw .err{display:flex;gap:13px;align-items:flex-start;padding:16px;border-radius:24px;background:color-mix(in srgb,var(--orange) 11%,var(--card));white-space:normal}
+.aiw .err i{flex:none;width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:var(--orange);color:#141414;font:800 19px/1 system-ui}
+.aiw .err b{display:block;font-size:14.5px;font-weight:800}.aiw .err span{display:block;font-size:13px;line-height:1.55;opacity:.75}
+.aiw .act{margin-top:10px;padding:10px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800}
+.think{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:700;color:var(--muted)}
+.think u{display:flex;align-items:center;gap:4px;height:22px;text-decoration:none}
+.think u i{width:4px;height:22px;border-radius:4px;background:var(--teal);animation:aiwave .9s ease-in-out infinite}
+.think u i:nth-child(2){animation-delay:.12s;background:var(--lime)}.think u i:nth-child(3){animation-delay:.24s;background:var(--orange)}.think u i:nth-child(4){animation-delay:.36s}
+.aihero{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:6px 0}
+.aihero .aiav{width:92px;height:92px;animation:aipop .6s var(--spring) both}
+.aihero .aiav:after{inset:4px}
+.aihero h2{margin:18px 0 4px;font-size:25px;font-weight:800;letter-spacing:-.8px;animation:aiup .5s var(--e) .08s both}
+.aihero>p{margin:0;font-size:13.5px;font-weight:500;color:var(--muted);animation:aiup .5s var(--e) .12s both}
+.aig{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:24px}
+.aiw .aig button{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:15px;min-height:112px;text-align:left;border-radius:24px;background:var(--card);box-shadow:0 1px 2px #1014140a,0 18px 30px -24px #10141480;font-size:13.5px;font-weight:800;line-height:1.35;animation:aiup .5s var(--e) both;animation-delay:calc(.16s + var(--i)*60ms);transition:transform .2s var(--spring)}
+.aig i{width:34px;height:34px;border-radius:13px;display:grid;place-items:center;color:#141414;background:var(--c)}
+.aig i svg{width:20px;height:20px;--ac:#141414}
+.aic{display:flex;gap:8px;overflow-x:auto;padding:6px 16px 10px;flex:none;scrollbar-width:none}.aic::-webkit-scrollbar{display:none}
+.aiw.noq .aic{display:none}
+.aiw .aic button{flex:none;white-space:nowrap;border-radius:99px;padding:10px 15px;font-size:12.5px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.aif{padding:4px 14px calc(var(--sab) + 14px)}
+.aib{display:flex;align-items:center;gap:8px;padding:7px 7px 7px 20px;border-radius:30px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 18px 34px -20px #10141473;transition:box-shadow .25s}
+.aib:focus-within{box-shadow:inset 0 0 0 2px var(--teal),0 18px 36px -18px color-mix(in srgb,var(--teal) 80%,transparent)}
+.aib input{flex:1;min-width:0;height:44px;border:0;outline:0;background:none;color:var(--ink);font:600 14.5px "Plus Jakarta Sans",system-ui,sans-serif}
+.aiw #ais{width:46px;height:46px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--teal);color:#141414;transition:transform .35s var(--spring),opacity .2s}
+.aiw #ais:disabled{opacity:.35;transform:scale(.82)}
+.aiw #ais svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.aiw button:active{transform:scale(.95)!important}
+html.aimo,html.aimo body{overflow:hidden}
+.aihbtn{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--card);box-shadow:inset 0 0 0 1px var(--line),0 8px 16px -10px #10141466}
+.aihbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ait{flex:1;min-width:0}
+/* jendela mini (bawaan) */
+.aiw.mini{position:relative;top:auto;height:auto;z-index:auto;margin-bottom:10px;overflow:hidden;background:var(--card);border-radius:26px;box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px #10141473;animation:aiup .36s var(--e) both}
+.aiw.mini.out{animation:aiclose .22s ease-in both}
+.aiw.mini:before{height:96px}
+.mini .aih{padding:12px 12px 4px 14px;gap:10px}
+.mini .aih .aiav{width:36px;height:36px}
+.mini .ait b{font-size:15px}.mini .ait small{font-size:11px}
+.mini .ail{flex:none;max-height:32vh;overscroll-behavior:auto;gap:10px;padding:10px 12px}
+.aiw.mini .me{padding:10px 14px;font-size:13.5px;border-radius:19px 19px 6px 19px;box-shadow:none}
+.aiw.mini .bot{padding:12px 14px;font-size:13.5px;line-height:1.65;border-radius:6px 19px 19px 19px;background:var(--bg);box-shadow:none}
+.aiw.mini .err{padding:12px;gap:10px;border-radius:19px;background:color-mix(in srgb,var(--orange) 11%,var(--card))}
+.aiw.mini .err i{width:30px;height:30px;border-radius:11px;font-size:16px}
+.mini .err b{font-size:13.5px}.mini .err span{font-size:12px}
+.mini .think .aiav{width:30px;height:30px}
+.mini .aihero{margin:0;padding:2px 0}.mini .aihero .aiav,.mini .aihero h2,.mini .aihero .aig{display:none}
+.mini .aihero>p{font-size:13px}
+.mini .aic{padding:2px 12px 12px}.aiw.mini.noq .aic{display:flex}
+.mini .aif{display:none}
+.mini .aic button{padding:8px 13px;font-size:12px}
+@keyframes aiopen{from{opacity:0;transform:translateY(48px) scale(.97)}}
+@keyframes aiclose{to{opacity:0;transform:translateY(40px)}}
+@keyframes aiup{from{opacity:0;transform:translateY(16px)}}
+@keyframes aipop{from{opacity:0;transform:scale(.7)}}
+@keyframes aiword{from{opacity:0}}
+@keyframes aispin{to{transform:rotate(1turn)}}
+@keyframes aiwave{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+@media(prefers-reduced-motion:reduce){.aiw,.aiw *,.aiw :before{animation:none!important;transition:none!important}}
 </style>
 <script>
 (()=>{const OK='rizyflow-ai-ok-v2';let hist=[],busy=false,open=false,pending='';
@@ -3255,31 +3303,94 @@ if((m=s.match(/^\d+[.)]\s+(.+)$/))){flushPara();if(!list||list.type!=='ol'){flus
 flushList();para.push(s)}
 flushPara();flushList();return root;
 }
-function draw(){const l=$('ail');if(!l)return;l.textContent='';
-const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';l.appendChild(p)};
-if(!hist.length)add('Hai! Aku Rizy 👋 Mau cek saldo, pengeluaran, atau budget?','new');
-hist.forEach(m=>{const c=(m.role==='me'?'me':'')+(m.seen?'':' new');if(m.role==='me')add(m.text,c);else{const node=aiMarkdown(m.text);if(m.seen===0)node.classList.add('new');l.appendChild(node)}m.seen=1});
-if(busy){add('','typing new');l.lastChild.innerHTML='<i></i><i></i><i></i>';l.lastChild.setAttribute('aria-label','Rizy sedang mengetik')}l.scrollTop=l.scrollHeight}
-function show(full){const inp=$('qa');if(!inp)return;let w=$('aiw');
-if(!w){w=document.createElement('div');w.id='aiw';w.className='aiw';w.innerHTML='<header><b>RizyFlow AI</b><button id="aix" aria-label="Perbesar">⤢</button><button id="aic" aria-label="Tutup">✕</button></header><div class="ail" id="ail" aria-live="polite"></div><div class="aic" id="aie"></div><div class="aif"><div class="aib"><input id="aiq" placeholder="Tanya apa saja soal uangmu" aria-label="Pertanyaan" maxlength="500"><button id="ais" aria-label="Kirim">↑</button></div></div>';
-inp.closest('.qa').before(w);$('aic').onclick=()=>history.back();$('aix').onclick=()=>{w.classList.toggle('full');draw()};
-const go=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=go;$('aiq').onkeydown=e=>{if(e.key==='Enter')go()};
-['Boros di mana bulan ini?','Sisa jajan hari ini?','Saran budget?'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
-if(!open){history.pushState({ai:1},'');open=true}}
-if(full)w.classList.add('full');draw();w.scrollIntoView({block:'nearest'})}
-addEventListener('popstate',()=>{const w=$('aiw');if(w)w.remove();open=false});
+const FOX='<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="#FF8500" d="M3 5l8 5h10l8-5-1 13-12 11L4 18z"/><path fill="#fff" d="M7 18l6 1 3 6 3-6 6-1-9 11z"/><path fill="#141414" d="M10 14h3v3h-3zM19 14h3v3h-3z"/></svg>';
+const SVG=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+const IDEAS=[['Boros di mana bulan ini?','chart','var(--peach)'],['Sisa jajan hari ini?','spark','var(--lime)'],['Saran budget?','shield','var(--teal)'],['Cukup sampai akhir bulan?','history','var(--lav)']];
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+/* Jawaban AI: Markdown dari aiMarkdown(), lalu nominal dirapikan & ditebalkan (hanya lewat textContent) */
+function botMsg(text,anim){
+ const n=aiMarkdown(String(text||'').replace(/^(\s*)\*\s+/gm,'$1- ').replace(/\s*(?=Saran praktis:)/,'\n\n'));n.className='ai-msg bot'+(anim?' new':'');
+ const nodes=[],tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);while(tw.nextNode())if(!tw.currentNode.parentElement.closest('code'))nodes.push(tw.currentNode);
+ let i=0;
+ nodes.forEach(node=>{const f=document.createDocumentFragment();
+  node.nodeValue.replace(/(Rp\s?)?(?<![\d.,])(\d{4,})(?!\d|[.,]\d)/g,(x,r,d)=>!r&&/^20\d\d$/.test(d)?x:'Rp '+Number(d).toLocaleString('id-ID')).split(/(-?Rp\s?\d[\d.]*\d|-?Rp\s?\d|\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){f.append(w);return}
+   const money=/^-?Rp\s?\d/.test(w),e=el(money?'b':'span',(money?'rp':'')+(anim?' wd':''),w.replace(/^(-?)Rp\s?/,'$1Rp\u00a0'));if(anim)e.style.setProperty('--i',Math.min(i++,60));f.append(e)});
+  node.replaceWith(f)});
+ return n}
+function errCard(m){const c=el('div','bot err'+(m.seen?'':' new')),d=el('div');c.append(el('i','','!'),d);
+ const lim=m.code==='limit';d.append(el('b','',lim?'Jatah tanya hari ini habis':m.code==='login'?'Masuk dulu, ya':'Belum bisa dijawab'),el('span','',lim?'Kamu sudah pakai 30 pertanyaan. Jatahnya terisi lagi jam 07.00 WIB. Sementara itu, cek ringkasannya di Laporan.':m.text));
+ if(lim||m.code==='login'){const b=el('button','act',lim?'Buka Laporan':'Masuk');b.onclick=()=>{const login=m.code==='login';close(()=>login?openAccount('login'):go('reports'))};d.append(b)}
+ return c}
+function draw(){const l=$('ail');if(!l)return;const w=$('aiw');l.textContent='';
+ w.classList.toggle('noq',!hist.length&&!busy);w.classList.toggle('busy',busy);$('aist').textContent=busy?'Lagi mikir…':'Siap bantu soal uangmu';$('ais').disabled=busy||!$('aiq').value.trim();
+ if(!hist.length&&!busy){const h=el('div','aihero'),av=el('div','aiav'),g=el('div','aig');av.innerHTML=FOX;
+  h.append(av,el('h2','','Halo, '+(state.name||'Rizy')+'!'),el('p','','Tanya apa saja, aku baca dari catatanmu.'),g);
+  IDEAS.forEach(([q,ic,c],i)=>{const b=el('button'),k=el('i');k.style.setProperty('--c',c);k.innerHTML=icon(ic);b.style.setProperty('--i',i);b.append(k,el('span','',q));b.onclick=()=>{if(!busy)ask(q)};g.append(b)});l.append(h);return}
+ let last;
+ hist.forEach(m=>{if(m.role==='me')last=el('p','me'+(m.seen?'':' new'),m.text);else if(m.err)last=errCard(m);else last=botMsg(m.text,!m.seen);l.append(last);m.seen=1});
+ if(busy){last=el('div','think new');last.innerHTML='<div class="aiav">'+FOX+'</div><u><i></i><i></i><i></i><i></i></u><span>Rizy lagi ngitung</span>';l.append(last)}
+ /* mode mini: geser halaman supaya kolom tanya tidak tertutup menu bawah */
+ const q=$('qa'),nv=$('nav');if(w.classList.contains('mini')&&q&&nv)requestAnimationFrame(()=>{const d=q.closest('.qa').getBoundingClientRect().bottom+12-nv.getBoundingClientRect().top;if(d>0)window.lenis?lenis.scrollTo(scrollY+d):scrollBy({top:d,behavior:'smooth'})});
+ /* jawaban panjang dibaca dari awal */
+ if(last)l.scrollTo({top:!busy&&last.classList.contains('bot')?Math.min(last.offsetTop-12,l.scrollHeight):l.scrollHeight,behavior:'smooth'})}
+function fit(){const w=$('aiw'),v=window.visualViewport;if(w&&v&&!w.classList.contains('mini')){w.style.height=v.height+'px';w.style.top=v.offsetTop+'px'}}
+if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
+let after=null;
+function close(then){after=then||null;history.back()}
+/* mini = kartu di atas Catat cepat; penuh = dipindah ke body supaya tidak terpotong halaman */
+function setSize(full){const w=$('aiw');if(!w)return;const q=$('qa');
+ if(!full&&!q)return close();
+ w.classList.toggle('mini',!full);if(full)document.body.append(w);else q.closest('.qa').before(w);
+ document.documentElement.classList.toggle('aimo',full);window.lenis&&(full?lenis.stop():lenis.start());
+ const x=$('aix');x.innerHTML=SVG(full?'M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6':'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7');x.setAttribute('aria-label',full?'Perkecil':'Perbesar');
+ if(full)fit();else{w.style.height=w.style.top='';w.scrollIntoView({block:'nearest'})}}
+function show(){let w=$('aiw');
+ if(w&&w.classList.contains('out')){w.remove();w=null}
+ if(!w){const q=$('qa');w=el('div','aiw mini');w.id='aiw';w.setAttribute('role','dialog');w.setAttribute('aria-label','RizyFlow AI');
+  w.innerHTML='<header class="aih"><div class="aiav">'+FOX+'</div><div class="ait"><b>RizyFlow AI</b><small id="aist"></small></div><button type="button" class="aihbtn" id="aix"></button><button type="button" class="aihbtn" id="aic" aria-label="Tutup">'+SVG('M6 6l12 12M18 6L6 18')+'</button></header><div class="ail" id="ail" aria-live="polite" data-lenis-prevent></div><div class="aic" id="aie"></div><div class="aif"><div class="aib"><input id="aiq" placeholder="Tanya soal uangmu" aria-label="Pertanyaan" autocomplete="off" enterkeyhint="send"><button type="button" id="ais" aria-label="Kirim" disabled>'+SVG('M12 19V5M6 11l6-6 6 6')+'</button></div></div>';
+  if(q)q.closest('.qa').before(w);else document.body.append(w);
+  $('aic').onclick=()=>close();$('aix').onclick=()=>{setSize($('aiw').classList.contains('mini'));draw()};
+  const send=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=send;$('aiq').onkeydown=e=>{if(e.key==='Enter')send()};$('aiq').oninput=()=>{$('ais').disabled=busy||!$('aiq').value.trim()};
+  IDEAS.forEach(([t])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
+  if(!open){history.pushState({ai:1},'');open=true}setSize(!q)}
+ draw()}
+addEventListener('popstate',()=>{const w=$('aiw');open=false;document.documentElement.classList.remove('aimo');window.lenis&&lenis.start();if(w){w.classList.add('out');setTimeout(()=>w.classList.contains('out')&&w.remove(),240)}const f=after;after=null;f&&setTimeout(f,60)});
 async function ask(q){
-if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');l.textContent='';const p=document.createElement('p');p.textContent='Pertanyaan dan konteks keuangan (rekening, transaksi terbaru, budget, target tabungan, utang/piutang, dan Saku) dikirim ke penyedia AI yang aktif. Jangan sertakan data rahasia. Periksa kebijakan privasi penyedia AI.';const b=document.createElement('button');b.textContent='Saya setuju';b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};l.append(p,b);return}
+if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');$('aiw').classList.remove('noq');l.textContent='';const p=el('div','bot new');p.textContent='Pertanyaan dan konteks keuangan (rekening, transaksi terbaru, budget, target tabungan, utang/piutang, dan Saku) dikirim ke penyedia AI yang aktif. Jangan sertakan data rahasia. Periksa kebijakan privasi penyedia AI.';const b=el('button','act','Saya setuju');b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};p.append(el('br'),b);l.append(p);return}
 show();let s=null;try{s=await syToken()}catch{}
-if(!s){hist.push({role:'ai',text:'Masuk ke akun dulu untuk memakai AI.'});draw();openAccount('login');return}
+if(!s){hist.push({role:'me',text:q},{role:'ai',err:1,code:'login',text:'Masuk ke akun dulu untuk memakai AI.'});draw();return}
 hist.push({role:'me',text:q});busy=true;draw();let t;
 try{const r=await fetch(SB_URL+'/functions/v1/rizy-ai',{method:'POST',signal:AbortSignal.timeout(30000),headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({messages:hist.filter(m=>!m.err).slice(-8),data:data()})}),j=await r.json();
-t=j.text?{role:'ai',text:j.text}:{role:'ai',err:1,text:j.error==='limit'?'Batas 30 pertanyaan hari ini sudah habis.':j.error==='login'?'Sesi habis, masuk lagi ya.':'AI belum bisa menjawab. Coba lagi sebentar.'}}
+t=j.text?{role:'ai',text:j.text}:{role:'ai',err:1,code:j.error,text:j.error==='login'?'Sesi habis, masuk lagi ya.':'AI belum bisa menjawab. Coba lagi sebentar.'}}
 catch{t={role:'ai',err:1,text:'Tidak bisa terhubung. Cek internet kamu.'}}
 hist.push(t);busy=false;draw()}
-const read=window.qaRead;window.qaRead=function(){const i=$('qa'),v=i.value.trim();if(v&&isAsk(v)){i.value='';$('qab').disabled=true;if(!busy)ask(v)}else read()};
+const read=window.qaRead;window.qaRead=function(){const i=$('qa'),v=i.value.trim();if(v&&isAsk(v)){i.value='';$('qab').disabled=true;if(!busy)ask(v)}else{/* mencatat transaksi = mini chat ditutup, Catat cepat tetap yang utama */const w=$('aiw');if(v&&w&&w.classList.contains('mini'))close();read()}};
 document.addEventListener('input',e=>{if(e.target.id==='qa')$('qab').textContent=isAsk(e.target.value)?'Tanya':'Baca'});
-document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show(true)});
+document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 })();
 </script>
+<style id="lux-css">
+/* header solid: isi halaman tidak lagi tembus */
+.gh:before{background:var(--bg)!important;opacity:1!important}
+.card,.list,.sheet{box-shadow:0 1px 2px #1014140a,0 20px 38px -28px #10141461}
+/* kartu saldo */
+.bal{box-shadow:inset 0 1px 0 #ffffff80,inset 0 0 0 1px #ffffff2e,0 26px 40px -24px color-mix(in srgb,var(--orange) 85%,#000)!important}
+.bal:before{animation:luxorb 9s ease-in-out infinite alternate}
+.fchip{box-shadow:inset 0 0 0 1px #ffffff47}
+.qa-i svg{animation:luxtwinkle 3.2s ease-in-out infinite}
+.qh .ai{padding:9px 15px;border-radius:99px;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--teal) 55%,transparent),0 10px 18px -12px var(--teal)}
+.nav{box-shadow:0 2px 6px #1014140d,0 24px 44px -18px #1014146b!important}
+.nav .ind{box-shadow:inset 0 1px 0 #ffffff99,0 10px 18px -10px #10141466}
+.tx,.acc,.cat,.dbc{transition:transform .25s var(--spring)}
+.tx:active,.acc:active,.cat:active{transform:scale(.975)}
+/* pindah tab: geser searah tab tujuan */
+@media(prefers-reduced-motion:no-preference){
+::view-transition-old(root){animation:luxout .18s ease-in both}
+::view-transition-new(root){animation:luxin .38s cubic-bezier(.16,1,.3,1) both}}
+@keyframes luxout{to{opacity:0;transform:translateX(calc(var(--vtx,30px)*-.6))}}
+@keyframes luxin{from{opacity:0;transform:translateX(var(--vtx,30px))}}
+@keyframes luxorb{to{transform:translate(-46px,34px) scale(1.14)}}
+@keyframes luxtwinkle{50%{transform:scale(1.18) rotate(18deg)}}
+@media(prefers-reduced-motion:reduce){.bal:before,.qa-i svg{animation:none}}
+</style>
 </body></html>
