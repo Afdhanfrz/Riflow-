@@ -3210,12 +3210,23 @@ syKick(1500);setInterval(()=>{if(!document.hidden)sySync()},30000);
 @media(prefers-reduced-motion:reduce){.aiw,.aiw *{animation:none!important;transition:none!important}}
 </style>
 <script>
-(()=>{const OK='rizyflow-ai-ok';let hist=[],busy=false,open=false,pending='';
+(()=>{const OK='rizyflow-ai-ok-v2';let hist=[],busy=false,open=false,pending='';
 const $=i=>document.getElementById(i);
 const isAsk=v=>{const s=v.trim().toLowerCase();return /\?$/.test(s)||/^(apa|berapa|gimana|bagaimana|kenapa|mengapa|apakah|bisakah|bolehkah|saran|analisis|analisa|rekomendasi|tolong|how|what|why)\b/.test(s)||(!/\d/.test(s)&&/\b(boros|hemat|cukup|saran|analisis|rekomendasi)\b/.test(s))};
-function data(){const sum=(a,t)=>a.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0),m=monthTx(0),p=monthTx(1),cat={};m.filter(x=>x.type==='expense').forEach(x=>cat[x.category]=(cat[x.category]||0)+x.amount);
-let saku=null;try{saku=skData().eng.ver.amount}catch{}
-const n=new Date();return{hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),masukBulanIni:sum(m,'income'),keluarBulanIni:sum(m,'expense'),masukBulanLalu:sum(p,'income'),keluarBulanLalu:sum(p,'expense'),keluarPerKategori:cat,budgetPerKategori:state.budgets,uangSakuHarian:saku}}
+function data(){
+const n=new Date(),today=ymd(n),month=today.slice(0,7),fmtMonth=o=>{let d=new Date(n.getFullYear(),n.getMonth()-o,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const sum=(a,k)=>a.filter(x=>x.type===k).reduce((v,x)=>v+(Number(x.amount)||0),0),monthRows=o=>state.tx.filter(x=>String(x.date||'').startsWith(fmtMonth(o)));
+const accounts=state.accounts.map(a=>({id:a.id,name:a.name,balance:Number(a.balance)||0}));
+const txSorted=state.tx.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(Number(b.id)||0)-(Number(a.id)||0));
+const recent=txSorted.slice(0,120).map(t=>({date:t.date,type:t.type,amount:Number(t.amount)||0,category:t.category||'',account:accounts.find(a=>a.id===t.account)?.name||t.accountName||'Tidak diketahui',to:t.type==='transfer'?(accounts.find(a=>a.id===t.to)?.name||t.to||''):'',note:String(t.note||'').slice(0,100),debtId:t.debtId||null}));
+const monthly=Array.from({length:6},(_,o)=>{const rows=monthRows(o);return{month:fmtMonth(o),income:sum(rows,'income'),expense:sum(rows,'expense'),transfer:sum(rows,'transfer'),adjustment:sum(rows,'adjust')}});
+const budgets=Object.entries(state.budgets||{}).map(([category,limit])=>{const spent=state.tx.filter(t=>t.type==='expense'&&t.category===category&&String(t.date||'').startsWith(month)).reduce((v,t)=>v+(Number(t.amount)||0),0);return{category,limit:Number(limit)||0,spent,remaining:(Number(limit)||0)-spent,percent:Number(limit)>0?Math.round(spent/Number(limit)*100):null}});
+const savings=Object.entries(state.savings||{}).map(([name,target])=>({name,target:Number(target)||0,kind:'target_virtual',note:'Target virtual, bukan saldo rekening terpisah.'}));
+const debts=(state.debts||[]).map(d=>{const paid=state.tx.filter(t=>t.debtId===d.id).reduce((v,t)=>v+(Number(t.amount)||0),0),remaining=Math.max(0,(Number(d.amount)||0)-paid);return{kind:d.kind==='debt'?'utang':'piutang',name:d.name,amount:Number(d.amount)||0,paid,remaining,date:d.date||'',due:d.due||null,status:remaining<=0?'lunas':d.due&&d.due<today?'terlambat':paid>0?'sebagian':'belum dibayar',note:String(d.note||'').slice(0,100)}});
+let saku=null;try{const D=skData(),T=D&&D.eng&&D.eng.today;if(D&&D.eng)saku={account:D.acc?.name||D.eng.ver.account,categories:D.eng.ver.cats,dailyAllowance:D.eng.ver.amount,today:T?{date:today,budget:T.budget,spent:T.spent,remaining:T.remaining,rolledOut:T.rolledOut,releasedOut:T.releasedOut,claimed:T.claimed}:null,monthlyBudget:D.bud?.limit??null,monthlySpent:D.bud?.spentAll??null,freeBudget:D.bud?.free??null}}catch{}
+const cur=monthRows(0),prev=monthRows(1),currentExpenseByCategory={};cur.filter(t=>t.type==='expense').forEach(t=>currentExpenseByCategory[t.category]=(currentExpenseByCategory[t.category]||0)+(Number(t.amount)||0));
+return{currency:'IDR',today,month,hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),accounts,summary:{incomeThisMonth:sum(cur,'income'),expenseThisMonth:sum(cur,'expense'),transferThisMonth:sum(cur,'transfer'),incomeLastMonth:sum(prev,'income'),expenseLastMonth:sum(prev,'expense'),expenseByCategoryThisMonth:currentExpenseByCategory,transactionCount:state.tx.length},monthly,budgets,savings,debts,saku,recentTransactions:recent,transactionHistoryNote:'Daftar transaksi yang disertakan adalah maksimal 120 transaksi terbaru. Ringkasan bulanan mencakup 6 bulan terakhir.'}
+}
 function draw(){const l=$('ail');if(!l)return;l.textContent='';
 const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';l.appendChild(p)};
 const rp=t=>t.replace(/(Rp\s?)?(?<![\d.,])(\d{4,})(?![\d.,])/g,(x,r,n)=>!r&&/^20\d\d$/.test(n)?x:'Rp '+Number(n).toLocaleString('id-ID'));
@@ -3231,11 +3242,11 @@ if(!open){history.pushState({ai:1},'');open=true}}
 if(full)w.classList.add('full');draw();w.scrollIntoView({block:'nearest'})}
 addEventListener('popstate',()=>{const w=$('aiw');if(w)w.remove();open=false});
 async function ask(q){
-if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');l.textContent='';const p=document.createElement('p');p.textContent='Pertanyaanmu dan ringkasan angka (saldo, pemasukan, pengeluaran, budget per kategori, saku) dikirim ke Google Gemini atau Groq. Di paket gratis, Google bisa memakai dan meninjaunya. Jangan tulis data rahasia.';const b=document.createElement('button');b.textContent='Saya setuju';b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};l.append(p,b);return}
+if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');l.textContent='';const p=document.createElement('p');p.textContent='Pertanyaan dan konteks keuangan (rekening, transaksi terbaru, budget, target tabungan, utang/piutang, dan Saku) dikirim ke penyedia AI yang aktif. Jangan sertakan data rahasia. Periksa kebijakan privasi penyedia AI.';const b=document.createElement('button');b.textContent='Saya setuju';b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};l.append(p,b);return}
 show();let s=null;try{s=await syToken()}catch{}
 if(!s){hist.push({role:'ai',text:'Masuk ke akun dulu untuk memakai AI.'});draw();openAccount('login');return}
 hist.push({role:'me',text:q});busy=true;draw();let t;
-try{const r=await fetch(SB_URL+'/functions/v1/rizy-ai',{method:'POST',signal:AbortSignal.timeout(30000),headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({messages:hist.filter(m=>!m.err).slice(-6),data:data()})}),j=await r.json();
+try{const r=await fetch(SB_URL+'/functions/v1/rizy-ai',{method:'POST',signal:AbortSignal.timeout(30000),headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({messages:hist.filter(m=>!m.err).slice(-8),data:data()})}),j=await r.json();
 t=j.text?{role:'ai',text:j.text}:{role:'ai',err:1,text:j.error==='limit'?'Batas 30 pertanyaan hari ini sudah habis.':j.error==='login'?'Sesi habis, masuk lagi ya.':'AI belum bisa menjawab. Coba lagi sebentar.'}}
 catch{t={role:'ai',err:1,text:'Tidak bisa terhubung. Cek internet kamu.'}}
 hist.push(t);busy=false;draw()}
