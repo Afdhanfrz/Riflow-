@@ -11,6 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Buat project Android dari index.html
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           # Membuat project Android (Kotlin WebView) dari index.html + sw.js + manifest.webmanifest
           set -euo pipefail
@@ -23,9 +28,11 @@ jobs:
           case "$PAGES" in */) ;; *) PAGES="$PAGES/";; esac
           rm -rf "$OUT"; mkdir -p "$OUT/app/src/main/"{assets,java/app/rizyflow,res/values,res/drawable,res/mipmap-anydpi-v26}
           cp "$SRC/index.html" "$SRC/sw.js" "$SRC/manifest.webmanifest" "$OUT/app/src/main/assets/"
-          if [ -f "$SRC/rizyflow.keystore" ]; then cp "$SRC/rizyflow.keystore" "$OUT/app/rizyflow.keystore"
-          else echo "Keystore tidak ada, membuat baru (update antar-build akan bentrok tanda tangan)"
-            keytool -genkeypair -keystore "$OUT/app/rizyflow.keystore" -alias rizyflow -keyalg RSA -keysize 2048 -validity 36500 -storepass rizyflow -keypass rizyflow -dname "CN=RizyFlow" >/dev/null 2>&1; fi
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then echo "::error::GitHub Actions secret $name belum diatur. Build dihentikan agar APK tidak ditandatangani dengan kunci publik."; exit 1; fi
+          done
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$OUT/app/rizyflow.keystore"
+          test -s "$OUT/app/rizyflow.keystore" || { echo "::error::Keystore tidak valid"; exit 1; }
 
           cat > "$OUT/settings.gradle.kts" <<'EOF'
           pluginManagement {
@@ -71,9 +78,9 @@ jobs:
               signingConfigs {
                   create("rizy") {
                       storeFile = file("rizyflow.keystore")
-                      storePassword = "rizyflow"
-                      keyAlias = "rizyflow"
-                      keyPassword = "rizyflow"
+                      storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: error("ANDROID_KEYSTORE_PASSWORD belum diatur")
+                      keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: error("ANDROID_KEY_ALIAS belum diatur")
+                      keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: error("ANDROID_KEY_PASSWORD belum diatur")
                   }
               }
 
