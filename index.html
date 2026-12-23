@@ -3184,13 +3184,30 @@ addEventListener('online',()=>syKick(500));document.addEventListener('visibility
 syKick(1500);setInterval(()=>{if(!document.hidden)sySync()},30000);
 </script>
 <script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
-.aiw{background:#fff;color:#161616;border:1.5px solid #3FD8D4;border-radius:22px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #0001}
-.aiw.full{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
-.aiw header{display:flex;gap:8px;align-items:center}.aiw header b{flex:1}.aiw button{font:inherit;border:1px solid #ddd;background:#fff;color:#161616;border-radius:20px;padding:6px 12px}
-.ail{display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow-y:auto}.full .ail{flex:1;max-height:none}
-.ail p{margin:0;padding:9px 13px;border-radius:16px;background:#E4F8F7;align-self:flex-start;max-width:90%;white-space:pre-wrap}.ail p.me{background:#FF8500;align-self:flex-end}
-.aif{display:none;gap:8px}.full .aif{display:flex}.aif input{flex:1;min-width:0;font:inherit;border:1.5px solid #FF8500;border-radius:24px;padding:10px 14px;background:#fff;color:#161616}
-.aic{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+.aiw{display:flex;flex-direction:column;overflow:hidden;background:var(--card);border-radius:28px;box-shadow:var(--sh);border:1px solid var(--line);margin-bottom:10px;color:var(--ink);font-family:"Plus Jakarta Sans",system-ui,sans-serif;animation:aiin .35s var(--e)}
+.aiw>*{width:100%;max-width:640px;margin-inline:auto}
+.aiw.full{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;background:var(--bg)}
+.aiw header{display:flex;align-items:center;gap:10px;padding:14px 18px 6px}.aiw.full header{padding-top:calc(var(--sat) + 10px)}
+.aiw header b{flex:1;font-size:20px;font-weight:800;letter-spacing:-.02em;color:var(--orange)}
+.aiw header b:after{content:"";display:block;width:30px;height:4px;border-radius:9px;background:var(--teal)}
+.aiw button{font:inherit;cursor:pointer;border:0;background:var(--card);color:var(--ink);box-shadow:var(--sh);transition:transform .2s var(--spring)}
+.aiw button:active{transform:scale(.93)}
+#aix,#aic{width:40px;height:40px;flex:none;border-radius:50%;font-size:16px}
+.full .ail{flex:1;max-height:none}.ail{max-height:38vh;overflow-y:auto;display:flex;flex-direction:column;gap:18px;padding:16px 18px}
+.ail p{margin:0;flex:none;position:relative;padding-left:40px;min-height:28px;font-size:15px;font-weight:500;line-height:1.65;white-space:pre-wrap}
+.ail p:not(.me):before{content:"";position:absolute;left:0;top:-2px;width:32px;height:32px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2216%22%20fill%3D%22%23DDF7F5%22/%3E%3Cpath%20d%3D%22M5%206l8%205h6l8-5-1%2012-10%209-10-9z%22%20fill%3D%22%23FF8500%22/%3E%3Cpath%20d%3D%22M6%2018l7%201%203%208zM26%2018l-7%201-3%208z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M7%209l4%203-3%202zM25%209l-4%203%203%202z%22%20fill%3D%22%23FFDCC6%22/%3E%3Ccircle%20cx%3D%2211.8%22%20cy%3D%2217%22%20r%3D%221.6%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2220.2%22%20cy%3D%2217%22%20r%3D%221.6%22%20fill%3D%22%23141414%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2225%22%20r%3D%222%22%20fill%3D%22%23141414%22/%3E%3C/svg%3E") center/contain no-repeat}
+.ail p.me{align-self:flex-end;max-width:82%;padding:11px 16px;border-radius:22px 22px 6px 22px;background:var(--orange);color:#141414;font-weight:700}
+.ail p.new{animation:aiin .4s var(--e) both}
+.ail p.typing{display:flex;gap:5px;align-items:center}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--teal);animation:aidot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+.aic{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 10px;flex:none}.aiw .aic button{white-space:nowrap;border-radius:99px;padding:10px 14px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
+.full .aif{display:flex}.aif{display:none;padding:0 14px calc(var(--sab) + 12px)}
+.aib{display:flex;flex:1;gap:8px;padding:6px 6px 6px 16px;border-radius:99px;border:1.5px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(90deg,var(--orange),var(--teal)) border-box}
+.aib input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--ink);font:600 14px "Plus Jakarta Sans",system-ui,sans-serif}
+.aiw #ais{width:44px;height:44px;flex:none;border-radius:50%;background:var(--teal);color:#141414;font-size:20px;font-weight:800}
+@keyframes aiin{from{opacity:0;transform:translateY(14px)}}
+@keyframes aidot{30%{transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.aiw,.aiw *{animation:none!important;transition:none!important}}
 </style>
 <script>
 (()=>{const OK='rizyflow-ai-ok';let hist=[],busy=false,open=false,pending='';
@@ -3201,10 +3218,12 @@ let saku=null;try{saku=skData().eng.ver.amount}catch{}
 const n=new Date();return{hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),masukBulanIni:sum(m,'income'),keluarBulanIni:sum(m,'expense'),masukBulanLalu:sum(p,'income'),keluarBulanLalu:sum(p,'expense'),keluarPerKategori:cat,budgetPerKategori:state.budgets,uangSakuHarian:saku}}
 function draw(){const l=$('ail');if(!l)return;l.textContent='';
 const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';l.appendChild(p)};
-if(!hist.length)add('Tanya soal saldo, pengeluaran, atau budget kamu.');
-hist.forEach(m=>add(m.text,m.role==='me'?'me':''));if(busy)add('Sedang berpikir…');l.scrollTop=l.scrollHeight}
+const rp=t=>t.replace(/(Rp\s?)?(?<![\d.,])(\d{4,})(?![\d.,])/g,(x,r,n)=>!r&&/^20\d\d$/.test(n)?x:'Rp '+Number(n).toLocaleString('id-ID'));
+if(!hist.length)add('Hai! Aku Rizy 👋 Mau cek saldo, pengeluaran, atau budget?','new');
+hist.forEach(m=>{const c=(m.role==='me'?'me':'')+(m.seen?'':' new');(m.role==='me'?[m.text]:[rp(m.text).replace(/\s*(?=Saran praktis:)/,'\n\n').trim()]).forEach(t=>add(t,c));m.seen=1});
+if(busy){add('','typing new');l.lastChild.innerHTML='<i></i><i></i><i></i>';l.lastChild.setAttribute('aria-label','Rizy sedang mengetik')}l.scrollTop=l.scrollHeight}
 function show(full){const inp=$('qa');if(!inp)return;let w=$('aiw');
-if(!w){w=document.createElement('div');w.id='aiw';w.className='aiw';w.innerHTML='<header><b>✦ RizyFlow AI</b><button id="aix" aria-label="Perbesar">⤢</button><button id="aic" aria-label="Tutup">✕</button></header><div class="ail" id="ail" aria-live="polite"></div><div class="aic" id="aie"></div><div class="aif"><input id="aiq" placeholder="Tulis pertanyaan" maxlength="500"><button id="ais">Kirim</button></div>';
+if(!w){w=document.createElement('div');w.id='aiw';w.className='aiw';w.innerHTML='<header><b>RizyFlow AI</b><button id="aix" aria-label="Perbesar">⤢</button><button id="aic" aria-label="Tutup">✕</button></header><div class="ail" id="ail" aria-live="polite"></div><div class="aic" id="aie"></div><div class="aif"><div class="aib"><input id="aiq" placeholder="Tanya apa saja soal uangmu" aria-label="Pertanyaan" maxlength="500"><button id="ais" aria-label="Kirim">↑</button></div></div>';
 inp.closest('.qa').before(w);$('aic').onclick=()=>history.back();$('aix').onclick=()=>{w.classList.toggle('full');draw()};
 const go=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=go;$('aiq').onkeydown=e=>{if(e.key==='Enter')go()};
 ['Boros di mana bulan ini?','Sisa jajan hari ini?','Saran budget?'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
