@@ -1853,7 +1853,7 @@ if(r.type==='transfer'){r.acc=accIn(dari)||(ke?def:null);r.to=accIn(ke)||(!ke?ac
 r.yday=/\b(kemarin|kmrn|yesterday)\b/.test(s);r.note=o.replace(/\s+(pakai|pake|pakek|pk|via|dari|ke|with|using)\s+.*$/i,'').replace(/\b(kemarin|kmrn|yesterday)\b/ig,'').replace(/\s+/g,' ').trim().slice(0,70);
 r.cat=r.type==='transfer'?'Transfer':guessCat(r.type==='income'?s:(r.note||s),r.type);return r}
 let qaItems=[];
-function quickAdd(){qaItems=[];const ex=['ngopi 22rb pakai octo','parkir 3rb','gaji masuk 5jt'];return `<section class="sec"><div class="qh"><b>Catat cepat</b><span class="ai">${icon('spark')}AI</span></div><div class="qa"><span class="qa-i">${icon('spark')}</span><input id="qa" aria-label="Catat cepat" placeholder="Ketik bebas, AI yang baca" autocomplete="off" enterkeyhint="send" oninput="document.getElementById('qab').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter')qaRead()"><button id="qab" onclick="qaRead()" disabled>Baca</button></div><div class="qex">${ex.map(t=>`<button onclick="qaFill(this.textContent)">${t}</button>`).join('')}</div><div id="qap"></div></section>`}
+function quickAdd(){qaItems=[];const ex=['ngopi 22rb pakai octo','parkir 3rb','gaji masuk 5jt'];return `<section class="sec"><div class="qh"><b>Catat cepat</b><span class="ai" role="button" tabindex="0">${icon('spark')}Chat ›</span></div><div class="qa"><span class="qa-i">${icon('spark')}</span><input id="qa" aria-label="Catat cepat" placeholder="Ketik bebas, AI yang baca" autocomplete="off" enterkeyhint="send" oninput="document.getElementById('qab').disabled=!this.value.trim()" onkeydown="if(event.key==='Enter')qaRead()"><button id="qab" onclick="qaRead()" disabled>Baca</button></div><div class="qex">${ex.map(t=>`<button onclick="qaFill(this.textContent)">${t}</button>`).join('')}</div><div id="qap"></div></section>`}
 function qaFill(t){let i=document.getElementById('qa');i.value=t;i.dispatchEvent(new Event('input'));i.focus()}
 /* Parser offline berbasis aturan */
 const SLANG={seceng:'1000',goceng:'5000',ceban:'10000',gocap:'50000'};
@@ -3183,4 +3183,46 @@ const sySave=save;save=function(){if(syStop)return;sySave();if(auGet())syKick(30
 addEventListener('online',()=>syKick(500));document.addEventListener('visibilitychange',()=>syKick(document.hidden?0:1000));
 syKick(1500);setInterval(()=>{if(!document.hidden)sySync()},30000);
 </script>
-<script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
+<script>if('serviceWorker'in navigator&&!window.RizyNative)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script><style>
+.aiw{background:#fff;color:#161616;border:1.5px solid #3FD8D4;border-radius:22px;padding:14px;margin-bottom:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #0001}
+.aiw.full{position:fixed;inset:0;z-index:9999;margin:0;border:0;border-radius:0;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.aiw header{display:flex;gap:8px;align-items:center}.aiw header b{flex:1}.aiw button{font:inherit;border:1px solid #ddd;background:#fff;color:#161616;border-radius:20px;padding:6px 12px}
+.ail{display:flex;flex-direction:column;gap:8px;max-height:38vh;overflow-y:auto}.full .ail{flex:1;max-height:none}
+.ail p{margin:0;padding:9px 13px;border-radius:16px;background:#E4F8F7;align-self:flex-start;max-width:90%;white-space:pre-wrap}.ail p.me{background:#FF8500;align-self:flex-end}
+.aif{display:none;gap:8px}.full .aif{display:flex}.aif input{flex:1;min-width:0;font:inherit;border:1.5px solid #FF8500;border-radius:24px;padding:10px 14px;background:#fff;color:#161616}
+.aic{display:flex;gap:6px;flex-wrap:wrap;font-size:12px}
+</style>
+<script>
+(()=>{const OK='rizyflow-ai-ok';let hist=[],busy=false,open=false,pending='';
+const $=i=>document.getElementById(i);
+const isAsk=v=>{const s=v.trim().toLowerCase();return /\?$/.test(s)||/^(apa|berapa|gimana|bagaimana|kenapa|mengapa|apakah|bisakah|bolehkah|saran|analisis|analisa|rekomendasi|tolong|how|what|why)\b/.test(s)||(!/\d/.test(s)&&/\b(boros|hemat|cukup|saran|analisis|rekomendasi)\b/.test(s))};
+function data(){const sum=(a,t)=>a.filter(x=>x.type===t).reduce((s,x)=>s+x.amount,0),m=monthTx(0),p=monthTx(1),cat={};m.filter(x=>x.type==='expense').forEach(x=>cat[x.category]=(cat[x.category]||0)+x.amount);
+let saku=null;try{saku=skData().eng.ver.amount}catch{}
+const n=new Date();return{hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),masukBulanIni:sum(m,'income'),keluarBulanIni:sum(m,'expense'),masukBulanLalu:sum(p,'income'),keluarBulanLalu:sum(p,'expense'),keluarPerKategori:cat,budgetPerKategori:state.budgets,uangSakuHarian:saku}}
+function draw(){const l=$('ail');if(!l)return;l.textContent='';
+const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className=c||'';l.appendChild(p)};
+if(!hist.length)add('Tanya soal saldo, pengeluaran, atau budget kamu.');
+hist.forEach(m=>add(m.text,m.role==='me'?'me':''));if(busy)add('Sedang berpikir…');l.scrollTop=l.scrollHeight}
+function show(full){const inp=$('qa');if(!inp)return;let w=$('aiw');
+if(!w){w=document.createElement('div');w.id='aiw';w.className='aiw';w.innerHTML='<header><b>✦ RizyFlow AI</b><button id="aix" aria-label="Perbesar">⤢</button><button id="aic" aria-label="Tutup">✕</button></header><div class="ail" id="ail" aria-live="polite"></div><div class="aic" id="aie"></div><div class="aif"><input id="aiq" placeholder="Tulis pertanyaan" maxlength="500"><button id="ais">Kirim</button></div>';
+inp.closest('.qa').before(w);$('aic').onclick=()=>history.back();$('aix').onclick=()=>{w.classList.toggle('full');draw()};
+const go=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=go;$('aiq').onkeydown=e=>{if(e.key==='Enter')go()};
+['Boros di mana bulan ini?','Sisa jajan hari ini?','Saran budget?'].forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
+if(!open){history.pushState({ai:1},'');open=true}}
+if(full)w.classList.add('full');draw();w.scrollIntoView({block:'nearest'})}
+addEventListener('popstate',()=>{const w=$('aiw');if(w)w.remove();open=false});
+async function ask(q){
+if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');l.textContent='';const p=document.createElement('p');p.textContent='Pertanyaanmu dan ringkasan angka (saldo, pemasukan, pengeluaran, budget per kategori, saku) dikirim ke Google Gemini atau Groq. Di paket gratis, Google bisa memakai dan meninjaunya. Jangan tulis data rahasia.';const b=document.createElement('button');b.textContent='Saya setuju';b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};l.append(p,b);return}
+show();let s=null;try{s=await syToken()}catch{}
+if(!s){hist.push({role:'ai',text:'Masuk ke akun dulu untuk memakai AI.'});draw();openAccount('login');return}
+hist.push({role:'me',text:q});busy=true;draw();let t;
+try{const r=await fetch(SB_URL+'/functions/v1/rizy-ai',{method:'POST',signal:AbortSignal.timeout(30000),headers:{apikey:SB_KEY,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:JSON.stringify({messages:hist.filter(m=>!m.err).slice(-6),data:data()})}),j=await r.json();
+t=j.text?{role:'ai',text:j.text}:{role:'ai',err:1,text:j.error==='limit'?'Batas 30 pertanyaan hari ini sudah habis.':j.error==='login'?'Sesi habis, masuk lagi ya.':'AI belum bisa menjawab. Coba lagi sebentar.'}}
+catch{t={role:'ai',err:1,text:'Tidak bisa terhubung. Cek internet kamu.'}}
+hist.push(t);busy=false;draw()}
+const read=window.qaRead;window.qaRead=function(){const i=$('qa'),v=i.value.trim();if(v&&isAsk(v)){i.value='';$('qab').disabled=true;if(!busy)ask(v)}else read()};
+document.addEventListener('input',e=>{if(e.target.id==='qa')$('qab').textContent=isAsk(e.target.value)?'Tanya':'Baca'});
+document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show(true)});
+})();
+</script>
+</body></html>
