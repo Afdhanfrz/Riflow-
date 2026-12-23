@@ -3239,19 +3239,19 @@ const cur=monthRows(0),prev=monthRows(1),currentExpenseByCategory={};cur.filter(
 return{currency:'IDR',today,month,hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),accounts,summary:{incomeThisMonth:sum(cur,'income'),expenseThisMonth:sum(cur,'expense'),transferThisMonth:sum(cur,'transfer'),incomeLastMonth:sum(prev,'income'),expenseLastMonth:sum(prev,'expense'),expenseByCategoryThisMonth:currentExpenseByCategory,transactionCount:state.tx.length},monthly,budgets,savings,debts,saku,recentTransactions:recent,transactionHistoryNote:'Daftar transaksi yang disertakan adalah maksimal 120 transaksi terbaru. Ringkasan bulanan mencakup 6 bulan terakhir.'}
 }
 function aiInline(parent,text){
-const re=/\\*\\*(.+?)\\*\\*|__(.+?)__|`([^`]+)`|\\*([^*\\n]+)\\*/g;let last=0,m;
+const re=/\*\*(.+?)\*\*|__(.+?)__|`([^`]+)`|\*([^*\n]+)\*/g;let last=0,m;
 while((m=re.exec(text))){if(m.index>last)parent.appendChild(document.createTextNode(text.slice(last,m.index)));const el=document.createElement(m[1]||m[2]?'strong':m[3]?'code':'em');el.textContent=m[1]||m[2]||m[3]||m[4];parent.appendChild(el);last=re.lastIndex}
 if(last<text.length)parent.appendChild(document.createTextNode(text.slice(last)));
 }
 function aiMarkdown(raw){
-const root=document.createElement('div');root.className='ai-msg';const lines=String(raw||'').replace(/\\r\\n?/g,'\\n').split('\\n');let para=[],list=null;
+const root=document.createElement('div');root.className='ai-msg';const lines=String(raw||'').replace(/\r\n?/g,'\n').split('\n');let para=[],list=null;
 const flushPara=()=>{if(!para.length)return;const p=document.createElement('p');aiInline(p,para.join(' '));root.appendChild(p);para=[]};
 const flushList=()=>{if(!list)return;root.appendChild(list.el);list=null};
 for(const line of lines){const s=line.trim();if(!s){flushPara();flushList();continue}
-let m;if((m=s.match(/^(#{1,3})\\s+(.+)$/))){flushPara();flushList();const h=document.createElement('h'+Math.min(3,m[1].length));aiInline(h,m[2]);root.appendChild(h);continue}
-if(/^(-{3,}|\\*{3,}|_{3,})$/.test(s)){flushPara();flushList();root.appendChild(document.createElement('hr'));continue}
-if((m=s.match(/^[-•]\\s+(.+)$/))){flushPara();if(!list||list.type!=='ul'){flushList();list={type:'ul',el:document.createElement('ul')}}const li=document.createElement('li');aiInline(li,m[1]);list.el.appendChild(li);continue}
-if((m=s.match(/^\\d+[.)]\\s+(.+)$/))){flushPara();if(!list||list.type!=='ol'){flushList();list={type:'ol',el:document.createElement('ol')}}const li=document.createElement('li');aiInline(li,m[1]);list.el.appendChild(li);continue}
+let m;if((m=s.match(/^(#{1,3})\s+(.+)$/))){flushPara();flushList();const h=document.createElement('h'+Math.min(3,m[1].length));aiInline(h,m[2]);root.appendChild(h);continue}
+if(/^(-{3,}|\*{3,}|_{3,})$/.test(s)){flushPara();flushList();root.appendChild(document.createElement('hr'));continue}
+if((m=s.match(/^[-•]\s+(.+)$/))){flushPara();if(!list||list.type!=='ul'){flushList();list={type:'ul',el:document.createElement('ul')}}const li=document.createElement('li');aiInline(li,m[1]);list.el.appendChild(li);continue}
+if((m=s.match(/^\d+[.)]\s+(.+)$/))){flushPara();if(!list||list.type!=='ol'){flushList();list={type:'ol',el:document.createElement('ol')}}const li=document.createElement('li');aiInline(li,m[1]);list.el.appendChild(li);continue}
 flushList();para.push(s)}
 flushPara();flushList();return root;
 }
