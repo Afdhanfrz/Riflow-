@@ -3254,8 +3254,8 @@ html.aimo,html.aimo body{overflow:hidden}
 .aihbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .ait{flex:1;min-width:0}
 /* jendela mini (bawaan) */
-.aiw.mini{position:relative;top:auto;height:auto;z-index:auto;margin-bottom:10px;overflow:hidden;background:var(--card);border-radius:26px;box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px #10141473;animation:aiup .36s var(--e) both}
-.aiw.mini.out{animation:aiclose .22s ease-in both}
+.aiw.mini{position:relative;top:auto;height:auto;z-index:auto;margin-bottom:10px;overflow:hidden;background:var(--card);border-radius:26px;box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px #10141473;animation:none}
+.aiw.mini.out{animation:none}
 .aiw.mini:before{height:96px}
 .mini .aih{padding:12px 12px 4px 14px;gap:10px}
 .mini .aih .aiav{width:36px;height:36px}
@@ -3350,6 +3350,18 @@ function draw(){const l=$('ail');if(!l)return;const w=$('aiw');l.textContent='';
 function fit(){const w=$('aiw'),v=window.visualViewport;if(w&&v&&!w.classList.contains('mini')){w.style.height=v.height+'px';w.style.top=v.offsetTop+'px'}}
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 let after=null;
+/* tinggi kartu ikut dianimasikan supaya isi di bawahnya bergeser halus, bukan loncat */
+function slide(w,show,done){
+ if(!w.animate||matchMedia('(prefers-reduced-motion:reduce)').matches){done&&done();return}
+ const full={height:w.offsetHeight+'px',marginBottom:'10px',opacity:1},none={height:'0px',marginBottom:'0px',opacity:0};
+ const a=w.animate(show?[none,full]:[full,none],{duration:show?340:300,easing:'cubic-bezier(.3,.7,.2,1)',fill:show?'none':'forwards'});
+ if(done)a.onfinish=done}
+/* selama jendela mini terbuka, kolom Catat cepat jadi kolom tanya */
+const chatOn=()=>{const w=$('aiw');return !!w&&w.classList.contains('mini')&&!w.classList.contains('out')};
+const toAI=v=>isAsk(v)||(chatOn()&&!/\d/.test(v));
+function qaMode(){const i=$('qa'),b=$('qab');if(!i||!b)return;const on=chatOn(),v=i.value.trim();
+ i.placeholder=on?'Tanya RizyFlow AI…':'Ketik bebas, AI yang baca';
+ b.textContent=(v?toAI(v):on)?'Tanya':'Baca'}
 function close(then){after=then||null;history.back()}
 /* mini = kartu di atas Catat cepat; penuh = dipindah ke body supaya tidak terpotong halaman */
 function setSize(full){const w=$('aiw');if(!w)return;const q=$('qa');
@@ -3357,18 +3369,19 @@ function setSize(full){const w=$('aiw');if(!w)return;const q=$('qa');
  w.classList.toggle('mini',!full);if(full)document.body.append(w);else q.closest('.qa').before(w);
  document.documentElement.classList.toggle('aimo',full);window.lenis&&(full?lenis.stop():lenis.start());
  const x=$('aix');x.innerHTML=SVG(full?'M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6':'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7');x.setAttribute('aria-label',full?'Perkecil':'Perbesar');
- if(full)fit();else{w.style.height=w.style.top='';w.scrollIntoView({block:'nearest'})}}
-function show(){let w=$('aiw');
+ if(full)fit();else{w.style.height=w.style.top='';w.scrollIntoView({block:'nearest'})}qaMode()}
+function show(){let w=$('aiw'),fresh=false;
  if(w&&w.classList.contains('out')){w.remove();w=null}
- if(!w){const q=$('qa');w=el('div','aiw mini');w.id='aiw';w.setAttribute('role','dialog');w.setAttribute('aria-label','RizyFlow AI');
+ if(!w){fresh=true;const q=$('qa');w=el('div','aiw mini');w.id='aiw';w.setAttribute('role','dialog');w.setAttribute('aria-label','RizyFlow AI');
   w.innerHTML='<header class="aih"><div class="aiav">'+FOX+'</div><div class="ait"><b>RizyFlow AI</b><small id="aist"></small></div><button type="button" class="aihbtn" id="aix"></button><button type="button" class="aihbtn" id="aic" aria-label="Tutup">'+SVG('M6 6l12 12M18 6L6 18')+'</button></header><div class="ail" id="ail" aria-live="polite" data-lenis-prevent></div><div class="aic" id="aie"></div><div class="aif"><div class="aib"><input id="aiq" placeholder="Tanya soal uangmu" aria-label="Pertanyaan" autocomplete="off" enterkeyhint="send"><button type="button" id="ais" aria-label="Kirim" disabled>'+SVG('M12 19V5M6 11l6-6 6 6')+'</button></div></div>';
   if(q)q.closest('.qa').before(w);else document.body.append(w);
   $('aic').onclick=()=>close();$('aix').onclick=()=>{setSize($('aiw').classList.contains('mini'));draw()};
   const send=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=send;$('aiq').onkeydown=e=>{if(e.key==='Enter')send()};$('aiq').oninput=()=>{$('ais').disabled=busy||!$('aiq').value.trim()};
   IDEAS.forEach(([t])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
   if(!open){history.pushState({ai:1},'');open=true}setSize(!q)}
- draw()}
-addEventListener('popstate',()=>{const w=$('aiw');open=false;document.documentElement.classList.remove('aimo');window.lenis&&lenis.start();if(w){w.classList.add('out');setTimeout(()=>w.classList.contains('out')&&w.remove(),240)}const f=after;after=null;f&&setTimeout(f,60)});
+ draw();if(fresh&&w.classList.contains('mini'))slide(w,true)}
+addEventListener('popstate',()=>{const w=$('aiw');open=false;document.documentElement.classList.remove('aimo');window.lenis&&lenis.start();if(w){w.classList.add('out');
+ if(w.classList.contains('mini'))slide(w,false,()=>w.remove());else setTimeout(()=>w.remove(),240)}qaMode();const f=after;after=null;f&&setTimeout(f,60)});
 async function ask(q){
 if(!localStorage.getItem(OK)){pending=q;show();const l=$('ail');$('aiw').classList.remove('noq');l.textContent='';const p=el('div','bot new');p.textContent='Pertanyaan dan konteks keuangan (rekening, transaksi terbaru, budget, target tabungan, utang/piutang, dan Saku) dikirim ke penyedia AI yang aktif. Jangan sertakan data rahasia. Periksa kebijakan privasi penyedia AI.';const b=el('button','act','Saya setuju');b.onclick=()=>{localStorage.setItem(OK,'1');ask(pending)};p.append(el('br'),b);l.append(p);return}
 show();let s=null;try{s=await syToken()}catch{}
@@ -3378,8 +3391,8 @@ try{const r=await fetch(SB_URL+'/functions/v1/rizy-ai',{method:'POST',signal:Abo
 t=j.text?{role:'ai',text:j.text}:{role:'ai',err:1,code:j.error,text:j.error==='login'?'Sesi habis, masuk lagi ya.':'AI belum bisa menjawab. Coba lagi sebentar.'}}
 catch{t={role:'ai',err:1,text:'Tidak bisa terhubung. Cek internet kamu.'}}
 hist.push(t);busy=false;draw()}
-const read=window.qaRead;window.qaRead=function(){const i=$('qa'),v=i.value.trim();if(v&&isAsk(v)){i.value='';$('qab').disabled=true;if(!busy)ask(v)}else{/* mencatat transaksi = mini chat ditutup, Catat cepat tetap yang utama */const w=$('aiw');if(v&&w&&w.classList.contains('mini'))close();read()}};
-document.addEventListener('input',e=>{if(e.target.id==='qa')$('qab').textContent=isAsk(e.target.value)?'Tanya':'Baca'});
+const read=window.qaRead;window.qaRead=function(){const i=$('qa'),v=i.value.trim();if(v&&toAI(v)){if(busy)return;/* teks jangan hilang saat AI masih menjawab */i.value='';$('qab').disabled=true;qaMode();ask(v)}else{/* mencatat transaksi = mini chat ditutup, Catat cepat tetap yang utama */const w=$('aiw');if(v&&w&&w.classList.contains('mini'))close();read()}};
+document.addEventListener('input',e=>{if(e.target.id==='qa')qaMode()});
 document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 })();
 </script>
