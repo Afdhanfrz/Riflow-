@@ -1991,7 +1991,7 @@ function catsInit(){
  if(!raw)Object.keys(CAT_DEF_IN).forEach(k=>add({kind:'income',name:k,base:k}));
  ['expense','income'].forEach(kind=>{const L=out.filter(c=>c.kind===kind);if(!L.length)add({kind,name:'Lainnya',base:'Lainnya'});else if(!L.some(c=>c.active))L[0].active=true});
  s.cats=out;_catIdx=null;catsSyncBudgets()}
-function catSakuDrop(name){try{const D=skData();if(!D)return;const v=D.eng.ver;if(!v.cats.includes(name))return;const rest=v.cats.filter(x=>x!==name);if(!rest.length)return;state.saku=sakuSetConfig(state.saku,D.today,{amount:v.amount,dayAmounts:v.dayAmounts,days:v.days,account:v.account,cats:rest})}catch(e){}}
+function catSakuDrop(name){try{const D=skData();if(!D)return;const v=D.eng.ver;if(!v.cats.includes(name))return;const rest=v.cats.filter(x=>x!==name);if(!rest.length)return;state.saku=sakuSetConfig(state.saku,D.today,{amount:v.amount,dayAmounts:v.dayAmounts,days:v.days,account:v.account,cats:rest,cut:v.cut})}catch(e){}}
 function catRenameData(c,nn){const old=c.name,has=Object.prototype.hasOwnProperty.call(state.budgets,old);state.tx.forEach(t=>{if(t.type===c.kind&&t.category===old)t.category=nn});
  if(c.kind==='expense'){if(has){state.budgets[nn]=state.budgets[old];delete state.budgets[old]}const S=state.saku;if(S&&Array.isArray(S.versions))S.versions.forEach(v=>{if(Array.isArray(v.cats))v.cats=v.cats.map(x=>x===old?nn:x)})}
  const Ln=state.learn;if(Ln)for(const k in Ln)if(Ln[k]===old)Ln[k]=nn;c.name=nn;_catIdx=null}
@@ -2826,15 +2826,18 @@ function sakuEngine(cfg,tx,today){
  for(const r of cfg.rolls||[])rolls[r.day]=(rolls[r.day]||0)+(+r.amount||0);
  for(const c of cfg.claims||[])claims[c.day]=(claims[c.day]||0)+(+c.amount||0);
  for(const r of cfg.releases||[])releases[r.day]=(releases[r.day]||0)+(+r.amount||0);
- const days=[];let carry=0,k=start,n=0;
+ const days=[];let carry=0,debt=0,k=start,n=0;
  while(k<=today&&n++<4000){
   const v=skVer(vs,k),dow=skParse(k).getDay(),active=v.days.includes(dow),base=active?(Number.isFinite(+v.dayAmounts?.[dow])?+v.dayAmounts[dow]:v.amount):0;
+  if(!v.cut)debt=0;const cut=Math.min(debt,Math.floor(base/3));debt-=cut;
   let spent=0;for(const t of byDate[k]||[])if(t.account===v.account&&v.cats.includes(t.category))spent+=t.amount;
-  const budget=base+carry,room=Math.max(0,budget-spent),rolledOut=Math.min(rolls[k]||0,room),releasedOut=Math.min(releases[k]||0,Math.max(0,room-rolledOut)),avail=room-rolledOut-releasedOut,claimed=Math.min(claims[k]||0,avail);
-  days.push({date:k,active,base,rolledIn:carry,budget,spent,rolledOut,releasedOut,claimed,left:avail-claimed,remaining:budget-spent-rolledOut-releasedOut});
+  const budget=base+carry-cut,room=Math.max(0,budget-spent),rolledOut=Math.min(rolls[k]||0,room),releasedOut=Math.min(releases[k]||0,Math.max(0,room-rolledOut)),avail=room-rolledOut-releasedOut,claimed=Math.min(claims[k]||0,avail);
+  days.push({date:k,active,base,rolledIn:carry,budget,spent,rolledOut,releasedOut,claimed,left:avail-claimed,remaining:budget-spent-rolledOut-releasedOut,cut});
+  if(v.cut){let over=Math.max(0,spent-budget);for(const d of days){if(!over)break;if(d.date===k)continue;const u=Math.min(d.left,over);d.left-=u;over-=u}debt+=over}
   carry=rolledOut;k=skAdd(k,1)}
  const last=days[days.length-1],T=last&&last.date===today?last:null,v=skVer(vs,today),tk=skAdd(today,1),td=skParse(tk).getDay(),tb=v.days.includes(td)?(Number.isFinite(+v.dayAmounts?.[td])?+v.dayAmounts[td]:v.amount):0;
- return{start,days,today:T,ver:v,tomorrow:T?{date:tk,base:tb,rolledIn:T.rolledOut,budget:tb+T.rolledOut}:null,claimable:days.filter(d=>d.date<today&&d.left>0)}}
+ const tc=v.cut?Math.min(debt,Math.floor(tb/3)):0;
+  return{start,days,today:T,ver:v,debt,tomorrow:T?{date:tk,base:tb,cut:tc,rolledIn:T.rolledOut,budget:tb+T.rolledOut-tc}:null,claimable:days.filter(d=>d.date<today&&d.left>0)}}
 function sakuBudget(cfg,state,eng,today){
  const v=eng.ver,mo=today.slice(0,7),limit=v.cats.reduce((a,c)=>a+(+state.budgets[c]||0),0);
  let spentAll=0;for(const t of state.tx)if(t.type==='expense'&&skTxDay(t).startsWith(mo)&&v.cats.includes(t.category))spentAll+=t.amount;
@@ -2844,13 +2847,13 @@ function sakuBudget(cfg,state,eng,today){
  return{limit,spentAll,held,todayRem,free:Math.max(0,limit-spentAll-held-todayRem-rolledRes+bonus)}}
 function sakuSetConfig(cfg,today,o){
  cfg=cfg||{v:1,versions:[],rolls:[],claims:[]};
- const ver={from:today,amount:Math.round(o.amount),dayAmounts:o.dayAmounts||{},days:o.days.slice(),account:o.account,cats:o.cats.slice()},L=cfg.versions[cfg.versions.length-1];
+ const ver={from:today,amount:Math.round(o.amount),dayAmounts:o.dayAmounts||{},days:o.days.slice(),account:o.account,cats:o.cats.slice(),cut:!!o.cut},L=cfg.versions[cfg.versions.length-1];
  if(L&&L.from>=today)cfg.versions[cfg.versions.length-1]=ver;else cfg.versions.push(ver);
  return cfg}
 function sakuRollover(cfg,tx,today){
  const e=sakuEngine(cfg,tx,today);if(!e||!e.today)return{ok:false,reason:'none'};
  const r=e.today.remaining;if(r<=0)return{ok:false,reason:e.today.remaining<0?'over':'empty'};
- cfg.rolls.push({id:skId(),day:today,amount:r,t:Date.now()});return{ok:true,amount:r,tomorrow:e.tomorrow.base+e.today.rolledOut+r}}
+ cfg.rolls.push({id:skId(),day:today,amount:r,t:Date.now()});return{ok:true,amount:r,tomorrow:e.tomorrow.budget+r}}
 function sakuUnroll(cfg,today){const n=cfg.rolls.length;cfg.rolls=cfg.rolls.filter(r=>r.day!==today);return n-cfg.rolls.length}
 function sakuClaim(cfg,tx,today,pick){
  const e=sakuEngine(cfg,tx,today);if(!e)return{ok:false,total:0};let total=0;const done=[];
@@ -2913,15 +2916,15 @@ function skHome(D){
  <div class="sk-big">${skH(T.budget)}</div>${T.budget?'':'<div class="sk-sub">Bukan hari jatah, tidak ada uang saku hari ini.</div>'}${skBar(T.spent,T.budget)}
  <div class="sk-two"><div><small>Terpakai</small><b>${skH(T.spent)}</b></div><div><small>${T.remaining<0?'Melebihi jatah':'Sisa'}</small><b class="${T.remaining<0?'sk-neg':''}">${skH(Math.abs(T.remaining))}</b></div></div></button>`:none}
  <button class="sk-row" onclick="skGo('setup')"><span class="sk-ic">${esc((D.acc?D.acc.name:'?').slice(0,3).toUpperCase())}</span><div><small>Sumber dana</small><b>${esc(D.acc?D.acc.name:'Pilih rekening')} • ${esc(v.cats.join(', '))}</b></div>${skI('chev','sk-chev')}</button>
- ${tip}${skBudRow(D)}
+ ${skCutTip(D)}${tip}${skBudRow(D)}
  <button class="sk-btn sec" onclick="skGo('riwayat')">Riwayat Saku</button>`}
 function skDetail(D){
  let T=D.eng.today;if(!T)return '<div class="sk-empty">Saku belum dimulai.</div>';let tm=D.eng.tomorrow,rolled=T.rolledOut,can=T.remaining>0;
- let roll=rolled>0?`<div class="sk-card"><div class="sk-ok"><span class="sk-pill">${skI('ok')}Rollover</span><b style="color:var(--teal-d)">Berhasil</b></div><div class="sk-sub" style="margin-top:10px">Sudah di-rollover ${skH(rolled)} ke besok</div><div class="sk-two" style="margin-top:12px"><div><small>Jatah Besok</small><b>${skH(tm.budget)}</b></div><div><small>${skH(tm.base)} + ${skH(tm.rolledIn)}</small></div></div><button class="sk-btn neg" style="margin-top:14px;padding:14px" onclick="skUnroll()">Batalkan rollover</button></div>`:'';
+ let roll=rolled>0?`<div class="sk-card"><div class="sk-ok"><span class="sk-pill">${skI('ok')}Rollover</span><b style="color:var(--teal-d)">Berhasil</b></div><div class="sk-sub" style="margin-top:10px">Sudah di-rollover ${skH(rolled)} ke besok</div><div class="sk-two" style="margin-top:12px"><div><small>Jatah Besok</small><b>${skH(tm.budget)}</b></div><div><small>${skH(tm.base)} + ${skH(tm.rolledIn)}${tm.cut?' − '+skH(tm.cut):''}</small></div></div><button class="sk-btn neg" style="margin-top:14px;padding:14px" onclick="skUnroll()">Batalkan rollover</button></div>`:'';
  return `<section class="sk-hero" style="min-height:190px"><h1 style="font-size:24px">Uang Saku Hari Ini</h1>${skWallet(T.budget>0?Math.max(0,T.remaining)/T.budget:0)}</section>
  <div class="sk-card" style="margin-top:-18px;position:relative"><div class="sk-sub c">Uang Saku Hari Ini</div><div class="sk-big c">${skH(T.budget)}</div><div class="sk-sub c">${T.rolledIn?`termasuk rollover ${skH(T.rolledIn)} dari kemarin`:`dari jatah ${skH(T.base)}`}</div>
  ${skBar(T.spent,T.budget)}<div class="sk-split"><div><small>Terpakai</small><b>${skH(T.spent)}</b></div><div><small>${T.remaining<0?'Melebihi jatah':'Sisa'}</small><b class="${T.remaining<0?'sk-neg':''}">${skH(Math.abs(T.remaining))}</b></div></div></div>
- ${roll}
+ ${skCutTip(D)}${roll}
  ${(!can&&rolled>0)?'':`<button class="sk-row${can?'':' dis'}" ${can?'onclick="skRoll()"':'disabled'}><span class="sk-ic t">${skI('roll')}</span><div><b>Rollover</b><small>${can?`Bawa sisa ${skH(T.remaining)} ke jatah besok`:T.remaining<0?'Pengeluaran melebihi jatah':'Tidak ada sisa untuk di-rollover'}</small></div>${can?skI('chev','sk-chev'):''}</button>`}
  <button class="sk-row" onclick="skGo('claim')"><span class="sk-ic o">${skI('gift')}</span><div><b>Tunggu &amp; Claim</b><small>Klaim sisa nanti di hari berikutnya</small></div>${skI('chev','sk-chev')}</button>
  <div class="sk-lead">Pengeluaran dibaca otomatis dari transaksi Keluar di ${esc(D.acc?D.acc.name:'rekening')} untuk kategori ${esc(D.eng.ver.cats.join(', '))}.</div>`}
@@ -2946,7 +2949,7 @@ function skRiwayat(D){
  return `<div class="sk-tabs">${T.map(t=>`<button class="${skTab===t[0]?'on':''}" onclick="skTab='${t[0]}';skRender(false)">${t[1]}</button>`).join('')}</div>
  ${ev.length?`<div class="sk-card" style="padding:6px 16px">${ev.map(e=>`<div class="sk-ev"><span class="sk-ic ${e.k==='allow'?'':'t'}">${skI(e.ic)}</span><div><small>${e.lbl}</small><b>${e.t}</b><small>${esc(e.s)}</small></div><em>+${skH(e.a)}</em>${e.k==='claim'?`<button class="sk-undo" onclick="skUndoClaim('${e.id}')">Batalkan</button>`:e.k==='release'?`<button class="sk-undo" onclick="skUndoRelease('${e.id}')">Batalkan</button>`:''}</div>`).join('')}</div>`:'<div class="sk-empty">Belum ada riwayat Saku.</div>'}`}
 function skSetup(D){
- if(!skDraft){let v=D?D.eng.ver:null,cats=Object.keys(state.budgets);skDraft=v?{amount:v.amount,dayAmounts:{...(v.dayAmounts||{})},days:v.days.slice(),account:skAcc(v.account)?v.account:(state.accounts[0]||{}).id,cats:v.cats.filter(c=>cats.includes(c))}:{amount:15000,dayAmounts:{},days:[0,1,2,3,4,5,6],account:(skAcc('bni')||state.accounts[0]||{}).id,cats:cats.includes('Jajan')?['Jajan']:cats.slice(0,1)}}
+ if(!skDraft){let v=D?D.eng.ver:null,cats=Object.keys(state.budgets);skDraft=v?{amount:v.amount,dayAmounts:{...(v.dayAmounts||{})},days:v.days.slice(),account:skAcc(v.account)?v.account:(state.accounts[0]||{}).id,cats:v.cats.filter(c=>cats.includes(c)),cut:!!v.cut}:{amount:15000,dayAmounts:{},days:[0,1,2,3,4,5,6],account:(skAcc('bni')||state.accounts[0]||{}).id,cats:cats.includes('Jajan')?['Jajan']:cats.slice(0,1)}}
  let d=skDraft,cats=Object.keys(state.budgets),hasCustom=d.days.some(x=>d.dayAmounts&&d.dayAmounts[x]!=null);
  const QS=[[10000,'10rb'],[15000,'15rb'],[20000,'20rb'],[25000,'25rb'],[50000,'50rb']];
  setTimeout(skPv,0);
@@ -2965,8 +2968,13 @@ function skSetup(D){
   <div class="sk-chips">${cats.map(c=>`<button type="button" class="sk-chip${d.cats.includes(c)?' on':''}" data-c="${esc(c)}" aria-pressed="${d.cats.includes(c)}" onclick="skCat(this)"><span class="sk-ci" style="${catSty(catMeta(c,'expense'))}">${cIc(catIco(c,'expense'))}</span>${esc(c)}</button>`).join('')}</div>
   <div class="sk-bcmp" id="skp-b" aria-live="polite"></div>
   <div class="sk-note">Pengeluaran dibaca otomatis dari transaksi Keluar di rekening dan kategori ini. Tidak ada transaksi atau saldo baru yang dibuat.</div></section>
+ <section class="sk-card sk-grp"><div class="sk-sh"><span class="sk-n">5</span><div><b>${catL('Kalau lewat jatah','When you overspend')}</b><small>${catL('Potong bertahap, maks. sepertiga jatah per hari','Deduct gradually, max one third a day')}</small></div></div>
+  <div class="sk-chips" role="radiogroup">${[[0,catL('Biarkan','Ignore')],[1,catL('Potong bertahap','Deduct gradually')]].map(x=>`<button type="button" role="radio" class="sk-chip${!!d.cut===!!x[0]?' on':''}" aria-checked="${!!d.cut===!!x[0]}" onclick="skCutPick(this,${x[0]})">${x[1]}</button>`).join('')}</div>
+  <div class="sk-note">${catL('Sisa yang belum di-Claim dipakai menutup lebih dulu.','Unclaimed leftovers cover it first.')}</div></section>
  <div class="sk-tail">${D?'<div class="sk-note c">Perubahan berlaku mulai hari ini. Riwayat hari lalu tidak berubah.</div><button type="button" class="sk-off" onclick="skOff()">Matikan Saku</button>':'<div class="sk-note c">Pengeluaran hari ini yang sudah tercatat di rekening dan kategori ini ikut dihitung.</div>'}</div>
  <div class="sk-savebar"><button class="sk-btn" onclick="skSave()">${D?'Simpan Saku':'Mulai pakai Saku'}</button></div>`}
+function skCutPick(el,on){skDraft.cut=!!on;el.parentNode.querySelectorAll('.sk-chip').forEach(b=>{b.classList.toggle('on',b===el);b.setAttribute('aria-checked',b===el)})}
+function skCutTip(D){const T=D.eng.today,m=D.eng.tomorrow;if(!T||!D.eng.ver.cut)return '';const t=[];if(T.cut)t.push(catL('Jatah hari ini dipotong ','Today is reduced by ')+skH(T.cut));if(m&&m.cut)t.push(catL('Besok dipotong ','Tomorrow will be reduced by ')+skH(m.cut));const rest=D.eng.debt-(m?m.cut:0);if(rest>0)t.push(catL('Sisa cicilan setelah besok ','Still to deduct after tomorrow ')+skH(rest));return t.length?`<div class="sk-tip"><span class="sk-ic o">${skI('bulb')}</span><span>${t.join(' · ')}</span></div>`:''}
 function skDayList(){const d=skDraft,a=SK_DOW.filter(x=>d.days.includes(x[0]));if(!a.length)return '<div class="sk-note" style="grid-column:1/-1">Pilih minimal satu hari aktif.</div>';return a.map(x=>`<label class="sk-dayamount"><span>${x[1]}</span><input inputmode="numeric" data-skday="${x[0]}" placeholder="${d.amount?_nfM.format(d.amount):'15.000'}" value="${d.dayAmounts&&d.dayAmounts[x[0]]!=null?_nfM.format(d.dayAmounts[x[0]]):''}" oninput="skDayAmount(this)"></label>`).join('')}
 function skEst(){const d=skDraft;let w=0;for(const x of d.days){const o=d.dayAmounts&&d.dayAmounts[x];w+=o!=null?+o:(d.amount||0)}return{w,m:Math.round(w*30/7)}}
 function skPv(){if(!skDraft||!skRoot)return;const d=skDraft,e=skEst(),$=q=>skRoot.querySelector(q),set=(q,t)=>{const n=$(q);if(n)n.textContent=t};
