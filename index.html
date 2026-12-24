@@ -3301,19 +3301,35 @@ html.aimo,html.aimo body{overflow:hidden}
 (()=>{const OK='rizyflow-ai-ok-v2';let hist=[],busy=false,open=false,pending='';
 const $=i=>document.getElementById(i);
 const isAsk=v=>{const s=v.trim().toLowerCase();return /\?$/.test(s)||/^(apa|berapa|gimana|bagaimana|kenapa|mengapa|apakah|bisakah|bolehkah|saran|analisis|analisa|rekomendasi|tolong|how|what|why)\b/.test(s)||(!/\d/.test(s)&&/\b(boros|hemat|cukup|saran|analisis|rekomendasi)\b/.test(s))};
+/* dipakai AI untuk menjawab "cara pakai"; perbarui kalau menu berubah */
+const PANDUAN=['Pakai panduan ini untuk pertanyaan cara pakai. Kalau tidak tercantum, katakan belum tahu. AI hanya bisa membaca data, tidak bisa mencatat atau mengubah apa pun.',
+'Mencatat: ketik di Catat cepat di Beranda, contoh "ngopi 22rb pakai octo", cek pratinjaunya lalu simpan. Bisa juga lewat Aksi cepat: Masuk, Keluar, Transfer.',
+'Rekening: ikon pengaturan kanan atas lalu Kelola rekening. Ikon mata kanan atas menyembunyikan saldo.',
+'Budget dan kategori: tab Budget, atau Pengaturan lalu Kelola kategori & budget. Tanggal mulai bulan (mis. tanggal gajian) ada di jendela Atur budget & kategori.',
+'Utang dan piutang: tab Transaksi lalu Utang & Piutang.',
+'Saku (jatah harian): buka dari Aksi cepat Saku, aturannya lewat ikon pengaturan di halaman Saku. Hari Saku berganti jam 03.00.',
+'Rollover membawa sisa hari ini ke jatah besok dan bisa dibatalkan. Claim mengembalikan sisa hari sebelumnya ke alokasi budget, bukan menambah saldo rekening. Lepas ke Budget mengembalikan sebagian sisa hari ini.',
+'Kalau lewat jatah: pilih Biarkan atau Potong bertahap. Potong bertahap memakai sisa yang belum di-Claim dulu, lalu memotong jatah berikutnya maksimal sepertiga per hari.',
+'Laporan: tab Laporan.',
+'Pengaturan juga berisi nama, bahasa, tema, notifikasi, Akun & Cadangan, ekspor cadangan JSON, pulihkan cadangan, ekspor CSV, dan reset data.'].join(' ');
 function data(){
-const n=new Date(),today=ymd(n),month=today.slice(0,7),fmtMonth=o=>{let d=new Date(n.getFullYear(),n.getMonth()-o,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
-const sum=(a,k)=>a.filter(x=>x.type===k).reduce((v,x)=>v+(Number(x.amount)||0),0),monthRows=o=>state.tx.filter(x=>String(x.date||'').startsWith(fmtMonth(o)));
+const today=ymd(new Date()),fmtMonth=o=>ymd(pRef(o)).slice(0,7),month=fmtMonth(0),range=o=>{const a=pStart(curK(o)),z=pStart(curK(o)+1);z.setDate(z.getDate()-1);return{dari:ymd(a),sampai:ymd(z)}};
+const sum=(a,k)=>a.filter(x=>x.type===k).reduce((v,x)=>v+(Number(x.amount)||0),0),monthRows=o=>monthTx(o);
 const accounts=state.accounts.map(a=>({id:a.id,name:a.name,balance:Number(a.balance)||0}));
 const txSorted=state.tx.slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))||(Number(b.id)||0)-(Number(a.id)||0));
-const recent=txSorted.slice(0,120).map(t=>({date:t.date,type:t.type,amount:Number(t.amount)||0,category:t.category||'',account:accounts.find(a=>a.id===t.account)?.name||t.accountName||'Tidak diketahui',to:t.type==='transfer'?(accounts.find(a=>a.id===t.to)?.name||t.to||''):'',note:String(t.note||'').slice(0,100),debtId:t.debtId||null}));
-const monthly=Array.from({length:6},(_,o)=>{const rows=monthRows(o);return{month:fmtMonth(o),income:sum(rows,'income'),expense:sum(rows,'expense'),transfer:sum(rows,'transfer'),adjustment:sum(rows,'adjust')}});
-const budgets=Object.entries(state.budgets||{}).map(([category,limit])=>{const spent=state.tx.filter(t=>t.type==='expense'&&t.category===category&&String(t.date||'').startsWith(month)).reduce((v,t)=>v+(Number(t.amount)||0),0);return{category,limit:Number(limit)||0,spent,remaining:(Number(limit)||0)-spent,percent:Number(limit)>0?Math.round(spent/Number(limit)*100):null}});
+const recent=txSorted.slice(0,120).map(t=>({date:t.date,type:t.type,amount:Number(t.amount)||0,category:t.category||'',account:accounts.find(a=>a.id===t.account)?.name||t.accountName||'Tidak diketahui',to:t.type==='transfer'?(accounts.find(a=>a.id===t.to)?.name||t.to||''):'',note:String(t.note||'').slice(0,100),debtId:t.debtId?String(t.debtId):null}));
+const monthly=Array.from({length:6},(_,o)=>{const rows=monthRows(o);return{month:fmtMonth(o),...range(o),income:sum(rows,'income'),expense:sum(rows,'expense'),transfer:sum(rows,'transfer'),adjustment:sum(rows,'adjust')}});
+const budgets=Object.entries(state.budgets||{}).map(([category,limit])=>{const spent=monthRows(0).filter(t=>t.type==='expense'&&t.category===category).reduce((v,t)=>v+(Number(t.amount)||0),0);return{category,limit:Number(limit)||0,spent,remaining:(Number(limit)||0)-spent,percent:Number(limit)>0?Math.round(spent/Number(limit)*100)+'%':null}});
 const savings=Object.entries(state.savings||{}).map(([name,target])=>({name,target:Number(target)||0,kind:'target_virtual',note:'Target virtual, bukan saldo rekening terpisah.'}));
 const debts=(state.debts||[]).map(d=>{const paid=state.tx.filter(t=>t.debtId===d.id).reduce((v,t)=>v+(Number(t.amount)||0),0),remaining=Math.max(0,(Number(d.amount)||0)-paid);return{kind:d.kind==='debt'?'utang':'piutang',name:d.name,amount:Number(d.amount)||0,paid,remaining,date:d.date||'',due:d.due||null,status:remaining<=0?'lunas':d.due&&d.due<today?'terlambat':paid>0?'sebagian':'belum dibayar',note:String(d.note||'').slice(0,100)}});
-let saku=null;try{const D=skData(),T=D&&D.eng&&D.eng.today;if(D&&D.eng)saku={account:D.acc?.name||D.eng.ver.account,categories:D.eng.ver.cats,dailyAllowance:D.eng.ver.amount,today:T?{date:today,budget:T.budget,spent:T.spent,remaining:T.remaining,rolledOut:T.rolledOut,releasedOut:T.releasedOut,claimed:T.claimed}:null,monthlyBudget:D.bud?.limit??null,monthlySpent:D.bud?.spentAll??null,freeBudget:D.bud?.free??null}}catch{}
+let saku=null;try{const D=skData(),T=D&&D.eng&&D.eng.today;if(D&&D.eng)saku={account:D.acc?.name||D.eng.ver.account,categories:D.eng.ver.cats,dailyAllowance:D.eng.ver.amount,today:T?{date:today,budget:T.budget,spent:T.spent,remaining:T.remaining,rolledOut:T.rolledOut,releasedOut:T.releasedOut,claimed:T.claimed}:null,potongBertahap:D.eng.ver.cut?'aktif':'mati',potonganHariIni:T?.cut||0,sisaCicilanPotongan:D.eng.debt||0,besok:D.eng.tomorrow?{jatah:D.eng.tomorrow.budget,potongan:D.eng.tomorrow.cut||0}:null,belumDiClaim:{total:D.eng.claimable.reduce((v,d)=>v+d.left,0),jumlahHari:String(D.eng.claimable.length),rincian:D.eng.claimable.slice(-7).map(d=>({date:d.date,sisa:d.left}))},catatan:'monthlyBudget, monthlySpent, dan freeBudget di Saku memakai bulan kalender.',monthlyBudget:D.bud?.limit??null,monthlySpent:D.bud?.spentAll??null,freeBudget:D.bud?.free??null}}catch{}
 const cur=monthRows(0),prev=monthRows(1),currentExpenseByCategory={};cur.filter(t=>t.type==='expense').forEach(t=>currentExpenseByCategory[t.category]=(currentExpenseByCategory[t.category]||0)+(Number(t.amount)||0));
-return{currency:'IDR',today,month,hariKe:n.getDate(),jumlahHari:new Date(n.getFullYear(),n.getMonth()+1,0).getDate(),totalSaldo:total(),accounts,summary:{incomeThisMonth:sum(cur,'income'),expenseThisMonth:sum(cur,'expense'),transferThisMonth:sum(cur,'transfer'),incomeLastMonth:sum(prev,'income'),expenseLastMonth:sum(prev,'expense'),expenseByCategoryThisMonth:currentExpenseByCategory,transactionCount:state.tx.length},monthly,budgets,savings,debts,saku,recentTransactions:recent,transactionHistoryNote:'Daftar transaksi yang disertakan adalah maksimal 120 transaksi terbaru. Ringkasan bulanan mencakup 6 bulan terakhir.'}
+const out={currency:'IDR',panduanAplikasi:PANDUAN,today,month,periodeBulanIni:{...range(0),tanggalMulai:String(pSD())},hariKe:dim().d,jumlahHari:dim().n,totalSaldo:total(),accounts,summary:{incomeThisMonth:sum(cur,'income'),expenseThisMonth:sum(cur,'expense'),transferThisMonth:sum(cur,'transfer'),incomeLastMonth:sum(prev,'income'),expenseLastMonth:sum(prev,'expense'),expenseByCategoryThisMonth:currentExpenseByCategory,transactionCount:String(state.tx.length)},monthly,budgets,savings,debts,saku,recentTransactions:recent,transactionHistoryNote:''};
+/* server memotong data di 18.000 karakter: buang transaksi terlama lebih dulu supaya JSON tetap utuh */
+const size=()=>JSON.stringify(out,(k,v)=>typeof v==='number'?'Rp'+v.toLocaleString('id-ID'):v).length;
+while(out.recentTransactions.length>10&&size()>17500)out.recentTransactions.pop();
+out.transactionHistoryNote='Hanya '+out.recentTransactions.length+' transaksi terbaru yang disertakan. Ringkasan bulanan mencakup 6 periode terakhir.';
+return out
 }
 function aiInline(parent,text){
 const re=/\*\*(.+?)\*\*|__(.+?)__|`([^`]+)`|\*([^*\n]+)\*/g;let last=0,m;
