@@ -2839,11 +2839,11 @@ function sakuEngine(cfg,tx,today){
  const tc=v.cut?Math.min(debt,Math.floor(tb/3)):0;
   return{start,days,today:T,ver:v,debt,tomorrow:T?{date:tk,base:tb,cut:tc,rolledIn:T.rolledOut,budget:tb+T.rolledOut-tc}:null,claimable:days.filter(d=>d.date<today&&d.left>0)}}
 function sakuBudget(cfg,state,eng,today){
- const v=eng.ver,mo=today.slice(0,7),limit=v.cats.reduce((a,c)=>a+(+state.budgets[c]||0),0);
- let spentAll=0;for(const t of state.tx)if(t.type==='expense'&&skTxDay(t).startsWith(mo)&&v.cats.includes(t.category))spentAll+=t.amount;
- let held=0;for(const d of eng.days)if(d.date.startsWith(mo)&&d.date<today)held+=d.left;
- const todayRem=eng.today?Math.max(0,eng.today.remaining):0,rolledRes=eng.today&&eng.tomorrow&&eng.tomorrow.date.startsWith(mo)?eng.today.rolledOut:0;
- let bonus=0;for(const c of cfg.claims||[])if(String(c.at).startsWith(mo)&&!String(c.day).startsWith(mo))bonus+=c.amount;
+ const v=eng.ver,per=monthKey(today),inP=d=>monthKey(String(d))===per,limit=v.cats.reduce((a,c)=>a+(+state.budgets[c]||0),0);
+ let spentAll=0;for(const t of state.tx)if(t.type==='expense'&&inP(skTxDay(t))&&v.cats.includes(t.category))spentAll+=t.amount;
+ let held=0;for(const d of eng.days)if(inP(d.date)&&d.date<today)held+=d.left;
+ const todayRem=eng.today?Math.max(0,eng.today.remaining):0,rolledRes=eng.today&&eng.tomorrow&&inP(eng.tomorrow.date)?eng.today.rolledOut:0;
+ let bonus=0;for(const c of cfg.claims||[])if(inP(c.at)&&!inP(c.day))bonus+=c.amount;
  return{limit,spentAll,held,todayRem,free:Math.max(0,limit-spentAll-held-todayRem-rolledRes+bonus)}}
 function sakuSetConfig(cfg,today,o){
  cfg=cfg||{v:1,versions:[],rolls:[],claims:[]};
@@ -2909,7 +2909,7 @@ function skBudRow(D){let b=D.bud,cats=D.eng.ver.cats.join(', ');if(!b.limit)retu
  return `<div class="sk-row"><span class="sk-ic t">${icon('pie')}</span><div><b>Bebas di Budget ${esc(cats)}</b><small>${skH(b.free)} dari ${skH(b.limit)} bulan ini${b.held?` • Tertahan di Saku ${skH(b.held)}`:''}</small></div></div>`}
 function skHome(D){
  let T=D.eng.today,v=D.eng.ver,n=D.eng.claimable.length,cl=D.eng.claimable.reduce((a,d)=>a+d.left,0),pct=T&&T.budget>0?Math.max(0,T.remaining)/T.budget:0;
- let tip=n?`<button class="sk-tip cl" onclick="skGo('claim')"><span class="sk-ic o">${skI('gift')}</span><span><b>Ada sisa ${skH(cl)} dari ${n} hari yang bisa di-Claim</b></span>${skI('chev','sk-chev')}</button>`:`<div class="sk-tip"><span class="sk-ic">${skI('bulb')}</span><span>Sisa uang hari ini bisa kamu rollover untuk besok, atau tunggu hingga besok untuk di-claim, ya!</span></div>`;
+ let tip=n?`<button class="sk-tip cl" onclick="skGo('claim')"><span class="sk-ic o">${skI('gift')}</span><span><b>Ada sisa ${skH(cl)} dari ${n} hari yang bisa di-Claim</b></span>${skI('chev','sk-chev')}</button>`:T&&T.remaining>0?`<div class="sk-tip"><span class="sk-ic">${skI('bulb')}</span><span>Sisa uang hari ini bisa kamu rollover untuk besok, atau tunggu hingga besok untuk di-claim, ya!</span></div>`:'';
  let none=!T?`<div class="sk-card"><div class="sk-sub">Saku mulai ${skLbl(D.eng.start,1)}.</div></div>`:'';
  return `<section class="sk-hero"><h1>Saku</h1><p>Kelola uang harianmu lebih seru dan gampang!</p>${skWallet(pct)}</section>
  ${T?`<button class="sk-card" onclick="skGo('detail')"><div class="sk-hd"><span class="sk-pill">${skI('cal')}Uang Saku Hari Ini</span>${skI('chev','sk-chev')}</div>
@@ -3376,9 +3376,10 @@ function draw(){const l=$('ail');if(!l)return;const w=$('aiw');l.textContent='';
  hist.forEach(m=>{if(m.role==='me')last=el('p','me'+(m.seen?'':' new'),m.text);else if(m.err)last=errCard(m);else last=botMsg(m.text,!m.seen);l.append(last);m.seen=1});
  if(busy){last=el('div','think new');last.innerHTML='<div class="aiav">'+FOX+'</div><u><i></i><i></i><i></i><i></i></u><span>Rizy lagi ngitung</span>';l.append(last)}
  /* mode mini: geser halaman supaya kolom tanya tidak tertutup menu bawah */
- const q=$('qa'),nv=$('nav');if(w.classList.contains('mini')&&q&&nv)requestAnimationFrame(()=>{const d=q.closest('.qa').getBoundingClientRect().bottom+12-nv.getBoundingClientRect().top;if(d>0)window.lenis?lenis.scrollTo(scrollY+d):scrollBy({top:d,behavior:'smooth'})});
+ requestAnimationFrame(peek);
  /* jawaban panjang dibaca dari awal */
  if(last)l.scrollTo({top:!busy&&last.classList.contains('bot')?Math.min(last.offsetTop-12,l.scrollHeight):l.scrollHeight,behavior:'smooth'})}
+function peek(){const w=$('aiw'),q=$('qa'),nv=$('nav');if(!w||!w.classList.contains('mini')||w.classList.contains('out')||!q||!nv)return;const d=q.closest('.qa').getBoundingClientRect().bottom+12-nv.getBoundingClientRect().top;if(d>0)window.lenis?lenis.scrollTo(scrollY+d):scrollBy({top:d,behavior:'smooth'})}
 function fit(){const w=$('aiw'),v=window.visualViewport;if(w&&v&&!w.classList.contains('mini')){w.style.height=v.height+'px';w.style.top=v.offsetTop+'px'}}
 if(window.visualViewport){visualViewport.addEventListener('resize',fit);visualViewport.addEventListener('scroll',fit)}
 let after=null;
@@ -3411,7 +3412,7 @@ function show(){let w=$('aiw'),fresh=false;
   const send=()=>{const v=$('aiq').value.trim();if(v&&!busy){$('aiq').value='';ask(v)}};$('ais').onclick=send;$('aiq').onkeydown=e=>{if(e.key==='Enter')send()};$('aiq').oninput=()=>{$('ais').disabled=busy||!$('aiq').value.trim()};
   IDEAS.forEach(([t])=>{const b=el('button','',t);b.type='button';b.onclick=()=>{if(!busy)ask(t)};$('aie').appendChild(b)});
   if(!open){history.pushState({ai:1},'');open=true}setSize(!q)}
- draw();if(fresh&&w.classList.contains('mini'))slide(w,true)}
+ draw();if(fresh&&w.classList.contains('mini'))slide(w,true,peek)}
 addEventListener('popstate',()=>{const w=$('aiw');open=false;document.documentElement.classList.remove('aimo');window.lenis&&lenis.start();if(w){w.classList.add('out');
  if(w.classList.contains('mini'))slide(w,false,()=>w.remove());else setTimeout(()=>w.remove(),240)}qaMode();const f=after;after=null;f&&setTimeout(f,60)});
 async function ask(q){
