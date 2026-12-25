@@ -570,8 +570,7 @@ jobs:
                   if (Build.VERSION.SDK_INT < 35 || !::web.isInitialized) return
                   try {
                       val m = View::class.java.getMethod("setRequestedFrameRate", Float::class.javaPrimitiveType)
-                      val high = try { View::class.java.getField("REQUESTED_FRAME_RATE_CATEGORY_HIGH").getFloat(null) } catch (_: Exception) { hz }
-                      m.invoke(web, high)
+                      m.invoke(web, hz)
                   } catch (_: Exception) {
                   }
               }
