@@ -1763,9 +1763,9 @@ const all=[...r.querySelectorAll('.acc')],cs=all.filter(c=>!c.classList.contains
 const clamp=(a,b,c)=>Math.max(a,Math.min(b,c)),rm=RM(),dots=[...document.querySelectorAll('.adots i')];
 r.classList.add('fx');r.addEventListener('scroll',()=>{if(r.scrollLeft)r.scrollLeft=0});
 const K=240,C=2*Math.sqrt(K)*.82;
-let mx=0,snA=[],sn=[],sp=1,pos=0,vel=0,T=0,dtg=0,mode='free',raf=0,last=0,vc=0,ppos=0,zd=0,ptr=null,wt=0;
+let cw=0,mx=0,snA=[],sn=[],sp=1,pos=0,vel=0,T=0,dtg=0,mode='free',raf=0,last=0,vc=0,ppos=0,zd=0,ptr=null,wt=0;
 const F=cs.map(()=>({xi:0,vx:0}));
-const measure=()=>{let L=all[all.length-1];mx=Math.max(0,L.offsetLeft+L.offsetWidth+16-r.clientWidth);snA=all.map(c=>clamp(c.offsetLeft-16,0,mx));sn=snA.slice(0,N);sp=N>1?(cs[1].offsetLeft-cs[0].offsetLeft)||1:(cs[0].offsetWidth+12);r._sn=sn;pos=Math.min(pos,mx);if(mode==='free')T=clamp(T,0,mx)};
+const measure=()=>{cw=r.clientWidth;let L=all[all.length-1];mx=Math.max(0,L.offsetLeft+L.offsetWidth+16-r.clientWidth);snA=all.map(c=>clamp(c.offsetLeft-16,0,mx));sn=snA.slice(0,N);sp=N>1?(cs[1].offsetLeft-cs[0].offsetLeft)||1:(cs[0].offsetWidth+12);r._sn=sn;pos=Math.min(pos,mx);if(mode==='free')T=clamp(T,0,mx)};
 const near=p=>{let k=0,d=1e9;snA.forEach((q,i)=>{let e=Math.abs(p-q);if(e<d){d=e;k=i}});return k};
 const rub=(d,w)=>w*(1-1/(d*.55/w+1));
 const wr=(el,k,v)=>{if(el[k]!==v){el[k]=v;return 1}};
@@ -1798,7 +1798,7 @@ r.addEventListener('pointerdown',e=>{if(document.getElementById('av')||ptr||(e.p
  ptr={id:e.pointerId,x0:e.clientX,y0:e.clientY,p0:pos,i0:near(pos),on:0,s:[[e.timeStamp,e.clientX]]};if(mode==='free'&&(Math.abs(vel)>1||Math.abs(T-pos)>.5)){mode='hold';vel=0}});
 r.addEventListener('pointermove',e=>{if(!ptr||e.pointerId!==ptr.id)return;let dx=e.clientX-ptr.x0,dy=e.clientY-ptr.y0;
  if(!ptr.on){if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)*1.1){ptr.on=1;ptr.x0=e.clientX;ptr.p0=pos;dtg=pos;mode='drag';try{r.setPointerCapture(e.pointerId)}catch{}dx=0}else return}
- let raw=ptr.p0-dx,w=r.clientWidth;dtg=raw<0?-rub(-raw,w):raw>mx?mx+rub(raw-mx,w):raw;
+ let raw=ptr.p0-dx,w=cw;dtg=raw<0?-rub(-raw,w):raw>mx?mx+rub(raw-mx,w):raw;
  ptr.s.push([e.timeStamp,e.clientX]);while(ptr.s.length>2&&e.timeStamp-ptr.s[0][0]>100)ptr.s.shift();kick()});
 const up=e=>{if(!ptr||(e&&e.pointerId!==ptr.id))return;let p=ptr;ptr=null;
  if(p.on){r._dg=performance.now();let s=p.s,v=0;if(s.length>1){let a=s[0],b=s[s.length-1],dt=(b[0]-a[0])/1000;if(dt>.008&&(e?e.timeStamp:b[0])-b[0]<80)v=-(b[1]-a[1])/dt}v=clamp(v,-3500,3500);ptr=p;settle(v);ptr=null}
@@ -2131,7 +2131,8 @@ const D=(v,f='rp',m=0)=>m&&hideBalance?'':` data-n="${v}" data-f="${f}"${m?' dat
 const E=(t,c)=>`<div class="empty"><svg class="eill" viewBox="0 0 120 92" aria-hidden="true"><rect x="20" y="30" width="76" height="50" rx="12" transform="rotate(-9 58 55)" style="fill:var(--peach);stroke:#141414;stroke-width:2.5"/><rect x="26" y="24" width="76" height="50" rx="12" style="fill:var(--lime);stroke:#141414;stroke-width:2.5"/><rect x="26" y="36" width="76" height="9" fill="#141414"/><rect x="36" y="54" width="20" height="10" rx="4" style="fill:var(--teal);stroke:#141414;stroke-width:2"/><circle cx="98" cy="20" r="10" style="fill:var(--orange);stroke:#141414;stroke-width:2.5"/><path d="M22 10l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" style="fill:var(--teal);stroke:#141414;stroke-width:2" stroke-linejoin="round"/></svg><p>${t}</p>${c?`<button class="primary ecta" onclick="${c[1]}">${/^＋ /.test(c[0])?icon('plus')+c[0].slice(2):c[0]}</button>`:''}</div>`;
 function spl(t){t=tr(t);let i=0;return `<span class="sr">${esc(t)}</span><span class="sp" aria-hidden="true">${t.split(' ').map(w=>`<span class="w">${[...w].map(c=>`<span class="ch" style="--c:${i++}">${esc(c)}</span>`).join('')}</span>`).join(' ')}</span>`}
 function bump(el){el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick')}
-function tween(el,from,to,dur=1300){let f=FM[el.dataset.f||'rp'];cancelAnimationFrame(el._r);if(document.body.classList.contains('sp')){el.innerHTML=f(from);(window.__q=window.__q||[]).push(()=>tween(el,from,to,dur));return}if(from===to||RM()){el.innerHTML=f(to);return}let s=performance.now();(function step(t){let p=Math.min(1,(t-s)/dur),e=p===1?1:1-Math.pow(2,-10*p);el.innerHTML=f(from+(to-from)*e);if(p<1)el._r=requestAnimationFrame(step);else bump(el)})(s)}
+function setNum(el,s){const n=el.firstChild;if(n&&n===el.lastChild&&n.nodeType===3&&!/[<&]/.test(s)){if(n.nodeValue!==s)n.nodeValue=s}else el.innerHTML=s}
+function tween(el,from,to,dur=1300){let f=FM[el.dataset.f||'rp'];cancelAnimationFrame(el._r);if(document.body.classList.contains('sp')){el.innerHTML=f(from);(window.__q=window.__q||[]).push(()=>tween(el,from,to,dur));return}if(from===to||RM()){el.innerHTML=f(to);return}let s=performance.now();(function step(t){let p=Math.min(1,(t-s)/dur),e=p===1?1:1-Math.pow(2,-10*p);setNum(el,f(from+(to-from)*e));if(p<1)el._r=requestAnimationFrame(step);else bump(el)})(s)}
 function seen(t,k){if(t.dataset.n!==undefined)tween(t,t._from,+t.dataset.n);if(t.classList.contains('rv')||t.classList.contains('rv2'))t.style.setProperty('--i',Math.min(k,9));t.classList.add('in')}
 function onSeen(es){let k=0;es.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top).forEach(e=>{let t=e.target,st=t.classList.contains('rv')||t.classList.contains('rv2');io.unobserve(t);seen(t,k);if(st)k++})}
 const io='IntersectionObserver'in window?new IntersectionObserver(onSeen,{threshold:0,rootMargin:'0px 0px -4% 0px'}):null;
@@ -2256,7 +2257,7 @@ function repCats(by,out,ex){const L=(a,b)=>lang==='en'?b:a,en=Object.entries(by)
 window.__rd={all:[L('Total keluar','Total spent'),rupiah(out),en.length+' '+L('kategori','categories')],c:en.map(([k,v])=>[esc(tr(k)),rupiah(v),Math.round(v/out*100)+'%'])};const a=window.__rd.all;
 return `<section class="sec"><div class="sh"><h3>${L('Uang pergi ke mana','Where it went')}</h3></div><div class="card rp-anim"><div class="rp-dn"><svg viewBox="0 0 200 200"><circle class="bg" cx="100" cy="100" r="74"/>${segs}</svg><button class="rp-mid2" id="rpc" onclick="rpSel(-1)"><small>${a[0]}</small><b>${a[1]}</b><em>${a[2]}</em></button></div><p class="rp-hint">${L('Ketuk warna atau kategori untuk detail','Tap a colour or category for details')}</p>${en.map(([k,v],i)=>`<div class="rp-item" data-i="${i}"><button class="rp-cat rp-c2" onclick="rpSel(${i})"><s class="em" style="${catSty(catMeta(k,'expense'))}">${cIc(catMeta(k,'expense').icon)}</s><div><span><em>${esc(tr(k))}</em><b>${rupiah(v)}</b></span><i><u style="width:${v/out*100}%;background:${catMeta(k,'expense').color};--k:${i}"></u></i><small>${Math.round(v/out*100)}% ${L('dari total keluar','of spending')}</small></div></button><div class="rp-more"><div>${ex.filter(t=>t.category===k).sort((x,y)=>y.date.localeCompare(x.date)).slice(0,5).map(t=>`<p><span>${L('Tgl','Day')} ${+t.date.slice(8,10)} · ${esc(t.note||tr(k))}</span><b>${rupiah(t.amount)}</b></p>`).join('')}<button class="link" data-c="${esc(k)}" onclick="catGo(this.dataset.c)">${L('Lihat semua transaksi','See all transactions')}</button></div></div></div>`).join('')}</div></section>`}
 function rpSel(i){const d=window.__rd,c=document.getElementById('rpc');if(!c)return;const box=c.closest('.card');if(box.dataset.on===String(i))i=-1;box.dataset.on=i;box.classList.toggle('pick',i>=0);box.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('on',+x.dataset.i===i));const v=i<0?d.all:d.c[i];c.innerHTML=`<small>${v[0]}</small><b>${v[1]}</b><em>${v[2]}</em>`;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}
-(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25}),scan=()=>document.querySelectorAll('.rp-anim:not([data-w])').forEach(n=>{n.dataset.w=1;io.observe(n)});new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true})})();
+(()=>{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.25}),scan=()=>document.querySelectorAll('.rp-anim:not([data-w])').forEach(n=>{n.dataset.w=1;io.observe(n)});new MutationObserver(ms=>{if(ms.some(m=>[...m.addedNodes].some(n=>n.nodeType===1)))scan()}).observe(document.documentElement,{childList:true,subtree:true})})();
 const SAV_IC={'Tabungan':['piggy','#22C3BB'],'Dana darurat':['shield','#FF6B5E'],'Dana keinginan':['star','#F5B83D']};
 function budget(){let m=monthTx(),spent=sum(m,t=>t.type==='expense'),e=Object.entries(state.budgets);return `${pageHero('Budget','Batas pengeluaran bulanan, bukan saldo rekening.')}<div class="wrap">${budgetHero(m,spent,e)}${e.some(x=>x[1]>0)?'':'<button class="secondary" style="margin-top:12px" onclick="editBudget()">'+icon('settings')+'Atur budget pertamamu</button>'}
 <section class="sec"><div class="sh"><h3>Per kategori</h3><span class="shl"><button class="link" onclick="openCats('expense')">${icon('grid')}Kategori</button><button class="link" onclick="editBudget()">${icon('settings')}Atur budget</button></span></div><div class="list">${e.map(([c,l])=>budgetCat(c,l,m)).join('')}</div></section>
@@ -3506,4 +3507,26 @@ document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 .sy-seg{margin-top:12px}.sy-seg button{font-size:12.5px;padding:10px 6px}.sy-hint{margin:8px 4px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}.sy-x[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.sy-o,.sy-d{transition:none}}
 </style>
+<style id="rz-perf-css">.rz-off,.rz-off *,.rz-off::before,.rz-off::after,.rz-off *::before,.rz-off *::after{animation-play-state:paused!important}</style>
+<script id="rz-perf">
+(()=>{if(!('IntersectionObserver'in window))return;
+const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('rz-off',!e.isIntersecting)),{rootMargin:'200px'});
+document.addEventListener('animationstart',e=>{let t=e.target;
+ if(!getComputedStyle(t,e.pseudoElement||null).animationIterationCount.includes('infinite'))return;
+ while(t.ownerSVGElement)t=t.ownerSVGElement;
+ if(seen.has(t))return;
+ seen.forEach(x=>{if(!x.isConnected){io.unobserve(x);seen.delete(x)}});
+ seen.add(t);io.observe(t)},true)})();
+/* Probe performa: hanya aktif lewat adb (lihat ukur-fps-perangkat.sh) */
+(()=>{let on=0,raw,po,timer,iv=[],js=[],lt=[],last=0,cur=0,sum=0;
+const pc=(a,p)=>a.length?+a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))].toFixed(2):0;
+const flush=()=>{if(iv.length)console.log('RZPERF '+JSON.stringify({frames:iv.length,iv50:pc(iv,.5),iv95:pc(iv,.95),iv99:pc(iv,.99),dropped:iv.filter(x=>x>10.4).length,js50:pc(js,.5),js95:pc(js,.95),jsMax:pc(js,1),jsOver4:js.filter(x=>x>4).length,longTasks:lt.length,longMax:pc(lt,1)}));iv=[];js=[];lt=[]};
+const tick=t=>{if(!on)return;if(last&&t-last<100){iv.push(t-last);js.push(sum)}last=t;sum=0;raw(tick)};
+const start=()=>{if(on)return;on=1;last=0;raw=window.requestAnimationFrame.bind(window);
+ window.requestAnimationFrame=cb=>raw(t=>{const a=performance.now();try{cb(t)}finally{sum+=performance.now()-a}});
+ try{po=new PerformanceObserver(l=>l.getEntries().forEach(e=>lt.push(e.duration)));po.observe({type:'longtask'})}catch(e){}
+ raw(tick);timer=setInterval(flush,5000);console.log('RZPERF mulai')};
+const stop=()=>{if(!on)return;on=0;flush();clearInterval(timer);po&&po.disconnect();window.requestAnimationFrame=raw;console.log('RZPERF selesai')};
+const open0=window.rizyOpen;window.rizyOpen=function(k){if(k==='perfon')return start();if(k==='perfoff')return stop();return open0&&open0.apply(this,arguments)}})();
+</script>
 </body></html>
