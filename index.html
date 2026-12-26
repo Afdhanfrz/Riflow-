@@ -1715,12 +1715,35 @@ const PREM=['signal','emerald','sapphire','onyx','rose','plum'];
 if(!THEMES[theme])theme='sunburst';
 function saveUI(){try{localStorage.setItem('rizyflow-ui',JSON.stringify({lang,theme}))}catch{}}
 function applyTheme(){document.documentElement.dataset.theme=theme;let m=document.querySelector('meta[name=theme-color]');if(m)m.content=THEMES[theme][3];try{if(window.RizyNative)RizyNative.setBars(getComputedStyle(document.documentElement).colorScheme==='dark')}catch(e){}}
-function prefs(){return `<div class="field"><label class="ll">${icon('user')}Nama kamu</label><input id="uname" maxlength="20" value="${esc(state.name||'Rizy')}" onchange="state.name=this.value.trim()||'Rizy';save();render();toast('Nama disimpan.')"></div><div class="field"><button class="secondary" onclick="editAccounts()">${icon('card')}Kelola rekening</button></div><div class="field"><button class="secondary" onclick="editBudget()">${icon('grid')}Kelola kategori & budget</button></div><div class="field"><label class="ll">${icon('globe')}Bahasa</label><div class="seg">${[['id','Bahasa Indonesia'],['en','English']].map(([k,l])=>`<button class="${lang===k?'on':''}" onclick="setLang('${k}')">${l}</button>`).join('')}</div></div><div class="field"><label class="ll">${icon('palette')}Tema</label>${themeGrid(false)}</div><div class="field"><button class="secondary" onclick="openVip()">${icon('crown')}Tema VIP${icon('chevR')}</button></div>`}
-function setTheme(k){theme=k;saveUI();applyTheme();document.querySelectorAll('.thm button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+const ST_C={signal:'#C6D6FF',neon:'#C9F7E8',coral:'#FFD0C7',sunburst:'#3FD8D4',lagoon:'#5ED9D0',citrus:'#E4EE8A',peachy:'#FFC59A',emerald:'#8FE0BC',sapphire:'#A9C2FF',onyx:'#D9DCE3',rose:'#F3C7BD',plum:'#D4C0F2',lavender:'#D4C0F2',imperial:'#F8D68A',sorbet:'#CDEBE2',aurora:'#F7C9B0'};
+const stSun=k=>k==='onyx'?'#D6AE52':(THEMES[k]||THEMES.sunburst)[1];
+const stSvg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function prefs(){
+ const L=(a,b)=>lang==='en'?b:a,H=v=>hideBalance?'Rp ••••••':rupiah(v),name=state.name||'Rizy',m=monthTx(),exp=m.filter(t=>t.type==='expense'),spent=sum(exp,()=>true),bud=Object.entries(state.budgets),lim=bud.reduce((a,x)=>a+x[1],0),pct=lim?Math.round(spent/lim*100):0,days=new Set(state.tx.map(t=>String(t.date).slice(0,10))).size;
+ return `<div class="st-mc st-in" id="stmc" style="--mc:${ST_C[theme]||ST_C.sunburst};--sun:${stSun(theme)}"><svg width="358" height="196" viewBox="0 0 358 196" aria-hidden="true"><circle class="st-sun" cx="318" cy="38" r="88"/><circle cx="318" cy="38" r="118" fill="none" stroke="#fff" stroke-width="1.5"/><g class="st-orbit"><circle cx="318" cy="38" r="150" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="2 8"/><circle cx="208" cy="68" r="7" fill="#E4EE5A"/><circle cx="296" cy="152" r="10" fill="#fff"/></g></svg>
+<div class="st-r"><b>rizyflow</b><em class="st-chip" id="stth">${esc(THEMES[theme][0])}</em></div>
+<div class="st-r"><span class="st-av" id="stav">${esc([...name][0].toUpperCase())}</span><div class="st-who"><small>Member RizyFlow</small><b id="stnm">${esc(name)}</b><input id="uname" maxlength="20" aria-label="Nama kamu" value="${esc(name)}" hidden onchange="stName(this)" onkeydown="if(event.key==='Enter')this.blur()" onblur="stNameDone(this)"></div><button type="button" class="st-pen" aria-label="Ubah nama" onclick="stEdit()">${stSvg('M4 20h4L19 9l-4-4L4 16zM13 7l4 4')}</button></div></div>
+<div class="st-card st-stats st-in" style="--d:1"><div><b>${state.tx.length}</b><small>Transaksi</small></div><div><b>${state.accounts.length}</b><small>${L('Rekening','Accounts')}</small></div><div><b>${days}</b><small>Hari mencatat</small></div></div>
+<div class="st-tiles st-in" style="--d:2"><button type="button" class="st-tile acc1" aria-expanded="false" onclick="stOpen('stacc',this)"><span>Rekening ›</span><b>${H(total())}</b><small>${L(`Total dari ${state.accounts.length} rekening`,`Total of ${state.accounts.length} accounts`)}</small><span class="st-coins">${state.accounts.slice(0,4).map((a,i)=>`<i style="background:${accBg(a,i)};--c:${i}"></i>`).join('')}</span></button>
+<button type="button" class="st-tile st-card" aria-expanded="false" onclick="stOpen('stbud',this)"><span>Budget ›</span><b>${lim?pct+'%':L('Belum diatur','Not set')}</b><small>${!lim?L('Ketuk untuk atur','Tap to set up'):spent>lim?L('Lewat ','Over by ')+H(spent-lim):L('Sisa ','Left ')+H(lim-spent)}</small><span class="st-bar"><i style="width:${Math.min(100,pct)}%${pct>=100?';background:var(--neg)':pct>=80?';background:var(--orange)':''}"></i></span></button></div>
+<div class="st-card st-pan st-in" id="stacc" hidden>${state.accounts.map(a=>`<div><span>${esc(a.name)}</span><span>${H(a.balance)}</span></div>`).join('')}<button type="button" onclick="editAccounts()">Kelola rekening</button></div>
+<div class="st-card st-pan st-in" id="stbud" hidden>${bud.map(([k,v])=>`<div><span>${esc(k)}</span><span>${H(sum(exp,t=>t.category===k))}${v?' / '+H(v):''}</span></div>`).join('')}<button type="button" onclick="editBudget()">Kelola kategori &amp; budget</button></div>
+<h4>Tampilan</h4>
+<div class="st-card st-look st-in" style="--d:3"><div class="st-line"><span>Bahasa</span><div class="st-lang">${['id','en'].map(k=>`<button type="button" class="${lang===k?'on':''}" onclick="setLang('${k}')">${k.toUpperCase()}</button>`).join('')}</div></div>
+<div class="st-line"><span>Tema</span><span id="stth2">${esc(THEMES[theme][0])}</span></div>
+<div class="st-sw">${Object.entries(THEMES).filter(([k])=>!VIP.includes(k)).map(([k,[n,a,b]])=>`<button type="button" data-k="${k}" aria-label="${n}" class="${theme===k?'on':''}" style="background:linear-gradient(135deg,${a} 62%,${b} 62%)" onclick="setTheme('${k}')"></button>`).join('')}</div>
+<button type="button" class="st-vip" onclick="openVip()">Tema VIP ›</button></div>`}
+function stOpen(id,b){let p=document.getElementById(id),show=p.hidden;['stacc','stbud'].forEach(x=>document.getElementById(x).hidden=true);document.querySelectorAll('.st-tile').forEach(x=>x.setAttribute('aria-expanded','false'));p.hidden=!show;b.setAttribute('aria-expanded',String(show));if(show)p.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function stEdit(){let i=document.getElementById('uname'),n=document.getElementById('stnm');if(!i.hidden){i.blur();return}i.hidden=false;n.hidden=true;i.focus();i.select()}
+function stName(i){state.name=i.value.trim()||'Rizy';i.value=state.name;save();render();document.getElementById('stnm').textContent=state.name;document.getElementById('stav').textContent=[...state.name][0].toUpperCase();toast('Nama disimpan.')}
+function stNameDone(i){i.hidden=true;let n=document.getElementById('stnm');if(n)n.hidden=false}
+function stFlash(b){let s=b.querySelector('small');if(!s||s.dataset.o)return;s.dataset.o=s.textContent;s.textContent=lang==='en'?'✓ File prepared':'✓ File disiapkan';setTimeout(()=>{s.textContent=s.dataset.o;delete s.dataset.o},2000)}
+function stAsk(on){let c=document.getElementById('stconf');c.hidden=!on;if(on)c.scrollIntoView({block:'nearest',behavior:'smooth'})}
+function setTheme(k){theme=k;saveUI();applyTheme();let mc=document.getElementById('stmc');if(mc){mc.style.setProperty('--mc',ST_C[k]||ST_C.sunburst);mc.style.setProperty('--sun',stSun(k));['stth','stth2'].forEach(i=>document.getElementById(i).textContent=THEMES[k][0])}document.querySelectorAll('.thm button,.st-sw button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
 const NAVL={home:'Beranda',transactions:'Transaksi',budget:'Budget',reports:'Laporan'};
 function setLang(k){if(k===lang)return;lang=k;saveUI();document.documentElement.lang=k;document.querySelectorAll('#nav button').forEach(b=>{let l=tr(NAVL[b.dataset.t]);b.lastChild.nodeValue=l;b.setAttribute('aria-label',l)});render();openSettings()}
 
-Object.assign(EN,{"Tema VIP":"VIP themes","Tema VIP ›":"VIP themes ›","Kembali":"Back"});
+Object.assign(EN,{"Aktifkan notifikasi":"Turn on notifications","Hari mencatat":"Days logged","Ubah nama":"Edit name","Nama kamu":"Your name","Tampilan":"Appearance","Data kamu":"Your data","Cadangkan data (JSON)":"Back up data (JSON)","Simpan semua data ke satu file":"Save all data to one file","Pulihkan dari cadangan":"Restore from backup","Pilih file JSON dari HP":"Pick a JSON file from your phone","Semua riwayat dalam satu tabel":"All history in one table","Ya, hapus":"Yes, delete","Batal":"Cancel","Kelola rekening":"Manage accounts","Kelola kategori & budget":"Manage categories & budget","Notifikasi tes dikirim.":"Test notification sent.","Tema VIP":"VIP themes","Tema VIP ›":"VIP themes ›","Kembali":"Back"});
 Object.assign(EN,{"Semua":"All","Rincian ›":"Details ›"});
 Object.assign(EN,{"Hari ini":"Today","Kemarin":"Yesterday","Tanggal lain":"Other date","Semua saldo":"Max","Hapus jumlah":"Clear amount"});
 Object.assign(EN,{"Dari":"From","Ke":"To","Transfer berhasil":"Transfer complete","Kirim transfer":"Send transfer","Ketuk kartu untuk ganti rekening":"Tap a card to switch account","Tambah rekening dulu untuk transfer.":"Add another account first to transfer.","Misalnya: pindah dana":"e.g. move funds"});
@@ -2316,6 +2339,7 @@ const CM_X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="
 const CM_PIG='<svg class="hx-pig" viewBox="0 0 120 96" aria-hidden="true" stroke="#141414" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><g class="coin"><circle cx="58" cy="13" r="10" style="fill:var(--orange)"/><path d="M58 8v10" fill="none"/></g><path d="M22 52c-9-1-12-11-5-15" fill="none"/><ellipse cx="56" cy="56" rx="38" ry="27" style="fill:var(--peach)"/><path d="M38 33l4-14 15 11z" style="fill:var(--peach)"/><rect x="86" y="48" width="19" height="16" rx="7" style="fill:#FFB27A"/><circle cx="92" cy="56" r="1.6" fill="#141414" stroke="none"/><circle cx="99" cy="56" r="1.6" fill="#141414" stroke="none"/><circle cx="80" cy="46" r="2.4" fill="#141414" stroke="none"/><rect x="34" y="76" width="12" height="14" rx="4" style="fill:#FFB27A"/><rect x="66" y="76" width="12" height="14" rx="4" style="fill:#FFB27A"/><path d="M47 33h20" stroke-width="3.6" fill="none"/></svg>';
 const CM_SYNC='<span class="hx-sync"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#141414" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0 0 14 4.5L20 15M20 20v-5h-5"/></svg></span>';
 function cmHero(k,t){
+ if(k==='settings')return `<div class="st-top"><h3>${t}</h3><button class="close" type="button" aria-label="Tutup" onclick="closeModal()">${CM_X}</button></div>`;
  let H=v=>hideBalance?'Rp ••••••':rupiah(v),
  head=`<div class="hx-top"><div>${CME[k]?`<span class="hx-eyebrow">${CME[k]}</span>`:''}<h3>${t}</h3></div><button class="close" type="button" aria-label="Tutup" onclick="closeModal()">${CM_X}</button></div>`,b='';
  if(k==='tx')b=`<div class="hx-mid"><i class="chip"></i>${CM_NFC}</div><div class="hx-bot"><div class="hx-l"><small>Nominal</small><b id="cma" class="hx-amt">Rp 0</b></div><div class="hx-pill"><b id="cmt"></b><small id="cmc"></small></div></div>`;
@@ -2326,7 +2350,7 @@ function cmHero(k,t){
  else if(k==='accs')b=`<div class="hx-big"><small>Total saldo gabungan</small><b>${H(total())}</b></div><div class="hx-fan">${state.accounts.slice(0,3).map((a,i)=>`<i style="background:${accBg(a,i)};--r:${(i-1)*10}deg;--x:${i*20}px;--y:${i===1?9:0}px"></i>`).join('')}</div>`;
  else if(k==='sync')b=`<div class="hx-big"><small>Total di RizyFlow</small><b id="cmtot">Rp 0</b></div>${CM_SYNC}`;
  else if(k==='bal')b=`<div class="hx-slot"></div><span class="hx-brand">RizyFlow</span>`;
- else if(k==='settings'){let n=(state.name||'Rizy');b=`<div class="hx-prof"><span class="hx-av" id="cmav">${esc([...n][0].toUpperCase())}</span><div><b id="cmnm">${esc(n)}</b><small>Member RizyFlow</small></div><em class="hx-th">${esc((THEMES[theme]||[''])[0])}</em></div>`}
+
  return `<div class="cm-hero h-${k}"><i class="cm-sheen"></i>${head}${b}</div>`}
 function cmWire(k){let m=document.querySelector('.modal.cm');if(!m)return;
  const $=s=>m.querySelector(s),all=s=>[...m.querySelectorAll(s)],N=e=>+((e&&e.value||'').replace(/\D/g,''))||0,R=v=>rupiah(v);let up=null;
@@ -2334,7 +2358,7 @@ function cmWire(k){let m=document.querySelector('.modal.cm');if(!m)return;
  else if(k==='budget'){let bar=$('#cmbar'),tot=$('#cmtot');up=()=>{let v=all('[id^=bud-]').map(N),s=v.reduce((a,b)=>a+b,0);tot.textContent=R(s);bar.innerHTML=s?v.map((x,i)=>x?`<i style="flex:${x};background:${catColorAt(i)}"></i>`:'').join(''):'<i style="flex:1"></i>'}}
  else if(k==='savings'){let tot=$('#cmtot');up=()=>{tot.textContent=R(all('[id^=sav-]').reduce((a,e)=>a+Math.max(0,Number(e.value)||0),0))}}
  else if(k==='sync'){let tot=$('#cmtot');up=()=>{tot.textContent=R(all('[id^=ab-]').reduce((a,e)=>a+N(e),0))}}
- else if(k==='settings'){up=()=>{let u=$('#uname'),n=((u&&u.value)||'Rizy').trim()||'Rizy';$('#cmnm').textContent=n;$('#cmav').textContent=[...n][0].toUpperCase()}}
+
  else if(k==='bal'){let s=$('.cm-body .bsum'),slot=$('.hx-slot');if(s&&slot)slot.appendChild(s)}
  if(up){m.addEventListener('input',up);up()}}
 function cmFit(){let mb=document.querySelector('.mb'),v=window.visualViewport;if(!mb)return;let h=v?v.height:innerHeight,t=v?v.offsetTop:0;mb.style.setProperty('--vvh',h+'px');mb.style.setProperty('--vvt',t+'px');mb.classList.toggle('cm-kb',h<innerHeight*.74)}
@@ -2614,9 +2638,12 @@ function applyBalance(t,sign){let a=state.accounts.find(x=>x.id===t.account);if(
 function editTx(id){let t=state.tx.find(x=>x.id===id);if(t.debtId)return toast('Pembayaran utang/piutang diubah lewat tab Utang & Piutang. Hapus lalu catat ulang di sana.',1);if(t.type==='adjust')return toast('Penyesuaian saldo tidak bisa diedit. Hapus lalu atur ulang saldo.',1);openTx(t.type,t)}
 function deleteTx(id){let t=state.tx.find(x=>x.id===id);if(!t||gone.has(id))return;gone.add(id);let fin=()=>{gone.delete(id);applyBalance(t,-1);state.tx=state.tx.filter(x=>x.id!==id);save();render();undoToast(t)},r=document.querySelector(`.tx[data-id="${id}"]`);if(!r||RM())return fin();let a=r.nextElementSibling,els=[r];if(a&&a.classList.contains('txact'))els.push(a);els.forEach(e=>e.style.maxHeight=e.offsetHeight+'px');void r.offsetWidth;els.forEach(e=>e.classList.add('gone'));if(navigator.vibrate)navigator.vibrate(12);setTimeout(fin,460)}
 function editSavings(){modal('Target tabungan virtual',`${Object.entries(state.savings).map(([k,v],i)=>`<div class="field"><label>${esc(k)}</label><input type="number" min="0" id="sav-${i}" value="${v}"></div>`).join('')}<button class="primary" onclick="Object.keys(state.savings).forEach((k,i)=>state.savings[k]=Math.max(0,Number(document.getElementById('sav-'+i).value)||0));save();closeModal();render();toast('Target tabungan diperbarui.')">Simpan target</button>`)}
-function openSettings(){modal('Pengaturan',`${prefs()}${ntfCard()}<div class="field"><button class="secondary" onclick="openAccount()">${icon('user')}${catL('Akun & Cadangan','Account & Backup')}</button></div><div class="card" style="margin-top:12px"><b style="font-size:14px">RizyFlow</b><p class="sub" style="margin:5px 0 0">Data tersimpan di HP ini.</p></div><div class="field"><button class="secondary" onclick="exportData()">${icon('backup')}Ekspor cadangan data (JSON)</button></div><div class="field"><button class="secondary" onclick="document.getElementById('impf').click()">${icon('restore')}Pulihkan dari cadangan (JSON)</button><input id="impf" type="file" accept=".json,application/json" hidden onchange="importData(this)"></div><div class="field"><button class="secondary" onclick="exportCSV()">${icon('sheet')}Ekspor ke Excel (CSV)</button></div><div class="field"><button class="secondary" style="color:var(--neg);background:#fdeceb" onclick="resetData()">${icon('reset')}Reset semua data</button></div><p class="sub">RizyFlow tidak terhubung langsung ke bank. Jangan masukkan PIN, password, atau nomor kartu.</p>`)}
+function openSettings(){const row=(c,d,t,sub,act)=>`<button type="button" onclick="${act}" style="color:${c}">${stSvg(d)}<span style="color:var(--ink)"><b>${t}</b><small>${sub}</small></span></button>`;
+modal('Pengaturan',`<div class="st">${prefs()}${window.RizyNative?'<h4>Notifikasi</h4>':''}${ntfCard()}<h4>Data kamu</h4><div class="st-card st-list st-in" style="--d:5">${row('#B35C00','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8M4 20a8 8 0 0 1 16 0',catL('Akun & Cadangan','Account & Backup'),catL('Simpan dan pulihkan lewat akun','Save and restore with your account'),'openAccount()')}${row('#0B8A86','M12 4v11M7 10l5 5 5-5M5 20h14','Cadangkan data (JSON)','Simpan semua data ke satu file','exportData();stFlash(this)')}${row('#D96F00','M12 16V5M7 10l5-5 5 5M5 20h14','Pulihkan dari cadangan','Pilih file JSON dari HP',"document.getElementById('impf').click()")}${row('#2E7D32','M4 5h16v14H4zM4 10h16M10 10v9','Ekspor ke Excel (CSV)','Semua riwayat dalam satu tabel','exportCSV();stFlash(this)')}</div><input id="impf" type="file" accept=".json,application/json" hidden onchange="importData(this)">
+<button type="button" class="st-reset" onclick="stAsk(true)">Reset semua data</button><div class="st-card st-conf st-in" id="stconf" hidden>Hapus semua data RizyFlow dari perangkat ini?<div><button type="button" onclick="stAsk(false)">Batal</button><button type="button" class="yes" onclick="resetData()">Ya, hapus</button></div></div>
+<p class="st-foot">Data tersimpan di HP ini. RizyFlow tidak terhubung langsung ke bank. Jangan masukkan PIN, password, atau nomor kartu.</p></div>`)}
 function exportData(){if(window.RizyNative&&RizyNative.saveFile){RizyNative.saveFile('rizyflow-backup.json','application/json',JSON.stringify(state,null,2));return}let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='rizyflow-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function resetData(){if(confirm(tr('Hapus semua data RizyFlow dari perangkat ini?'))){state=fresh();catsInit();save();closeModal();render();toast('Data direset.')}}
+function resetData(){state=fresh();catsInit();save();closeModal();render();toast('Data direset.')}
 function toast(s,err){document.querySelectorAll('.toast').forEach(x=>x.remove());let n=document.createElement('div');n.className='toast'+(err?' err':'');n.textContent=s;document.body.appendChild(n);setTimeout(()=>n.classList.add('bye'),2100);setTimeout(()=>n.remove(),2450)}
 document.getElementById("ind").insertAdjacentHTML("afterend",[["home","home","Beranda"],["transactions","list","Transaksi"],["budget","pie","Budget"],["reports","chart","Laporan"]].map(([k,i,l])=>`<button data-t="${k}" aria-label="${l}" onclick="go('${k}')">${icon(i)}${l}</button>`).join(""));
 if(document.addEventListener)document.addEventListener('pointerdown',e=>{let b=e.target.closest&&e.target.closest('.primary,.secondary,.q,.sm,.rbtn');if(!b)return;let h=b.classList.contains('q')?b.firstElementChild:b,r=h.getBoundingClientRect(),d=Math.max(r.width,r.height)*1.7,x=document.createElement('span');x.className='rip';x.style.cssText=`width:${d}px;height:${d}px;left:${e.clientX-r.left-d/2}px;top:${e.clientY-r.top-d/2}px`;h.querySelectorAll(':scope>.rip').forEach(n=>n.remove());h.appendChild(x);x.addEventListener('animationend',()=>x.remove(),{once:true});setTimeout(()=>x.remove(),900);if(b.classList.contains('q')){b.classList.add('pr');const ev=['pointerup','pointercancel','pointerleave'],off=()=>{b.classList.remove('pr');ev.forEach(t=>b.removeEventListener(t,off))};ev.forEach(t=>b.addEventListener(t,off));setTimeout(off,1200)}if(navigator.vibrate)navigator.vibrate(6)});
@@ -2798,7 +2825,7 @@ function ntfCard(){
  if(!window.RizyNative)return '';
  if(!ntfOK())return '<div class="card ntf"><b style="font-size:14px">Notifikasi</b><p class="sub">Perlu APK versi terbaru untuk notifikasi.</p></div>';
  let c=ntfCfg(),st=ntfSt();
- return `<div class="card ntf" id="ntfc" data-on="${c.on?1:0}"><div class="ntf-h"><div><b class="ll">${icon('bell')}Notifikasi</b><small>Pengingat dan peringatan langsung di HP, tanpa internet.</small></div><button type="button" class="ntfsw" role="switch" data-k="on" aria-checked="${!!c.on}" aria-label="Notifikasi" onclick="ntfToggle('on')"></button></div>
+ return `<div class="card ntf" id="ntfc" data-on="${c.on?1:0}"><div class="ntf-h"><div><b class="ll">Aktifkan notifikasi</b><small>Pengingat dan peringatan langsung di HP, tanpa internet.</small></div><button type="button" class="ntfsw" role="switch" data-k="on" aria-checked="${!!c.on}" aria-label="Notifikasi" onclick="ntfToggle('on')"></button></div>
 <div class="ntf-w" ${c.on&&st!=='on'?'':'hidden'}><span>Izin notifikasi mati di HP.</span><button type="button" onclick="RizyNative.requestNotif()">Buka pengaturan</button></div>
 <div class="ntf-b">${ntfRow('daily','Pengingat catat harian','Dilewati kalau hari ini sudah ada transaksi.',`<input type="time" id="ntft" value="${esc(c.time)}" ${c.daily?'':'disabled'} aria-label="Jam pengingat" onchange="ntfTime(this.value)">`)}${ntfRow('budget','Peringatan budget','Saat kategori mencapai 80% dan 100%.')}${ntfRow('weekly','Ringkasan mingguan &amp; bulanan','Minggu malam dan tanggal 1 pagi.')}
 <div class="ntf-l"><button type="button" onclick="ntfTest()">${icon('send')}Kirim notifikasi tes</button>${typeof RizyNative.openBatterySettings==='function'?'<button type="button" onclick="RizyNative.openBatterySettings()">'+icon('battery')+'Pengingat telat? Atur baterai</button>':''}</div></div></div>`}
@@ -2813,7 +2840,7 @@ function ntfToggle(k){
  else c[k]=!c[k];
  save();ntfPaint();ntfKick()}
 function ntfTime(v){if(!/^\d\d:\d\d$/.test(v||''))return ntfPaint();ntfCfg().time=v;save();ntfPaint()}
-function ntfTest(){let en=lang==='en',ok=false;try{ok=RizyNative.notifyNow('reminder','add',en?'RizyFlow test':'Tes notifikasi RizyFlow',en?'If you see this, reminders are ready.':'Kalau ini muncul, pengingat siap jalan.')}catch(e){}if(!ok)toast(tr('Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.'),1)}
+function ntfTest(){let en=lang==='en',ok=false;try{ok=RizyNative.notifyNow('reminder','add',en?'RizyFlow test':'Tes notifikasi RizyFlow',en?'If you see this, reminders are ready.':'Kalau ini muncul, pengingat siap jalan.')}catch(e){}toast(tr(ok?'Notifikasi tes dikirim.':'Izin notifikasi belum diberikan. Aktifkan di pengaturan HP.'),!ok)}
 /* dipanggil native: setelah dialog izin, atau saat app kembali dari pengaturan HP */
 window.rizyNotifPerm=function(){
  if(!ntfOK())return;let st=ntfSt();
@@ -3509,7 +3536,107 @@ document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 .sy-seg{margin-top:12px}.sy-seg button{font-size:12.5px;padding:10px 6px}.sy-hint{margin:8px 4px 0;font-size:12px;line-height:1.5;font-weight:600;color:var(--muted)}.sy-x[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.sy-o,.sy-d{transition:none}}
 </style>
-<style id="rz-perf-css">.rz-off,.rz-off *,.rz-off::before,.rz-off::after,.rz-off *::before,.rz-off *::after{animation-play-state:paused!important}</style>
+<style id="rz-perf-css">.rz-off,.rz-off *,.rz-off::before,.rz-off::after,.rz-off *::before,.rz-off *::after{animation-play-state:paused!important}/* ===== Pengaturan v2 ===== */
+.st-top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 6px;flex:none}
+.st-top h3{margin:0;font-size:23px;font-weight:800}
+.modal.cm-settings .cm-body{overflow-x:hidden}
+.st{display:flex;flex-direction:column;gap:12px;padding-bottom:8px;--sh:0 2px 4px rgba(7,59,57,.06),0 12px 26px rgba(7,59,57,.11)}
+.st button{font-family:inherit;color:inherit;cursor:pointer;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.st button:active{transform:scale(.95)}
+.st-in{animation:stIn .55s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(var(--d,0)*65ms)}
+@keyframes stIn{from{opacity:0;transform:translateY(20px) scale(.97)}}
+.st-card{background:var(--card);color:var(--ink);border-radius:24px;box-shadow:var(--sh)}
+.st-mc{position:relative;overflow:hidden;flex:none;height:196px;box-sizing:border-box;border-radius:28px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:var(--mc);color:#073B39;box-shadow:0 14px 28px rgba(7,59,57,.22);transition:background .4s}
+.st-mc>svg{position:absolute;right:0;top:0}
+.st-sun{fill:var(--sun);transition:fill .4s;transform-origin:318px 38px;animation:stSun 4s ease-in-out infinite alternate}
+.st-orbit{transform-origin:318px 38px;animation:stOrbit 6s ease-in-out infinite alternate}
+@keyframes stSun{to{transform:scale(1.08)}}
+@keyframes stOrbit{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.st-r{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.st-r>b{font-size:13px}
+.st-chip{font-size:11px;font-weight:800;font-style:normal;background:#fff;color:#073B39;border-radius:12px;padding:5px 10px}
+.st-av{width:62px;height:62px;flex:none;border-radius:22px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:800;transform:rotate(-6deg);animation:stAv .8s .2s cubic-bezier(.34,1.56,.64,1) backwards}
+@keyframes stAv{from{transform:rotate(-40deg) scale(.3)}}
+.st-who{flex:1;min-width:0}
+.st-who small{display:block;font-size:12px;font-weight:700}
+.st-who b{display:block;font-size:28px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-who input{width:100%;box-sizing:border-box;height:40px;border:0;border-radius:12px;padding:0 10px;font:800 20px inherit;font-family:inherit;background:#fff;color:#073B39}
+.st .st-pen{width:44px;height:44px;flex:none;border:0;border-radius:22px;background:#fff;color:#073B39;display:flex;align-items:center;justify-content:center}
+.st-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:14px 8px;text-align:center}
+.st-stats b{display:block;font-size:20px}
+.st small.st-m,.st-stats small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.st-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.st .st-tile{text-align:left;border:0;padding:16px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.st-tile>span{font-size:13px;font-weight:700}
+.st-tile>b{font-size:19px;white-space:nowrap}
+.st-tile>small{font-size:11px;font-weight:700}
+.st .st-tile.acc1{border-radius:24px;background:var(--orange);color:#1F1200;box-shadow:0 12px 24px color-mix(in srgb,var(--orange) 34%,transparent)}
+.st-coins{display:flex;margin-top:8px}
+.st-coins i{width:24px;height:24px;border-radius:50%;border:2px solid var(--orange);margin-right:-8px;animation:stCoin .6s cubic-bezier(.34,1.56,.64,1) backwards;animation-delay:calc(.45s + var(--c)*.1s)}
+@keyframes stCoin{from{opacity:0;transform:translateX(-10px) scale(.4)}}
+.st-bar{display:block;margin-top:14px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.st-bar i{display:block;height:10px;border-radius:5px;background:var(--teal);transform-origin:left;animation:stBar 1.1s .5s cubic-bezier(.22,1,.36,1) backwards}
+@keyframes stBar{from{transform:scaleX(0)}}
+.st-pan{padding:6px 16px}
+.st-pan>div{display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:40px;font-size:13px;font-weight:700}
+.st-pan>button{width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:none;font-weight:800;font-size:13px}
+.st h4{margin:8px 4px -2px;font-size:14px;font-weight:800}
+.st-look{padding:16px;display:flex;flex-direction:column;gap:12px}
+.st-line{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700}
+.st-lang{display:flex;background:var(--line);border-radius:24px;padding:2px}
+.st .st-lang button{min-width:56px;min-height:42px;border:0;border-radius:22px;background:none;font-weight:800}
+.st .st-lang button.on{background:var(--card);box-shadow:0 2px 6px rgba(7,59,57,.14)}
+.st-sw{display:flex;gap:10px;overflow-x:auto;padding:5px;scrollbar-width:none}
+.st .st-sw button{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.st .st-sw button.on{box-shadow:0 0 0 3px var(--orange);transform:scale(1.06)}
+.st .st-vip{min-height:44px;border:0;border-radius:22px;background:color-mix(in srgb,var(--orange) 14%,transparent);font-weight:800;font-size:13px}
+.st .card.ntf{margin:0;border:0;border-radius:24px;background:var(--card);box-shadow:var(--sh);animation:stIn .55s .3s cubic-bezier(.22,1,.36,1) backwards}
+.st .ntf-r::before{content:'';flex:none;width:38px;height:38px;border-radius:13px;background:color-mix(in srgb,var(--c) 16%,transparent) var(--ic) center/20px no-repeat}
+.st-list{padding:2px 16px}
+.st .st-list button{width:100%;min-height:68px;display:flex;align-items:center;gap:12px;border:0;background:none;padding:0;text-align:left}
+.st .st-list button+button{border-top:1px solid var(--line)}
+.st-list svg{flex:none;width:40px;height:40px;padding:10px;box-sizing:border-box;border-radius:14px;background:color-mix(in srgb,currentColor 15%,transparent)}
+.st-list span{flex:1}
+.st-list b{display:block;font-size:14px}
+.st-list small{display:block;font-size:12px;color:var(--muted)}
+.st .st-reset{min-height:48px;border:0;background:none;color:var(--neg);font-weight:800;font-size:14px}
+.st-conf{padding:16px;text-align:center;font-size:14px;font-weight:700}
+.st-conf>div{display:flex;gap:10px;margin-top:12px}
+.st .st-conf button{flex:1;min-height:48px;border:0;border-radius:24px;background:var(--line);font-weight:800}
+.st .st-conf button.yes{background:var(--neg);color:#fff}
+.st-foot{margin:0 12px;text-align:center;font-size:12px;line-height:1.6;color:var(--muted)}
+.st [hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.st,.st *{animation:none!important;transition:none!important}}
+.st .ntf-r:nth-of-type(1)::before{--c:#D96F00;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23D96F00' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 7v5l3 2'/%3E%3C/svg%3E")}
+.st .ntf-r:nth-of-type(2)::before{--c:#C4382E;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23C4382E' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3zM12 10v4M12 17h.01'/%3E%3C/svg%3E")}
+.st .ntf-r:nth-of-type(3)::before{--c:#0B8A86;--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B8A86' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 20V11M12 20V4M19 20v-6'/%3E%3C/svg%3E")}
+:root[data-theme=sapphire] .st .st-tile.acc1,:root[data-theme=onyx] .st .st-tile.acc1,:root[data-theme=plum] .st .st-tile.acc1,:root[data-theme=lavender] .st .st-tile.acc1{color:#fff}
+/* Pengaturan: rapikan jarak */
+.st{gap:12px;padding-bottom:12px}
+.st h4{margin:14px 6px 0;font-size:14px;line-height:1.3}
+.st-look{padding:18px 16px;gap:14px}
+.st .st-sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;row-gap:14px;overflow:visible;padding:4px 0}
+.st-tile .st-coins,.st-tile .st-bar{margin-top:auto}
+.st-tile .st-coins{height:28px;padding-top:6px}
+.st-tile .st-bar{margin-bottom:9px}
+.st-tile>small{margin-bottom:8px}
+.st .card.ntf{padding:6px 16px}
+.st .ntf-h{min-height:72px;padding:6px 0}
+.st .ntf-h+.ntf-b{margin-top:0}
+.st .ntf[data-on="0"] .ntf-b{display:none}
+.st .ntf-r{align-items:flex-start;padding:16px 0}
+.st .ntf-r>.ntfsw{align-self:center}
+.st .ntf-w{margin:0 0 12px}
+.st .ntf-l{display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0;padding:0;border-top:1px solid var(--line)}
+.st .ntf-l button{width:100%;min-height:48px;margin:0;padding:0;border:0;border-radius:0;background:none;text-align:left}
+.st .ntf-l button+button{border-top:1px solid var(--line)}
+.st-list{padding:4px 16px}
+.st .st-list button{min-height:72px}
+.st .ntf-l button{display:flex;align-items:center;gap:10px}
+.st .ntf-h b.ll svg.i{display:none}
+:root[data-theme=neon] .st .st-tile.acc1,:root[data-theme=coral] .st .st-tile.acc1{color:#1F1200}
+:root[data-theme=signal] .st .st-tile.acc1{color:#fff}
+</style>
 <script id="rz-perf">
 (()=>{if(!('IntersectionObserver'in window))return;
 const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('rz-off',!e.isIntersecting)),{rootMargin:'200px'});
