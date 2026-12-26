@@ -2854,6 +2854,37 @@ window.rizyOpen=function(k){
  if(document.body.classList.contains('sp'))(window.__q=window.__q||[]).push(f);else f()};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ntfKick()});
 ntfKick();
+/* ===== Animasi tipis ala iOS =====
+   Hanya transform/opacity lewat Web Animations API; tidak mengubah logika asli. Mati kalau HP mengurangi gerakan. */
+(()=>{
+const E='cubic-bezier(.32,.72,0,1)',off=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||!Element.prototype.animate;
+const A=(el,k,d=340,o)=>el&&!off()?el.animate(k,{duration:d,easing:E,...o}):null;
+const IN=(el,x=0,y=8)=>A(el,[{opacity:0,translate:`${x}px ${y}px`},{opacity:1,translate:'0 0'}]);
+const OUT=(el,then)=>{let a=A(el,[{opacity:1,scale:'1'},{opacity:0,scale:'.97'}],180,{fill:'forwards'});if(!a)return then();a.onfinish=()=>{then();a.cancel()}};
+/* respons tekan: mengecil sedikit lalu kembali */
+let held=null,anim=null;
+const up=()=>{if(!held)return;let el=held,a=anim;held=anim=null;A(el,[{scale:'.97'},{scale:'1'}],380);a&&a.cancel()};
+document.addEventListener('pointerdown',e=>{up();let el=e.target.closest&&e.target.closest('button,[role=button],summary');if(!el||el.disabled||el.matches('.ntfsw,.q,.tx'))return;held=el;anim=A(el,[{scale:'1'},{scale:'.97'}],120,{fill:'forwards'})},{passive:true});
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,up,{passive:true}));
+/* Laporan & Budget: isi bergeser sesuai arah bulan */
+const _render=window.render;let lastM=rm,lastT=current;
+window.render=function(){let r=_render.apply(this,arguments);if(current===lastT&&rm!==lastM){let x=rm>lastM?-18:18;document.querySelectorAll('#view .wrap>:not(.mnav)').forEach((e,i)=>{if(i<4)IN(e,x,0)});IN(document.querySelector('#view .mnav div'),x,0)}lastM=rm;lastT=current;return r};
+/* tema: cross-fade */
+const _theme=window.setTheme;
+window.setTheme=function(k){if(off()||!document.startViewTransition||k===theme)return _theme(k);document.documentElement.style.setProperty('--vtx','0px');document.startViewTransition(()=>_theme(k))};
+/* Pengaturan: panel & konfirmasi menutup dengan halus */
+const _open=window.stOpen;
+window.stOpen=function(id,b){let p=document.getElementById(id);if(p&&!p.hidden)return OUT(p,()=>{if(!p.hidden)_open(id,b)});_open(id,b);IN(p)};
+const _ask=window.stAsk;
+window.stAsk=function(on){let c=document.getElementById('stconf');if(!on&&c)return OUT(c,()=>_ask(false));_ask(on);IN(c)};
+const _ntf=window.ntfToggle;
+window.ntfToggle=function(k){let n=document.getElementById('ntfc'),was=n&&n.dataset.on;_ntf(k);if(n&&k==='on'&&was!=='1'&&n.dataset.on==='1')IN(n.querySelector('.ntf-b'),0,-8)};
+/* Saku: centang klaim & dialog konfirmasi */
+const _tog=window.skTog;
+window.skTog=function(d){_tog(d);if(skSel.has(d)){let i=[...document.querySelectorAll('.sk-cl.on')];i.forEach(e=>{if(e.getAttribute('onclick').includes(d))A(e.querySelector('.sk-ck'),[{scale:'.5'},{scale:'1.15'},{scale:'1'}])})}};
+const _cf=window.skConfirm;
+window.skConfirm=function(){_cf.apply(this,arguments);let d=document.querySelector('.sk-cf');if(!d)return;const gone=d.remove.bind(d);d.remove=()=>{d.remove=gone;d.style.pointerEvents='none';OUT(d,gone)}};
+})();
 render();window.__rizyOK=true;
 const SPL=[
 /* 1. Black card */
