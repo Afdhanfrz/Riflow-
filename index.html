@@ -2299,7 +2299,7 @@ const row=(a,b,c)=>`<div class="rp-row"><span>${a}${c?`<small>${c}</small>`:''}<
 return `${pageHero('Laporan','Ringkasan per bulan. Transfer tidak dihitung.')}<div class="wrap">${mnav()}<section class="rsum">
 <div class="rsum-h" style="--rsum:${ST_C[theme]||ST_C.sunburst}"><div class="rsum-t"><span>${rm===0?L('Uang kamu sekarang','Your money now'):L('Masuk dikurangi keluar','Money in minus out')}</span><em class="rsum-${k}">${label}</em></div>
 <div class="rsum-m"><div class="rsum-v">${rm===0?(()=>{const t=new Date();t.setHours(12,0,0,0);const left=Math.max(1,Math.round((pStart(curK()+1)-t)/864e5)),end=new Date(pRange()[1]+'T12:00:00').toLocaleDateString(lang==='en'?'en-US':'id-ID',{day:'numeric',month:'short'}),have=total(),H=v=>hideBalance?'Rp ••••••':rupiah(v);return `<b>${H(have)}</b>${have>0?`<small>${L('Aman dipakai','Safe to spend')}<br>± ${H(Math.floor(have/left/100)*100)} ${L('per hari','per day')}<br>${L('sampai','until')} ${end}</small>`:''}`})():`<b${D(Math.abs(net))}>${net<0?'−':''}${rupiah(Math.abs(net))}</b>`}</div>
-${base?`<div class="rsum-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43"/><circle class="v" cx="50" cy="50" r="43" pathLength="100" style="stroke-dasharray:${Math.min(100,pct)} 100"/></svg><span><b>${pct}%</b><i>${rm?L('dari uang<br>masuk','of money<br>in'):L('sudah<br>terpakai','already<br>spent')}</i></span></div>`:''}</div></div>
+${base?(()=>{const left=Math.max(0,Math.min(100,100-pct)),y=left?100-Math.max(left,12):104,txt=`${left}% ${L('masih tersisa','left')}`;return `<div class="rsum-gl" role="img" aria-label="${txt}"><svg viewBox="0 0 100 100" aria-hidden="true"><g class="lv" style="transform:translateY(${y}px)"><path class="w1" d="M0 0Q20-8 40 0T80 0T120 0T160 0T200 0V110H0Z"/><path class="w2" d="M0 4Q20 12 40 4T80 4T120 4T160 4T200 4V110H0Z"/></g></svg><span><b>${left}%</b><i>${L('masih tersisa','left')}</i></span></div>`})():''}</div></div>
 <p class="rsum-cap">${rm===0?L('Bulan ini','This month'):L('Rincian bulan itu','That month')}</p><div class="rsum-io"><div><span class="in">${icon('arrDown')}</span><p><small>${L('Uang masuk','Money in')}</small><b${D(inc)}>${rupiah(inc)}</b></p></div><div><span class="out">${icon('arrUp')}</span><p><small>${L('Uang keluar','Money out')}</small><b${D(out)}>${rupiah(out)}</b></p></div></div>${(()=>{const adj=sum(m,t=>t.type==='adjust');return adj?`<div class="rsum-adj"><span>${L('Koreksi saldo','Balance correction')}<small>${L('Saldo yang diubah manual','Manually edited balance')}</small></span><b>${adj<0?'−':'+'}${hideBalance?'Rp ••••••':rupiah(Math.abs(adj))}</b></div>`:''})()}</section>
 ${rm===0&&bud?`<div class="rp-jatah${out>bud?' over':''}"><small>${out>bud?L('Sudah lewat budget','Over budget by'):L('Jatah aman per hari','Safe to spend per day')}</small><b>${rupiah(out>bud?out-bud:Math.round((bud-out)/(len(0)-dim().d+1)))}</b><span>${out>bud?L('Rem dulu belanjanya','Time to slow down'):L('sampai akhir bulan, sesuai budget','until month end, within budget')}</span></div>`:''}
 ${repCats(by,out,ex)}<section class="sec"><div class="sh"><h3>${L('Grafik belanja','Spending chart')}</h3></div><div class="card rp-chart rp-anim"><div class="rp-read" id="rpr">${L('Geser grafik untuk lihat per tanggal','Slide across the chart to see each day')}</div>
@@ -3672,21 +3672,14 @@ document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 .rsum{margin-top:12px;padding:6px;border-radius:32px;background:var(--card);box-shadow:0 18px 34px -18px rgba(7,59,57,.3)}
 .rsum-h{border-radius:26px;padding:18px;background:linear-gradient(150deg,color-mix(in srgb,var(--rsum) 90%,#fff),color-mix(in srgb,var(--rsum) 92%,#067));color:#062221}
 .rsum-t{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;font-weight:700}
-.rsum-t em{font-style:normal;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;background:#062221;color:#fff}
-.rsum-t em.rsum-mid{background:#E4EE5A;color:#062221}
-.rsum-t em.rsum-bad{background:#FF8500;color:#1F1200}
+.rsum-t em{font-style:normal;font-weight:800;font-size:13px;padding:7px 14px;border-radius:99px;background:#E4EE5A;color:#062221}
+.rsum-t em.rsum-mid{background:#FF8500;color:#1F1200}
+.rsum-t em.rsum-bad{background:#B3261E;color:#fff}
+.rsum-t em.rsum-nil{background:#fff}
 .rsum-m{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
 .rsum-v{min-width:0}
 .rsum-v>b{display:block;font-size:clamp(26px,8.6vw,36px);line-height:1.15;letter-spacing:-.02em;white-space:nowrap}
 .rsum .rsum-v small{color:#062221;display:block;margin-top:6px;font-size:13px;font-weight:700;line-height:1.4}
-.rsum-ring{position:relative;flex:none;width:92px;height:92px}
-.rsum-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.rsum-ring circle{fill:none;stroke:rgba(255,255,255,.7);stroke-width:10}
-.rsum-ring circle.v{stroke:#C45F00;animation:rsumRing 1.1s .2s cubic-bezier(.22,1,.36,1) backwards}
-@keyframes rsumRing{from{stroke-dasharray:0 100}}
-.rsum-ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
-.rsum-ring span b{font-size:19px}
-.rsum-ring span i{font-size:11px;font-weight:700}
 .rsum-io{display:grid;grid-template-columns:1fr 1fr;color:var(--ink)}
 .rsum-io>div{display:flex;align-items:center;gap:10px;padding:14px 10px 10px;min-width:0}
 .rsum-io>div+div{border-left:1px solid var(--line)}
@@ -3697,7 +3690,6 @@ document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 .rsum-io p{margin:0;min-width:0}
 .rsum-io small{display:block;font-size:12px;font-weight:600;color:var(--muted)}
 .rsum-io b{display:block;font-size:15px;white-space:nowrap}
-@media(prefers-reduced-motion:reduce){.rsum-ring circle.v{animation:none}}
 /* panah bulan: kuning ala wondr */
 .mnav.mnav>button{background:#E4EE5A!important;color:#141414!important;border-color:#E4EE5A!important;box-shadow:0 6px 14px -6px rgba(150,160,20,.55)}
 .mnav.mnav>button svg{color:#141414;--ac:#141414}
@@ -3706,7 +3698,18 @@ document.addEventListener('click',e=>{if(e.target.closest('.qh .ai'))show()});
 .rsum-adj{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 10px;padding:12px 0 8px;border-top:1px solid var(--line);color:var(--ink);font-size:13px;font-weight:700}
 .rsum-adj small{display:block;font-size:11px;font-weight:600;color:var(--muted)}
 .rsum-adj b{white-space:nowrap;font-size:15px}
-.rsum-ring span i{text-align:center;font-size:10px}
+.rsum-gl{position:relative;flex:none;width:108px;height:108px;border-radius:50%;border:6px solid #fff;overflow:hidden;background:#E9FAF9;color:#062221;box-shadow:0 10px 20px -10px rgba(7,59,57,.5);isolation:isolate}
+.rsum-gl svg{display:block;width:100%;height:100%}
+.rsum-gl .lv{animation:rsumFill 1.4s .15s cubic-bezier(.32,.72,0,1) backwards}
+.rsum-gl .w1{fill:#FF8500;animation:rsumWave 3.2s linear infinite}
+.rsum-gl .w2{fill:#3FD8D4;animation:rsumWave 4.6s linear infinite reverse}
+@keyframes rsumFill{from{transform:translateY(104px)}}
+@keyframes rsumWave{to{transform:translateX(-80px)}}
+.rsum-gl span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding-bottom:6px}
+.rsum-gl b,.rsum-gl i{text-shadow:0 0 3px #fff,0 0 6px #fff,0 0 9px #fff}
+.rsum-gl b{font-size:23px}
+.rsum-gl i{font-style:normal;font-size:9.5px;font-weight:700}
+@media(prefers-reduced-motion:reduce){.rsum-gl *{animation:none!important}}
 </style>
 <script id="rz-perf">
 (()=>{if(!('IntersectionObserver'in window))return;
