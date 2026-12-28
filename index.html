@@ -3082,7 +3082,7 @@ function skRep(out,bud){const L=(a,b)=>lang==='en'?b:a,D0=skData(),T=D0&&D0.eng&
  const dots=[0,1,2,3,4,5,6].map(i=>{const k=skAdd(mon,i),d=by[k],cls=k===t?'now':k>t?'fut':!d||!d.active?'idle':d.spent>d.budget?'bad':'ok';return `<div class="${cls}"><i>${cls==='ok'?'✓':cls==='bad'?'!':+k.slice(8)}</i><small>${dtf({weekday:'short'}).format(skParse(k)).slice(0,3)}</small></div>`}).join('');
  const rem=T.remaining,v=E.ver,have=skAccs(v).map(skAcc).filter(Boolean).reduce((a,x)=>a+Math.max(0,x.balance),0),cukup=v.amount>0?Math.floor(have/v.amount):0;
  const warn=v.amount>0&&cukup<Math.min(left,14)?`<p class="lsk-w">${cukup?L(`Saldo sumber Saku cukup untuk ${cukup} hari lagi`,`Pocket balance covers ${cukup} more days`):L('Saldo sumber Saku kurang dari satu hari jatah','Pocket balance is below one day of allowance')}</p>`:'';
- return `<section class="lsk" role="button" tabindex="0" onclick="openSaku()" onkeydown="if(event.key==='Enter')openSaku()"><div class="lsk-h"><span>${L('Saku hari ini','Pocket today')}</span>${streak?`<em>${L(`Hemat ${streak} hari`,`${streak}-day streak`)}</em>`:''}</div><b class="lsk-v">${rem<0?'−':''}${skH(Math.abs(rem))}</b><small class="lsk-s">${rem<0?L('lewat dari jatah hari ini','over today’s allowance'):!T.active&&!T.budget?L('hari ini libur Saku','no allowance today'):L('sisa dari ','left of ')+skH(T.budget)}</small><div class="lsk-d">${dots}</div>${warn}${over}</section>`}
+ return `<section class="lsk" role="button" tabindex="0" onclick="openSaku()" onkeydown="if(event.key==='Enter')openSaku()"><div class="lsk-h"><span>${L('Saku hari ini','Pocket today')}</span>${streak?`<em>${L(`Hemat ${streak} hari`,`${streak}-day streak`)}</em>`:''}</div><b class="lsk-v">${rem<0?'−':''}${skH(Math.abs(rem))}</b><small class="lsk-s">${rem<0?L('lewat dari jatah hari ini','over today’s allowance'):!T.active&&!T.budget?L('hari ini libur Saku','no allowance today'):L('sisa dari ','left of ')+skH(T.budget)}</small><div class="lsk-d">${dots}</div>${skNight()}${warn}${over}</section>`}
 function skData(){let cfg=sakuCfg();if(!cfg)return null;let today=sakuToday(),eng=sakuEngine(cfg,state.tx,today);if(!eng)return null;return{cfg,today,eng,bud:sakuBudget(cfg,state,eng,today),acc:(n=>n.length?{name:n.join(' + ')}:undefined)(skAccs(eng.ver).map(skAcc).filter(Boolean).map(x=>x.name))}}
 function skWallet(pct,ok){
  pct=Math.max(0,Math.min(1,pct||0));let id='skw'+Math.floor(Math.random()*1e6),u=k=>`url(#${id}${k})`,g=(k,a,b,c)=>`<linearGradient id="${id}${k}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset=".5" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
@@ -3111,6 +3111,7 @@ function skRender(anim){
 function skBar(spent,budget){let p=budget>0?Math.min(100,spent/budget*100):(spent>0?100:0);return `<div class="sk-bar${spent>budget?' over':''}"><i data-w="${p.toFixed(1)}" style="width:0"></i></div>`}
 function skBudRow(D){let b=D.bud,cats=D.eng.ver.cats.join(', ');if(!b.limit)return `<div class="sk-row"><span class="sk-ic t">${icon('pie')}</span><div><b>Budget ${esc(cats)}</b><small>Belum diatur. Atur batas di tab Budget agar Claim mengembalikan alokasi ke sana.</small></div></div>`;
  return `<div class="sk-row"><span class="sk-ic t">${icon('pie')}</span><div><b>Bebas di Budget ${esc(cats)}</b><small>${skH(b.free)} dari ${skH(b.limit)} bulan ini${b.held?` • Tertahan di Saku ${skH(b.held)}`:''}</small></div></div>`}
+function skNight(){return new Date().getHours()<SK_CUT?`<p class="sk-night">${catL('Lewat tengah malam, masih dihitung ','After midnight, still counted as ')}${skWk(sakuToday())}. ${catL('Hari Saku ganti jam 03.00.','The Saku day changes at 03.00.')}</p>`:''}
 function skRb(v){return hideBalance?'••':v%1000?nf(v):v/1000+'rb'}
 /* Rollover & Claim langsung dari halaman depan */
 function skTiles(D){const T=D.eng.today,cl=D.eng.claimable.reduce((a,d)=>a+d.left,0),n=D.eng.claimable.length,done=T.rolledOut,can=T.remaining>0;
@@ -3127,7 +3128,7 @@ function skHome(D){
  ${T?`<button class="sk-card" onclick="skGo('detail')"><div class="sk-hd"><span class="sk-pill">${skI('cal')}Uang Saku Hari Ini</span>${skI('chev','sk-chev')}</div>
  <div class="sk-big">${skH(T.budget)}</div>${T.budget?'':'<div class="sk-sub">Bukan hari jatah, tidak ada uang saku hari ini.</div>'}${skBar(T.spent,T.budget)}
  <div class="sk-two"><div><small>Terpakai</small><b>${skH(T.spent)}</b></div><div><small>${T.remaining<0?'Melebihi jatah':'Sisa'}</small><b class="${T.remaining<0?'sk-neg':''}">${skH(Math.abs(T.remaining))}</b></div></div></button>`:none}
- ${T?skTiles(D):''}${skCutTip(D)}${skWeek(D)}${T?skToday(D):''}
+ ${skNight()}${T?skTiles(D):''}${skCutTip(D)}${skWeek(D)}${T?skToday(D):''}
  <div class="sk-card sk-grp2"><button class="sk-row" onclick="skGo('setup')"><span class="sk-ic">${esc((D.acc?D.acc.name:'?').slice(0,3).toUpperCase())}</span><div><small>Sumber dana</small><b>${esc(D.acc?D.acc.name:'Pilih rekening')} • ${esc(v.cats.join(', '))}</b></div>${skI('chev','sk-chev')}</button>${skBudRow(D)}</div>
  <button class="sk-btn sec" onclick="skGo('riwayat')">Riwayat Saku</button>`}
 function skDetail(D){
@@ -4001,5 +4002,9 @@ const open0=window.rizyOpen;window.rizyOpen=function(k){if(k==='perfon')return s
 .sk-jl{display:flex;align-items:center;gap:12px;padding:11px 0}.sk-jl+.sk-jl{border-top:1px solid var(--line)}.sk-jl i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:14px;font-style:normal}.sk-jl i svg{width:20px;height:20px}.sk-jl div{flex:1;min-width:0}.sk-jl b{font-size:14px;overflow-wrap:anywhere}.sk-jl small{display:block;font-size:11.5px;font-weight:700;color:var(--muted)}
 .sk-card.sk-grp2{padding:0;overflow:hidden}.sk-grp2 .sk-row{margin:0;border:0;border-radius:0;box-shadow:none;background:none}.sk-grp2 .sk-row+.sk-row{border-top:1px solid var(--line)}
 .sk-pj{display:flex;gap:6px;margin-top:12px}.sk-pj div{flex:1;min-width:0;border-radius:16px;padding:9px 0;text-align:center;background:var(--teal-s)}.sk-pj div.off{opacity:.5}.sk-pj small{display:block;font-size:10.5px;font-weight:700;color:var(--muted)}.sk-pj b{display:block;font-size:16px}.sk-pj em{display:block;font-style:normal;font-size:10.5px;font-weight:800;color:var(--teal-d)}
+/* catatan pergantian hari Saku + tombol sekunder yang jelas bisa dipencet */
+.sk-night{margin:10px 4px 0;font-size:12px;font-weight:700;line-height:1.45;color:var(--muted)}.lsk .sk-night{margin:10px 0 0;color:inherit}
+.wrap button.primary.rp-shr{background:linear-gradient(135deg,var(--teal),var(--mint))!important;color:var(--on,#062221)!important}
+.wrap button.rp-shr+button.secondary,.sk-v button.sk-btn.sec{background:var(--card)!important;color:var(--teal-d)!important;box-shadow:inset 0 0 0 2px var(--teal),0 10px 20px -16px rgba(0,0,0,.35)!important}
 </style>
 </body></html>
