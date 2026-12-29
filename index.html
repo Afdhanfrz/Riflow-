@@ -2579,7 +2579,13 @@ function openTx(type='expense',edit=null,src=null){if((edit?edit.type:type)==='t
 function accIc(a,i){const d=i%2,c=d?'#087f7b':'#c25f00',k={peach:0,lav:0,mint:1,peri:1,sky:1,lime:2,sand:2,rose:4}[a.color],bg='linear-gradient(145deg,'+['#ffa23d,#f57a00','#3fd8d4,#16a39e','#e4ea45,#bcc414','#9a9a9a,#6c6c6c','#ff9d93,#e5675a'][k??i%4]+')';
 return `<em class="acic" style="background:${bg}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="3.5" fill="#fff"/><rect x="4.5" y="8" width="5.5" height="4.2" rx="1.2" fill="#e8a93a"/><path d="M4.5 16h6M13 16h6" fill="none" stroke="${c}" stroke-width="1.6" stroke-linecap="round"/>${d?'<path d="M15.5 7.5a3 3 0 0 1 0 4.5M18 6.3a5.5 5.5 0 0 1 0 6.9" fill="none" stroke="#1fb5af" stroke-width="1.6" stroke-linecap="round"/>':'<circle cx="16.4" cy="9.8" r="2.3" fill="#ff8500" opacity=".85"/><circle cx="19" cy="9.8" r="2.3" fill="#ffc27a" opacity=".85"/>'}</svg></em>`}
 function accChips(){const s=document.getElementById('account');if(!s)return;const f=s.closest('.field');f.classList.add('acf');f.insertAdjacentHTML('beforeend',`<div class="accpick" role="radiogroup" aria-labelledby="accountlabel">${state.accounts.map((a,i)=>`<button type="button" role="radio" data-v="${a.id}">${accIc(a,i)}<span>${esc(a.name)}</span></button>`).join('')}</div>`);const w=f.querySelector('.accpick'),up=()=>w.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===s.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});w.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===s.value)return;s.value=b.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}))};s.addEventListener('change',up);up()}
-function refreshCats(keep){let type=document.getElementById('type').value,cf=document.getElementById('catfield'),tf=document.getElementById('tofield'),al=document.getElementById('accountlabel');if(type==='transfer'){cf.classList.add('hidden');tf.classList.remove('hidden');al.textContent='Dari rekening'}else{cf.classList.remove('hidden');tf.classList.add('hidden');al.textContent='Rekening';let kd=type==='income'?'income':'expense',cats=kd==='income'?incNames():expNames();if(keep&&!cats.includes(keep))cats=cats.concat(keep);document.getElementById('category').innerHTML=catOptions(cats,kd,keep)}}
+/* kategori: deretan ikon geser */
+function catRow(){const s=document.getElementById('category');if(!s)return;const f=s.closest('.field');let w=f.querySelector('.catrow');
+if(!w){f.classList.add('ctf');w=document.createElement('div');w.className='catrow';w.setAttribute('role','radiogroup');w.setAttribute('aria-label','Kategori');w.setAttribute('data-lenis-prevent','');f.appendChild(w);
+w.onclick=e=>{const b=e.target.closest('button');if(!b||b.dataset.v===s.value)return;s.value=b.dataset.v;s.dispatchEvent(new Event('change',{bubbles:true}))};s.addEventListener('change',()=>catMark(true))}
+w.innerHTML=[...s.options].map(o=>{const p=pkIc(o);return `<button type="button" role="radio" data-v="${esc(o.value)}"><em class="${p[0]}" style="${p[1]}">${p[2]}</em><span>${esc(o.text)}</span></button>`}).join('');trNode(w);catMark(false)}
+function catMark(move){const s=document.getElementById('category'),w=s&&s.closest('.field').querySelector('.catrow');if(!w)return;w.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===s.value;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});const b=w.querySelector('.on');if(!b)return;requestAnimationFrame(()=>{const l=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2;w.scrollTo({left:l,behavior:move&&!RM()?'smooth':'auto'})})}
+function refreshCats(keep){let type=document.getElementById('type').value,cf=document.getElementById('catfield'),tf=document.getElementById('tofield'),al=document.getElementById('accountlabel');if(type==='transfer'){cf.classList.add('hidden');tf.classList.remove('hidden');al.textContent='Dari rekening'}else{cf.classList.remove('hidden');tf.classList.add('hidden');al.textContent='Rekening';let kd=type==='income'?'income':'expense',cats=kd==='income'?incNames():expNames();if(keep&&!cats.includes(keep))cats=cats.concat(keep);document.getElementById('category').innerHTML=catOptions(cats,kd,keep);catRow()}}
 /* Layar Transfer (kartu 3D melayang) */
 function tfSnap(from,to){let f=state.accounts.find(a=>a.id===from),t=state.accounts.find(a=>a.id===to);return f&&t?{f:f.id,t:t.id,fn:f.name,tn:t.name,fb:f.balance,tb:t.balance}:null}
 function tfsClose(){let a=document.getElementById('tfa');if(a)a.remove();let o=document.getElementById('tfs');if(!o||o._c)return;o._c=1;o.classList.add('out');setTimeout(()=>o.remove(),340)}
@@ -4103,5 +4109,18 @@ const open0=window.rizyOpen;window.rizyOpen=function(k){if(k==='perfon')return s
 .accpick button:active{transform:scale(.96)}
 @keyframes acPop{50%{transform:scale(1.14) rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.accpick button.on .acic{animation:none}}
+
+/* kategori: deretan ikon geser */
+.field.ctf{display:block!important}.field.ctf>label{display:block}
+.field.ctf>.pk{display:none!important}
+.catrow{position:relative;display:flex;gap:8px;overflow-x:auto;padding:6px 6px 4px;margin:0 -4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.catrow button{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;font-weight:700}
+.catrow button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catrow .pk-i{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;flex:none;margin:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 8px 12px -8px rgba(0,0,0,.4);transition:transform .25s var(--spring)}
+.catrow .pk-i svg{width:28px;height:28px}
+.catrow button.on{color:var(--ink)}
+.catrow button.on .pk-i{outline:3px solid var(--teal);outline-offset:2px;animation:acPop .4s var(--spring)}
+.catrow button:active .pk-i{transform:scale(.92)}
+@media (prefers-reduced-motion:reduce){.catrow button.on .pk-i{animation:none}}
 </style>
 </body></html>
