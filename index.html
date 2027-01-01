@@ -2362,12 +2362,13 @@ let buyCat='',buyAcc='';
 function buyData(){const d=dim(),S=skData(),T=S&&S.eng.today,saku=!!(T&&T.budget>0&&S.eng.ver.cats.includes(buyCat)),limit=+state.budgets[buyCat]||0,rem=limit-sum(monthTx(0),t=>t.type==='expense'&&t.category===buyCat),a=state.accounts.find(x=>x.id===buyAcc)||state.accounts[0];
 return{S,saku,today:saku?T.remaining:0,limit,rem,a,bal:a?a.balance:0,days:Math.max(1,d.n-d.d+1)}}
 function buyPick(c,id){const S=skData();if(c){buyCat=c;if(S&&S.eng.ver.cats.includes(c))buyAcc=skAccs(S.eng.ver)[0]}if(id)buyAcc=id;
-document.querySelectorAll('.buy-chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===buyCat||b.dataset.a===buyAcc));buyCalc()}
-function buyOpen(){const en=lang==='en',S=skData(),cats=Object.keys(state.budgets);
-buyCat=(S&&S.eng.ver.cats.find(c=>cats.includes(c)))||cats[0]||'';
-buyAcc=(S&&S.eng.ver.cats.includes(buyCat)?skAccs(S.eng.ver)[0]:(state.accounts.slice().sort((a,b)=>b.balance-a.balance)[0]||{}).id)||'';
-const chips=(l,h)=>`<p class="buy-l">${l}</p><div class="buy-chips">${h}</div>`;
-modal(en?'Can I buy it?':'Boleh beli nggak?',`<div class="buy"><p class="buy-sub">${en?'Just trying, nothing is saved':'Coba dulu, nggak dicatat'}</p><div class="buy-tagw"><div class="buy-tag"><small>${en?'PRICE':'HARGANYA'}</small><b id="buyPrice">Rp 0</b></div><div class="buy-stamp" id="buyStamp" aria-live="polite" hidden></div></div><label class="buy-in"><small>${en?'Type the price':'Ketik harga barangnya'}</small><span>Rp <input id="buyAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);buyCalc()"><button type="button" class="buy-x" aria-label="${en?'Clear':'Kosongkan'}" onclick="event.preventDefault();const i=document.getElementById('buyAmt');i.value='';buyCalc();i.focus()">×</button></span></label>${chips(en?'Category':'Buat apa?',cats.map(c=>`<button type="button" data-c="${esc(c)}" onclick="buyPick(this.dataset.c)">${esc(tr(c))}</button>`).join(''))}${chips(en?'Pay from':'Bayar pakai',state.accounts.map(a=>`<button type="button" data-a="${esc(a.id)}" onclick="buyPick('',this.dataset.a)">${esc(a.name)}</button>`).join(''))}<div class="buy-box" id="buyBox"></div><button type="button" class="buy-go" id="buyGo" onclick="buyLog()" disabled></button><button type="button" class="buy-no" onclick="closeModal()">${en?'Never mind':'Nggak jadi'}</button></div>`,'plain');buyPick(buyCat,buyAcc)}
+document.querySelectorAll('.buy-chips button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===buyCat||b.dataset.a===buyAcc));
+const r=document.querySelector('.buy-cats'),on=r&&r.querySelector('[aria-pressed=true]');if(on)r.scrollTo({left:on.offsetLeft-(r.clientWidth-on.offsetWidth)/2,behavior:c&&!RM()?'smooth':'auto'});buyCalc()}
+function buyOpen(){const en=lang==='en',S=skData(),sk=S?S.eng.ver.cats:[],cats=Object.keys(state.budgets);if(!cats.length)return editBudget();
+buyCat=sk.find(c=>cats.includes(c))||cats[0];
+buyAcc=(S&&sk.includes(buyCat)?skAccs(S.eng.ver)[0]:'')||(state.accounts.slice().sort((a,b)=>b.balance-a.balance)[0]||{}).id||'';
+const cord='<svg class="buy-cord" viewBox="0 0 120 74" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M58 62C30 40 34 8 60 6S92 40 62 62" stroke="#d9a93a" stroke-width="4.5"/><path d="M58 62C30 40 34 8 60 6S92 40 62 62" stroke="#fff3c4" stroke-width="2" stroke-dasharray="3 5"/><path d="M60 60q-10 10-14 13M60 60q8 11 15 12" stroke="#d9a93a" stroke-width="3.5"/></g><circle cx="60" cy="60" r="4.5" fill="#d9a93a"/></svg>';
+modal(en?'Can I buy it?':'Boleh beli nggak?',`<div class="buy"><p class="buy-sub">${en?'Just trying, nothing is saved':'Coba dulu, nggak dicatat'}</p><div class="buy-lb">${cord}<div class="buy-tag"><em></em><s></s><small>${en?'PRICE':'HARGANYA'}</small><b id="buyPrice">Rp 0</b></div><div class="buy-stamp" id="buyStamp" aria-live="polite" hidden></div></div><div id="buyBox"></div><label class="buy-in"><small>${en?'Type the price':'Ketik harga barangnya'}</small><span>Rp <input id="buyAmt" type="text" inputmode="numeric" autocomplete="off" placeholder="0" oninput="fmtAmt(this);buyCalc()"><button type="button" class="buy-x" aria-label="${en?'Clear':'Kosongkan'}" onclick="event.preventDefault();const i=document.getElementById('buyAmt');i.value='';buyCalc();i.focus()">×</button></span></label><p class="buy-l">${en?'What for?':'Buat apa?'}</p><div class="buy-chips buy-cats" data-lenis-prevent>${cats.map(c=>{const m=catMeta(c,'expense');return `<button type="button" data-c="${esc(c)}" onclick="buyPick(this.dataset.c)"><em style="${catSty(m)}">${cIc(m.icon)}</em><span>${esc(tr(c))}</span></button>`}).join('')}</div><p class="buy-l">${en?'Pay from':'Bayar pakai'}</p><div class="buy-chips buy-accs">${state.accounts.map((a,i)=>`<button type="button" data-a="${esc(a.id)}" onclick="buyPick('',this.dataset.a)">${accIc(a,i)}<span>${esc(a.name)}</span></button>`).join('')}</div><button type="button" class="buy-go" id="buyGo" onclick="buyLog()" disabled></button><button type="button" class="buy-no" onclick="closeModal()">${en?'Never mind':'Nggak jadi'}</button></div>`,'plain');buyPick(buyCat,buyAcc)}
 function buyCalc(){const i=document.getElementById('buyAmt');if(!i)return;const v=+i.value.replace(/\D/g,''),D=buyData(),en=lang==='en',L=(a,b)=>en?b:a,H=x=>hideBalance?'Rp ••••••':(x<0?'-':'')+rupiah(Math.abs(x)),name=esc(tr(buyCat));
 let k='',msg=L('Ketik harganya, nanti kelihatan boleh atau nggak.','Type a price to check it.');
 if(v){if(v>D.bal){k='no';msg=L(`Saldo ${esc(D.a?D.a.name:'')} kurang ${H(v-D.bal)}.`,`Your balance is ${H(v-D.bal)} short.`)}
@@ -2376,10 +2377,18 @@ else if(D.limit&&v>D.rem){k='no';msg=L(`Budget ${name} nggak cukup. Kurang ${H(v
 else if(!D.limit&&!D.saku){k='hm';msg=L(`Saldo cukup, tapi ${name} belum punya budget. Atur dulu supaya penilaiannya pas.`,`Balance is enough, but ${name} has no budget yet.`)}
 else if(D.saku?v>D.today*.8:v>D.rem*.5){k='hm';msg=D.saku?L('Cukup, tapi jatah Saku hari ini hampir habis.','Enough, but it nearly uses up today’s allowance.'):L('Cukup, tapi makan lebih dari separuh sisa budget.','Enough, but it takes over half of what is left.')}
 else{k='ok';msg=D.saku?L('Aman, masih masuk jatah Saku hari ini.','Fine, within today’s allowance.'):L(`Aman. Sisanya untuk ${D.days} hari lagi.`,`Fine. The rest covers ${D.days} more day(s).`)}}
-const row=(l,x)=>`<div class="buy-row"><span><small>${l}</small><b>${H(x)}</b></span><i>→</i><span><small>${L('Sesudah beli','After buying')}</small><b class="${x-v<0?'no':''}">${H(x-v)}</b></span></div>`;
+const J=[['bal',L('Uang di ','In ')+esc(D.a?D.a.name:''),D.bal,D.bal,D.bal*.2]];
+if(D.saku)J.push(['sk',L('Saku hari ini','Saku today'),D.today,Math.max(D.today,D.S.eng.today.budget),D.today*.2]);
+if(D.limit)J.push(['bud','Budget '+name,D.rem,D.limit,D.rem*.5]);
+const box=document.getElementById('buyBox'),sig=J.map(j=>j[0]).join()+lang;
+if(box.dataset.sig!==sig){box.dataset.sig=sig;box.innerHTML=`<p class="buy-h"></p><div class="buy-jars">${J.map(()=>'<div class="buy-j"><div class="jr"><s></s><div class="g"><i></i><u></u></div></div><b></b><small></small></div>').join('')}</div><p class="buy-msg"></p>`}
+box.querySelector('.buy-h').textContent=v?L('Sisa uangmu kalau jadi beli','What is left if you buy'):L('Uangmu sekarang','What you have now');
+box.querySelectorAll('.buy-j').forEach((el,n)=>{const[,label,have,total,low]=J[n],after=have-v,pc=x=>total>0?Math.max(0,Math.min(100,x/total*100)):0,left=pc(after);
+el.className='buy-j'+(after<0?' no':v&&after<low?' hm':'');el.querySelector('i').style.height=left+'%';const u=el.querySelector('u');u.style.bottom=left+'%';u.style.height=Math.max(0,pc(have)-left)+'%';
+el.querySelector('b').textContent=H(after);el.querySelector('small').innerHTML=label});
+const m=box.querySelector('.buy-msg');m.className='buy-msg '+k;m.innerHTML=msg;
 const st=document.getElementById('buyStamp'),go=document.getElementById('buyGo'),pr=document.getElementById('buyPrice');pr.textContent=rupiah(v);pr.classList.toggle('long',v>=1e7);
 if(st.dataset.k!==k){st.dataset.k=k;st.hidden=!k;st.className='buy-stamp '+k;st.textContent={ok:L('BOLEH','OK'),hm:L('PIKIR DULU','THINK'),no:L('JANGAN DULU','NOT NOW')}[k]||''}
-document.getElementById('buyBox').innerHTML=row(L('Saldo ','Balance ')+esc(D.a?D.a.name:''),D.bal)+(D.saku?row(L('Jatah Saku hari ini','Saku today'),D.today):'')+(D.limit?row(L('Budget ','Budget ')+name,D.rem):'')+`<p class="${k}">${msg}</p>`;
 go.disabled=!v;go.textContent=k==='no'?L('Tetap beli, catat','Buy anyway, record it'):L('Jadi beli, catat','Bought it, record it')}
 function buyLog(){const v=document.getElementById('buyAmt').value,c=buyCat,a=buyAcc;if(!v)return;closeModal();setTimeout(()=>{openTx('expense');for(const[id,x]of[['category',c],['account',a],['amount',v]]){const e=document.getElementById(id);if(e){e.value=x;e.dispatchEvent(new Event(id==='amount'?'input':'change',{bubbles:true}))}}},380)}
 function buyBtn(){const en=lang==='en';return `<button type="button" class="buy-open" onclick="buyOpen()"><em>?</em><span><b>${en?'Can I buy it?':'Boleh beli nggak?'}</b><small>${en?'Check before you buy':'Cek dulu sebelum beli'}</small></span><i>›</i></button>`}
@@ -2399,7 +2408,7 @@ function rpSel(i){const d=window.__rd,c=document.getElementById('rpc');if(!c)ret
 const SAV_IC={'Tabungan':['piggy','#22C3BB'],'Dana darurat':['shield','#FF6B5E'],'Dana keinginan':['star','#F5B83D']};
 function savTile([k,v],i){const L=(a,b)=>lang==='en'?b:a,ic=SAV_IC[k]||['piggy','#22C3BB'],f=n=>String(n).replace('.',','),short=v>=1e6&&v%1e4===0?'Rp '+f(v/1e6)+L(' jt','M'):v>=1e3&&v<1e6&&v%100===0?'Rp '+f(v/1e3)+L(' rb','k'):rupiah(v);
  return `<button type="button" class="sav sav${i%3}" onclick="editSavings()"><i>${cIc(ic[0])}</i><small>${esc(k)}</small><b class="${short.length>10?'long':''}">${!v?'—':hideBalance?'Rp •••':short}</b><em>${v?L('Ubah','Edit'):L('+ Isi','+ Set')}</em></button>`}
-function budget(){let m=monthTx(),spent=sum(m,t=>t.type==='expense'),e=Object.entries(state.budgets);return `${pageHero('Budget','Batas pengeluaran bulanan, bukan saldo rekening.')}<div class="wrap">${budgetHero(m,spent,e)}${e.some(x=>x[1]>0)?`<button type="button" class="buy-open" onclick="buyOpen()"><em aria-hidden="true">?</em><span><b>${lang==='en'?'Can I buy it?':'Boleh beli nggak?'}</b><small>${lang==='en'?'Check before a big purchase':'Cek dulu sebelum jajan besar'}</small></span><i aria-hidden="true">›</i></button>`:''}${e.some(x=>x[1]>0)?'':'<button class="secondary" style="margin-top:12px" onclick="editBudget()">'+icon('settings')+'Atur budget pertamamu</button>'}
+function budget(){let m=monthTx(),spent=sum(m,t=>t.type==='expense'),e=Object.entries(state.budgets);return `${pageHero('Budget','Batas pengeluaran bulanan, bukan saldo rekening.')}<div class="wrap">${budgetHero(m,spent,e)}${e.some(x=>x[1]>0)||sakuCfg()?buyBtn():''}${e.some(x=>x[1]>0)?'':'<button class="secondary" style="margin-top:12px" onclick="editBudget()">'+icon('settings')+'Atur budget pertamamu</button>'}
 <section class="sec"><div class="sh"><h3>Per kategori</h3><span class="shl"><button class="link" onclick="openCats('expense')">${icon('grid')}Kategori</button><button class="link" onclick="editBudget()">${icon('settings')}Atur budget</button></span></div><div class="list">${budgetList(e,m)}</div></section>
 <section class="sec"><div class="sh"><h3>Tabungan virtual</h3><button class="link" onclick="editSavings()">${icon('settings')}Atur target</button></div><div class="sav3">${Object.entries(state.savings).map(savTile).join('')}</div><p class="note">Tabungan di sini hanya pencatatan target. Uang tidak dipindahkan otomatis dari rekening.</p></section></div>`}
 function vs(c,p,good){if(!p)return '';let d=Math.round((c-p)/p*100);if(!d)return '';let up=d>0,ok=good?up:!up;return `<em class="vs ${ok?'vok':'vbad'}">${icon(up?'arrUp':'arrDown')}${Math.abs(d)}% <span>vs bulan lalu</span></em>`}
@@ -4220,43 +4229,53 @@ const open0=window.rizyOpen;window.rizyOpen=function(k){if(k==='perfon')return s
 @media (prefers-reduced-motion:reduce){.tk-w,.tk-w svg,.tk-w q{animation:none}}
 
 /* boleh beli nggak */
-.buy-l{margin:14px 0 6px;text-align:left;font-size:13px;font-weight:800;color:var(--muted)}
-.buy-chips{display:flex;flex-wrap:wrap;gap:8px}.buy-chips button{border:0;border-radius:99px;padding:9px 14px;font:inherit;font-size:13px;font-weight:800;background:var(--card);color:var(--ink);transition:transform .25s var(--spring)}
-.buy-chips button[aria-pressed=true]{background:#3FD8D4;color:#fff}.buy-chips button:active{transform:scale(.95)}
 .buy-open{width:100%;margin-top:14px;display:flex;align-items:center;gap:12px;padding:14px 16px;border:0;border-radius:22px;background:var(--card);color:var(--ink);font:inherit;text-align:left;box-shadow:0 10px 18px -14px rgba(0,60,58,.5);transition:transform .25s var(--spring)}
 .buy-open:active{transform:scale(.97)}
 .buy-open em{width:42px;height:42px;flex:none;border-radius:14px;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:22px;color:#fff;background:linear-gradient(145deg,#ffa23d,#f07400)}
 .buy-open span{flex:1;min-width:0}.buy-open b{display:block;font-size:16px}.buy-open small{color:var(--muted);font-weight:700}.buy-open i{font-style:normal;font-weight:800;font-size:24px;color:#ff8500}
 .buy{text-align:center}.buy-sub{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
-.buy-tagw{padding-top:22px}
-.buy-tag{position:relative;margin:0 auto;width:min(240px,90%);padding:36px 14px 20px;border-radius:28px;color:#0d2b2a;background:linear-gradient(165deg,#ffb45c,#ff8500);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 16px 20px -16px rgba(200,90,0,.85);transform:rotate(-3deg);transform-origin:50% 12px;animation:buySwing 1.4s ease-out both}
-.buy-tag:before{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:var(--bg);left:50%;top:10px;margin-left:-10px;box-shadow:inset 0 3px 4px rgba(0,0,0,.2)}
-.buy-tag:after{content:"";position:absolute;width:3px;height:40px;border-radius:3px;background:var(--teal);left:50%;top:-22px;margin-left:-1px}
-.buy-tag small{display:block;font-weight:800;font-size:12px;letter-spacing:2px}.buy-tag b{display:block;margin-top:4px;font-size:34px;letter-spacing:-1px;overflow-wrap:anywhere}
-.buy-stamp{display:inline-block;position:relative;margin:-14px 0 0 80px;padding:6px 16px;border:4px solid;border-radius:14px;background:#fff;font-weight:800;font-size:20px;letter-spacing:2px;transform:rotate(8deg);box-shadow:0 10px 14px -10px rgba(0,0,0,.35);animation:buyStamp .4s var(--spring) both}
+.buy-lb{position:relative;width:min(232px,92%);margin:4px auto 0;padding-top:44px;transform-origin:50% 6px;animation:buySwing 1.4s ease-out both}
+.buy-cord{position:absolute;left:50%;top:0;width:120px;height:74px;margin-left:-60px;z-index:2;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+.buy-tag{position:relative;overflow:hidden;padding:36px 12px 20px;border-radius:20px;color:#fff;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.22) 42%,transparent 54%),radial-gradient(circle at 50% 140%,transparent 38px,rgba(255,255,255,.09) 39px 41px,transparent 42px) 0 0/44px 44px,linear-gradient(155deg,#148f8b,#0a5f5c);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 16px 20px -16px rgba(5,70,68,.9)}
+.buy-tag em{position:absolute;left:50%;top:8px;margin-left:-13px;width:18px;height:18px;border:4px solid #e0b44a;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.25)}
+.buy-tag s{position:absolute;inset:8px;border:2px solid #e0b44a;border-radius:14px;pointer-events:none}
+.buy-tag small{display:block;position:relative;font-weight:800;font-size:12px;letter-spacing:2px}
+.buy-tag b{display:block;position:relative;margin-top:4px;color:#ffe9a6;letter-spacing:-1px;white-space:nowrap;font-size:clamp(24px,8.4vw,32px)}.buy-tag b.long{font-size:clamp(19px,6.2vw,26px)}
+.buy-stamp{display:inline-block;position:relative;z-index:3;margin:-14px 0 0 90px;padding:5px 14px;border:4px solid;border-radius:12px;background:#fff;font-weight:800;font-size:18px;letter-spacing:1px;white-space:nowrap;transform:rotate(7deg);box-shadow:0 10px 14px -10px rgba(0,0,0,.35);animation:buyStamp .4s var(--spring) both}
 .buy-stamp[hidden]{display:none}.buy-stamp.ok{color:#0b8f6a}.buy-stamp.hm{color:#d96f00}.buy-stamp.no{color:#d9503a}
-.buy-box{margin-top:16px;padding:16px;border-radius:22px;background:var(--card);color:var(--ink);text-align:left;box-shadow:0 10px 14px -12px rgba(0,60,58,.5)}
-.buy-box em{font-style:normal;font-size:13px;font-weight:800;color:var(--muted)}
-.buy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}.buy-row span:last-child{text-align:right}
-.buy-row small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.buy-row b{font-size:18px}.buy-row i{font-style:normal;font-size:22px;color:#ff8500}
-.buy-row b.ok{color:#0b8f8a}.buy-row b.hm{color:#d96f00}.buy-row b.no{color:#d9503a}
-.buy-box p{margin:12px 0 0;padding:12px 14px;border-radius:16px;background:rgba(117,117,117,.12);font-size:14px;font-weight:700;line-height:1.45}
-.buy-box p.ok{background:#eef08a;color:#242a00}.buy-box p.hm{background:#ffe3c2;color:#3d2200}.buy-box p.no{background:#ffe1dc;color:#4a140c}
-.buy-in{display:block;margin-top:14px;padding:10px 16px;border:2.5px solid var(--teal);border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
-.buy-in small{display:block;font-size:12px;font-weight:700;color:var(--muted)}
-.buy-in span{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800}
+.buy-h{margin:12px 0 0;font-size:13px;font-weight:800;color:var(--muted)}
+.buy-jars{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.buy-j{flex:1;min-width:0;max-width:150px;padding:10px 4px;border-radius:20px;background:var(--card);color:var(--ink);box-shadow:0 10px 14px -12px rgba(0,60,58,.5)}
+.buy-j .jr{position:relative;width:54px;margin:0 auto;padding-top:8px}.buy-j .jr s{position:absolute;top:0;left:14px;right:14px;height:10px;border-radius:5px;background:#bfe9e7}
+.buy-j .g{position:relative;height:72px;overflow:hidden;border:4px solid #cdeeed;border-radius:14px 14px 22px 22px;background:#f2fbfb}
+.buy-j i,.buy-j u{position:absolute;left:0;right:0;transition:height .55s var(--e),bottom .55s var(--e)}
+.buy-j i{bottom:0;background:linear-gradient(#52dfda,#22b8b4)}.buy-j u{background:repeating-linear-gradient(45deg,#ff8500 0 4px,#ffc98d 4px 8px)}
+.buy-j.hm i{background:#ff8500}.buy-j.no .g{border-color:#f3b5aa;background:#ffe1dc}
+.buy-j b{display:block;margin-top:6px;font-size:clamp(10px,3.1vw,13px);letter-spacing:-.2px;white-space:nowrap}.buy-j.hm b{color:#d96f00}.buy-j.no b{color:#d9503a}
+.buy-j small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);overflow-wrap:anywhere}
+.buy-msg{margin:10px 0 0;padding:10px 14px;border-radius:16px;background:rgba(117,117,117,.12);color:var(--ink);font-size:13px;font-weight:700;line-height:1.45}
+.buy-msg.ok{background:#eef08a;color:#242a00}.buy-msg.hm{background:#ffe3c2;color:#3d2200}.buy-msg.no{background:#ffe1dc;color:#4a140c}
+.buy-in{display:block;margin-top:12px;padding:10px 16px;border:2.5px solid var(--teal);border-radius:20px;background:var(--card);color:var(--ink);text-align:left}
+.buy-in small{display:block;font-size:12px;font-weight:700;color:var(--muted)}.buy-in span{display:flex;align-items:center;gap:6px;font-size:24px;font-weight:800}
 .buy-in input{flex:1;min-width:0;width:100%;border:0!important;outline:0;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;height:auto!important;min-height:0!important;font:inherit!important;color:inherit!important}
 .buy-x{flex:none;width:34px;height:34px;border:0;border-radius:50%;background:rgba(117,117,117,.12);color:var(--muted);font:inherit;font-size:20px;line-height:1}
-.buy-tag b{white-space:nowrap;font-size:clamp(24px,8.6vw,34px)}.buy-tag b.long{font-size:clamp(20px,6.6vw,28px)}
-.buy-stamp{white-space:nowrap}
-.buy-row{flex-wrap:wrap}.buy-row span:last-child{margin-left:auto}
-@media (max-width:359px){.buy-stamp{margin-left:40px;font-size:17px}.buy-row b{font-size:16px}.buy-box{padding:12px}}
+.buy-l{margin:14px 0 2px;text-align:left;font-size:13px;font-weight:800;color:var(--muted)}
+.buy-chips button{border:0;font:inherit;color:var(--ink);transition:transform .25s var(--spring)}.buy-chips button:active{transform:scale(.95)}
+.buy-cats{position:relative;display:flex;gap:8px;overflow-x:auto;padding:7px 7px 4px;margin:0 -4px;scrollbar-width:none;overscroll-behavior-x:contain}
+.buy-cats button{flex:0 0 66px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;background:none;color:var(--muted);font-size:11px;font-weight:700}
+.buy-cats button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.buy-cats em{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;box-shadow:0 7px 10px -8px rgba(0,0,0,.45)}.buy-cats em svg{width:28px;height:28px}
+.buy-cats button[aria-pressed=true]{color:var(--ink)}.buy-cats button[aria-pressed=true] em{outline:3px solid var(--teal);outline-offset:2px}
+.buy-accs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;padding-top:6px}
+.buy-accs button{min-width:0;display:flex;align-items:center;gap:8px;padding:9px;border:2px solid var(--line);border-radius:18px;background:var(--card);font-size:13px;font-weight:800;text-align:left}
+.buy-accs button span{min-width:0;overflow-wrap:anywhere}.buy-accs button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-s)}
 .buy-go,.buy-no{width:100%;border:0;font:inherit;font-weight:800}
-.buy-go{margin-top:14px;padding:16px;border-radius:99px;background:#ff8500;color:#141414;box-shadow:0 12px 16px -12px rgba(220,100,0,.9);transition:opacity .2s,transform .25s var(--spring)}
+.buy-go{margin-top:16px;padding:16px;border-radius:99px;background:#ff8500;color:#141414;box-shadow:0 12px 16px -12px rgba(220,100,0,.9);transition:opacity .2s,transform .25s var(--spring)}
 .buy-go:disabled{opacity:.4;box-shadow:none}.buy-go:not(:disabled):active{transform:scale(.97)}
 .buy-no{margin-top:6px;padding:10px;background:none;color:#0b8f8a}
-@keyframes buySwing{0%{transform:rotate(-14deg)}30%{transform:rotate(6deg)}55%{transform:rotate(-7deg)}78%{transform:rotate(0)}100%{transform:rotate(-3deg)}}
+@media (max-width:359px){.buy-stamp{margin-left:50px;font-size:16px}.buy-jars{gap:5px}.buy-j .jr{width:46px}}
+@keyframes buySwing{0%{transform:rotate(-10deg)}30%{transform:rotate(6deg)}55%{transform:rotate(-4deg)}78%{transform:rotate(2deg)}100%{transform:rotate(0)}}
 @keyframes buyStamp{from{opacity:0;transform:scale(2) rotate(-6deg)}}
-@media (prefers-reduced-motion:reduce){.buy-tag,.buy-stamp{animation:none}}
+@media (prefers-reduced-motion:reduce){.buy-lb,.buy-stamp{animation:none}.buy-j i,.buy-j u{transition:none}}
 </style>
 </body></html>
