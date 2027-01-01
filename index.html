@@ -186,7 +186,7 @@ html.apk input,html.apk textarea,html.apk select{-webkit-user-select:text;user-s
 @keyframes eyeflip{from{transform:rotate(-90deg) scale(.3);opacity:0}}
 @keyframes floaty{50%{transform:translateY(-8px) rotate(5deg)}}
 /* page & scroll reveal (jalan saat elemen benar-benar masuk layar) */
-.page.out{animation:pgOut .11s ease-in both}
+.page.out{animation:pgOut .13s ease-in both}
 .anim .rv{animation:rise .55s var(--e) backwards;animation-delay:calc(var(--i,0)*35ms)}
 .anim .rv2{animation:slideIn .5s var(--e) backwards;animation-delay:calc(var(--i,0)*30ms)}
 .anim .bal.rv{animation-name:balIn;animation-duration:.7s}
@@ -2196,8 +2196,8 @@ lunas:'<circle cx="12" cy="12" r="9"/><path class="ac" d="m8 12.5 3 3 5-6"/>',
 users:'<circle cx="9" cy="8.5" r="3"/><path d="M3.5 19c.4-3 2.6-4.5 5.5-4.5s5.1 1.5 5.5 4.5"/><path class="ac" d="M16 5.8a3 3 0 0 1 0 5.4M18 14.8c1.6.5 2.6 1.9 2.9 4.2"/>'});
 function icon(n){return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[n]||P.card}</svg>`}
 const TABS=['home','transactions','budget','reports'];let shown=null,dir=1,busy=0,pulse=0,flash=null,tl=null;const pv={},pw={},gone=new Set(),RM=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function go(tab){if(tab===current||busy)return;dir=TABS.indexOf(tab)>TABS.indexOf(current)?1:-1;document.documentElement.style.setProperty('--vtx',dir*30+'px');let p=document.querySelector&&document.querySelector('.page'),done=()=>{if(current==='transactions'){txf='';txt=''}current=tab;render();window.scrollTo(0,0);busy=0};let rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(!rm&&document.startViewTransition){busy=1;try{document.startViewTransition(done).finished.finally(()=>{busy=0})}catch(e){busy=0;done()}}else if(p&&!rm){busy=1;p.style.setProperty('--d2',(-dir*44)+'px');p.classList.add('out');setTimeout(done,110)}else done()}
-function syncNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===current));let n=document.getElementById('ind');n.style.transform=`translateX(${TABS.indexOf(current)*100}%)`;if(n._t&&n._t!==current&&!RM()){n.classList.remove('mv');void n.offsetWidth;n.classList.add('mv')}n._t=current}
+function go(tab){if(tab===current||busy)return;dir=TABS.indexOf(tab)>TABS.indexOf(current)?1:-1;document.documentElement.style.setProperty('--vtx',dir*30+'px');let p=document.querySelector&&document.querySelector('.page'),done=()=>{if(current==='transactions'){txf='';txt=''}current=tab;render();window.scrollTo(0,0);busy=0};let rm=matchMedia('(prefers-reduced-motion:reduce)').matches;if(p&&!rm){busy=1;p.style.setProperty('--d2',(-dir*18)+'px');p.classList.add('out');setTimeout(done,130)}else done()}
+function syncNav(){document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===current));let n=document.getElementById('ind');n.style.transform=`translateX(${TABS.indexOf(current)*100}%)`;if(n._t&&n._t!==current&&!RM()){n.classList.remove('mv');requestAnimationFrame(()=>n.classList.add('mv'))}n._t=current}
 function money(n){return `<span class="cur">Rp</span>${_nfM.format(Math.round(n||0))}`}
 /* helper animasi */
 const FM={rp:rupiah,m:money,pct:n=>Math.round(n)+'% terpakai',pn:n=>Math.round(n)+'%'};
@@ -2222,7 +2222,7 @@ function render(){ghUpdate();let h={home,transactions,budget,reports}[current]()
  fabSync();if(anim&&!mo){pk('.page .head,.page .wrap>section,.page #ttab>section,.page .ttabs','rv');pk('.page .tx,.page .cat,.page .row,.page .dbc','rv2');pk('.page .track,.page .chart,.page .quick,.page .accs,.page .insight','gate')}
  q('[data-n]').forEach((el,i)=>{let k=current+':'+i,to=+el.dataset.n,f=FM[el.dataset.f||'rp'],from=(anim||(pulse&&el.dataset.m))?0:(k in pv?pv[k]:to);pv[k]=to;el._from=from;if(from===to||mo){el.innerHTML=f(to);return}el.innerHTML=f(from);if(anim)obs.push(el);else tween(el,from,to)});
  q('.track span,.bw i').forEach((el,i)=>{let p=el.parentNode.classList.contains('track')?'width':'height',v=parseFloat(el.style[p])||0,k=current+'|'+i;if(!anim&&!mo&&k in pw&&pw[k]!==v)el.animate([{[p]:pw[k]+'%'},{[p]:v+'%'}],{duration:900,easing:'cubic-bezier(.22,1.2,.36,1)'});pw[k]=v});
- obs.forEach(t=>{if(t.offsetHeight>innerHeight*2)t.style.transformOrigin='50% 0'});
+ obs.filter(t=>t.offsetHeight>innerHeight*2).forEach(t=>t.style.transformOrigin='50% 0');
  if(io)obs.forEach(t=>(t.classList.contains('tx')?txIn:io).observe(t));else obs.forEach((t,k)=>seen(t,k));
  if(pulse){q('#bal,.acc b,.fchip b').forEach(e=>e.classList.add('unb'));q('.rbtn.eye svg').forEach(e=>e.classList.add('flip'));pulse=0}
  if(current==='transactions'){tindSync();dtPost()}}
@@ -2796,6 +2796,7 @@ function ghUpdate(){
   _gh.innerHTML='<div class="gi"><div class="mark">rizyflow<i></i></div><div class="btns"><button class="rbtn eye" onclick="hideBalance=!hideBalance;pulse=1;render()"></button><button class="rbtn" aria-label="Pengaturan" onclick="openSettings()">'+icon('settings')+'</button></div></div><i class="gp"></i>';
   document.body.insertBefore(_gh,document.body.firstChild)}
  let b=_gh.querySelector('.eye');b.setAttribute('aria-label',hideBalance?'Tampilkan saldo':'Sembunyikan saldo');b.innerHTML=icon(hideBalance?'eyeoff':'eye');
+ _gh.querySelector('.btns .rbtn:not(.eye)').style.display=current==='home'?'':'none';
  ghScroll()}
 var _sdt=!!(window.CSS&&CSS.supports&&CSS.supports('animation-timeline','scroll()'));
 let _mx=1,_mxT=0,_lp=-1,_lh=-1;
@@ -4031,6 +4032,7 @@ body.mo .fab{visibility:hidden}
 (()=>{if(!('IntersectionObserver'in window))return;
 const seen=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('rz-off',!e.isIntersecting)),{rootMargin:'200px'});
 document.addEventListener('animationstart',e=>{let t=e.target;
+ if(/^(rise|slideIn|hiIn|hiAv|balIn|pgR|pgL|pgOut)$/.test(e.animationName))return;
  if(!getComputedStyle(t,e.pseudoElement||null).animationIterationCount.includes('infinite'))return;
  while(t.ownerSVGElement)t=t.ownerSVGElement;
  if(seen.has(t))return;
